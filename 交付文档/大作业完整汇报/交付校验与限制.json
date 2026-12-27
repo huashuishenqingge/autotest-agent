@@ -1,0 +1,99 @@
+{
+  "prepared_date": "2026-12-27",
+  "scope": "AutoTest Agent 软件工程实践课程汇报材料",
+  "documents": {
+    "主稿": "大作业完整汇报_模板1讲解增强版.pptx",
+    "说明书": "24 章，Word 导出 12 页",
+    "讲稿": "覆盖 31 张幻灯片，含问答和现场操作，Word 导出 7 页",
+    "清单": "Word 导出 1 页",
+    "离线文件": "31 页 PowerPoint 导出 PDF 和包含讲稿的独立 HTML"
+  },
+  "quality": {
+    "powerpoint": "PowerPoint 16.0 已正常打开 31 页并导出 PDF。第 21 页表格在独立副本中编辑首末单元格、保存并重新打开验证通过。",
+    "pptx_package": "结构和版面校验均无异常，31 页包含演讲者备注。",
+    "word": "本机 Word 打开、导出并检查三份文档的分页。",
+    "offline": "Chrome 离线模式验证 31 页解码、方向键翻页、跳页、讲稿、全屏、桌面及 390 像素布局。"
+  },
+  "limits": [
+    "修复模板遗留的失效动画引用，主稿改用静态放映。",
+    "离线文件展示幻灯片，网页交互需另行启动本机服务。",
+    "第 24 页引用修订前的软件检查快照，V2 结果沿用历史实验记录。",
+    "尚未验证其他电脑的完整配置与原始模型服务。"
+  ],
+  "new_model_calls": 0,
+  "original_experiment_data_modified": false,
+  "files": [
+    {
+      "path": "UML可编辑源码/修复活动图.puml",
+      "sha256": "2e93db259bd9b8d2559e830221d9ff15da4958ee92a110d1669795e8264263b8"
+    },
+    {
+      "path": "UML可编辑源码/整体用例图.puml",
+      "sha256": "3080e2f8a973078b31d0e1541b5f39e65ed128885ad56b42045cac978167a730"
+    },
+    {
+      "path": "UML可编辑源码/精化类图.puml",
+      "sha256": "83c753315800a3466b8466a87a4f8bd71aef6cddefa19271bdc9cd3e792117e9"
+    },
+    {
+      "path": "内容校验.json",
+      "sha256": "2ebc102df6ab8b2d7f2a1cc4b54d14f232f29ec2433a97aba660f6930f0d921c"
+    },
+    {
+      "path": "图示/01整体用例图.png",
+      "sha256": "6f21cf587faa3e3ddd772e3c2536fb66907f49ac16f917fcce3df59084837967"
+    },
+    {
+      "path": "图示/02分析类图.png",
+      "sha256": "d025b9654b5f3e47cb687fe9b160535cdfc4c28635647e08f255a7cfe8b1f80e"
+    },
+    {
+      "path": "图示/03体系结构图.png",
+      "sha256": "246ac1adad2fd6babb7b713402e07b3ecde4a3baa5deb9de302dc6b3531cdf0e"
+    },
+    {
+      "path": "图示/04精化类图.png",
+      "sha256": "8d2261115cf303ace6e242d8da505efddfbdb6035989d82bc19efc5f445a01e1"
+    },
+    {
+      "path": "图示/05交互图.png",
+      "sha256": "b1f01fb440a7a3731fd42c42f7fe3b9bed5b574b18c24eda2c971349f6e6ecdd"
+    },
+    {
+      "path": "图示/06活动图.png",
+      "sha256": "21c4adde79616452aa0db0b82c7b2ad1f4b411f8befabbf2aa65ed13c5236c07"
+    },
+    {
+      "path": "图示/07状态图.png",
+      "sha256": "507c65be4e8a09f3eda57abe91bfad73825141699efedc3bd06aec23721e44cc"
+    },
+    {
+      "path": "图示/08应用数据模型.png",
+      "sha256": "c9ec1ba9a115d2eddd5d09349271fafbba0a5d5c379f356ba218cfb49bf48bb4"
+    },
+    {
+      "path": "大作业完整汇报_模板1讲解增强版.pptx",
+      "sha256": "fe26901c379aabf1a1483e65a4af7e520450162f757c802e83378d32346f168e"
+    },
+    {
+      "path": "材料清单与使用说明.docx",
+      "sha256": "8ef83d75737c9a575602e2b4769efe6c5a7a32ce2ae7895fa7f210b2e3b1d0ef"
+    },
+    {
+      "path": "汇报演示预览.pdf",
+      "sha256": "61d727229a178a63d8982bdcc65c7ee419b6c49a53f3993c4bd08b2af6a52f28"
+    },
+    {
+      "path": "离线演示.html",
+      "sha256": "cd6782e39c67a53469a5bad28b1ea7c7a1a735e9406943566aabe8aca3a768bf"
+    },
+    {
+      "path": "逐页讲稿与演示指南.docx",
+      "sha256": "8e63327fdb97f74c316aaa356f3928215dc497c8d8b16fa35974877d6fb7b256"
+    },
+    {
+      "path": "需求分析与软件设计说明书.docx",
+      "sha256": "08f8c7866a42be049fbaadb9c864e9f81419af46481dd1cc9e62ff032f11ec19"
+    }
+  ]
+}

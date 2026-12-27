@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+ <defs><linearGradient id="a" x1="4" x2="37" y1="4" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#9d86ff"/><stop offset=".55" stop-color="#6445f5"/><stop offset="1" stop-color="#4221b8"/></linearGradient></defs>
+ <path d="M2 28 15 5q2-3 5-3h6L11 29q-1 2-3 2H4q-4 0-2-3" fill="url(#a)"/>
+ <path d="m18 10 6-8q2 0 4 4l12 22q2 3-2 3h-7L18 10" fill="#5334dc"/>
+ <path d="m8 24 6-3 6 7 15-16 4 7-16 18q-3 4-6 0Z" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+ <path d="m8 24 6-3 6 7 15-16 4 7-16 18q-3 4-6 0Z" fill="url(#a)"/>
+</svg>

@@ -1,0 +1,43 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+class Repository { project_id: str
+ revision: str
+ source_files: tuple
+ test_files: tuple }
+class Policy { max_fix_attempts: int
+ timeout_seconds: int }
+class FileProposal { path: str
+ content: str
+ expected_sha256: str }
+class TestRun { run_id: str
+ snapshot_digest: str
+ exit_code: int
+ passed: int
+ failed: int }
+class WorkflowState { task_id: str
+ phase: Phase
+ attempts: int }
+class GenerateInput { requirements: tuple
+ source_texts: tuple }
+class GenerateOutput { files: tuple
+ rationale: str }
+class RepairInput { failed_run: TestRun
+ attempt: int
+ sanitized_log: str }
+class RepairOutput { based_on_run_id: str
+ files: tuple
+ diagnosis: str }
+interface TestGenerationAgent { generate(request): GenerateOutput }
+interface DefectRepairAgent { repair(request): RepairOutput }
+class Generator
+class Repairer
+Generator ..|> TestGenerationAgent
+Repairer ..|> DefectRepairAgent
+WorkflowState --> "0..1" Repository
+WorkflowState --> "1" Policy
+WorkflowState --> "0..*" TestRun
+GenerateInput --> "1" Repository
+GenerateOutput --> "0..*" FileProposal
+RepairInput --> "1" TestRun : 最新失败
+RepairOutput --> "0..*" FileProposal
+@enduml

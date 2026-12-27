@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+actor 开发者
+actor 评估者
+actor 模型服务
+actor Docker引擎
+rectangle AutoTestAgent {
+ usecase 提交固定任务
+ usecase 查询取消下载
+ usecase 生成测试和修复提案
+ usecase 执行与验证
+ usecase 查看历史实验和模型回复
+}
+开发者 -- 提交固定任务
+开发者 -- 查询取消下载
+评估者 -- 查看历史实验和模型回复
+模型服务 -- 生成测试和修复提案
+Docker引擎 -- 执行与验证
+@enduml

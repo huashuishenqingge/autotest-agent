@@ -1,1 +1,124 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AutoTest Agent 任务中心</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><body><header><p>软件工程实践 · AutoTest Agent</p><h1>测试与修复任务中心</h1><p id="mode">正在连接本机服务…</p><nav><a class="experiment-home-link" href="/experiments">查看五项目实验结果 →</a></nav></header><main><section><h2>创建任务</h2><form id="create"><label for="case">已审核的边界缺陷任务</label><select id="case" required></select><button id="submit">提交任务</button></form><p>任务串行运行。取消在阶段边界生效，正在进行的模型请求或容器测试可能仍需等待。</p><p id="message" role="status"></p></section><div class="workspace"><section><h2>任务列表</h2><div id="tasks"></div></section><section id="detail"><h2>任务详情</h2><p id="summary">选择任务查看执行记录</p><div class="actions"><button id="cancel" disabled>取消任务</button><a id="download" hidden>下载任务 JSON</a></div><h3>覆盖率对比</h3><div id="coverage"></div><h3>反馈子任务</h3><pre id="feedback">暂无反馈子任务</pre><h3>状态与执行日志</h3><pre id="logs">暂无记录</pre><h3>生成测试</h3><pre id="tests">暂无记录</pre><h3>诊断与补丁差异</h3><pre id="patch">暂无记录</pre><details><summary>完整任务结果</summary><pre id="raw">{}</pre></details></section></div></main><footer>本机任务工作区 · 页面不会要求输入模型密钥</footer></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务中心 · AutoTest Agent</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="home">
+<header class="top"><div class="frame navbar">
+  <a class="brand" href="/"><img src="/brand.svg" width="37" height="37" alt="">AutoTest<span>Agent</span></a>
+  <nav aria-label="主导航">
+    <a href="/" data-icon="tasks" aria-current="page">任务中心</a>
+    <a href="/experiments" data-icon="lab" >五项目实验</a>
+  </nav>
+  <div class="tools">
+    <span class="network" id="network">正在连接</span>
+    <button type="button" id="theme" class="square" aria-label="切换外观"></button>
+    <button type="button" class="square" data-open="help-dialog" data-icon="help" title="使用指南" aria-label="使用指南"></button>
+  </div>
+</div></header>
+<main class="frame">
+<div class="pagehead">
+  <div><div class="line"><h1>任务中心</h1><span class="tag violet" id="mode-tag" hidden></span></div>
+    <p id="mode">正在读取工作区…</p>
+  </div>
+  <div class="actions">
+    <button id="new-task" data-open="create-dialog" class="primary" data-icon="plus" hidden>新建任务</button>
+    <a id="download" class="btn primary" download data-icon="export" hidden>导出结果</a>
+  </div>
+</div>
+<p id="message" class="notice" role="status"></p>
+<div class="workspace">
+  <aside>
+    <section class="panel rail">
+      <div class="line"><h2>任务记录</h2><span id="total" class="count"></span>
+        <button id="refresh" class="square push" data-icon="refresh" aria-label="刷新任务" title="刷新任务"></button>
+      </div>
+      <label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索当前页任务" aria-label="搜索当前页任务"></label>
+      <div id="tasks" aria-label="任务记录"></div>
+      <div id="pagination" class="pager" hidden></div>
+    </section>
+    <a class="promo" href="/experiments" aria-label="查看五项目实验结果 →">
+      <span class="promo-title">五项目实验</span>
+      <span>30 个注入缺陷 · 360 条记录</span>
+      <span class="go">查看实验结果 <span data-icon="arrow"></span></span>
+      <svg viewBox="0 0 170 142" class="layers" aria-hidden="true">
+        <defs>
+          <linearGradient id="top" x2="1" y2="1"><stop stop-color="#e1e6ff"/><stop offset=".55" stop-color="#9c90ff"/><stop offset="1" stop-color="#694eea"/></linearGradient>
+          <linearGradient id="edge"><stop stop-color="#947cff"/><stop offset=".5" stop-color="#7059f4"/><stop offset=".51" stop-color="#4839b8"/><stop offset="1" stop-color="#8061e2"/></linearGradient>
+          <g id="slab" stroke="#edeaff" stroke-width=".75" stroke-linejoin="round">
+            <path fill="url(#edge)" d="M24 35v10q0 3 4 5l50 27q6 3 12 0l50-27q4-2 4-5V35"/>
+            <path fill="url(#top)" d="M28 30 78 4q6-3 12 0l50 26q9 5 0 10L90 67q-6 3-12 0L28 40q-9-5 0-10Z"/>
+          </g>
+        </defs>
+        <path d="m-120 125 210-111 110 60M-110 145 90 40l110 60M0 113l85 45 115-63M-60 111 82 187 204 122" fill="none" stroke="currentColor" stroke-width=".8" opacity=".24"/>
+        <use href="#slab" y="62" opacity=".48"/><use href="#slab" y="38" opacity=".82"/><use href="#slab" y="14"/>
+        <path d="m65 44-11 6 11 6m37-12 11 6-11 6M92 39 76 61" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M32 12v14M25 19h14m91 80v13m-6-7h13" stroke="#907bfa" stroke-width="2"/>
+      </svg>
+    </a>
+  </aside>
+  <section id="detail" class="panel">
+    <div id="empty" class="empty" role="status">正在载入任务…</div>
+    <div id="task-body" hidden>
+      <div class="task-head">
+        <div>
+          <div class="line"><h2 id="task-name"></h2><span id="status"></span></div>
+          <div class="line metadata"><span id="summary"></span><button id="copy-id" title="复制完整任务 ID" aria-label="复制完整任务 ID" class="square" data-icon="copy"></button><span id="model"></span></div>
+        </div>
+        <button id="cancel" class="danger" hidden disabled>取消任务</button>
+      </div>
+      <div id="pipeline"></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="任务详情">
+        <button aria-controls="overview">运行概览</button>
+        <button aria-controls="test-panel">生成测试</button>
+        <button aria-controls="patch-panel">修复补丁</button>
+        <button aria-controls="log-panel">执行日志</button>
+        <button aria-controls="raw-panel">原始数据</button>
+      </div>
+      <div class="tabpage" id="overview">
+        <div class="analytics">
+          <section id="coverage"></section>
+          <section id="validation"></section>
+        </div>
+        <section id="change"></section>
+        <div id="feedback"></div>
+      </div>
+      <div class="tabpage" id="test-panel" hidden>
+        <h3>生成测试</h3><p class="muted" id="test-guide"></p><div id="tests"></div>
+      </div>
+      <div class="tabpage" id="patch-panel" hidden><h3>修复补丁</h3><div id="patch"></div></div>
+      <div class="tabpage" id="log-panel" hidden><h3>执行日志</h3><div id="logs"></div></div>
+      <div class="tabpage" id="raw-panel" hidden><h3>完整任务记录</h3><pre id="raw"></pre></div>
+    </div>
+  </section>
+</div></main>
+<dialog id="help-dialog" class="popup">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2>如何查看一次修复</h2>
+  <h3>01　选择任务</h3>
+  <p>在任务中心选择“成年年龄判断”，对照原始条件和修复后的条件，看刚满 18 岁的输入为什么会出错。</p>
+  <h3>02　查看测试和验证</h3>
+  <p>模型提出测试和补丁，程序负责运行。覆盖率反映执行范围，独立验证使用模型没有见过的测试。历史模式只读取已保存的结果。</p>
+  <h3>03　比较五个项目</h3>
+  <p>在实验页比较四组结果。点击项目表格中的数字可筛选记录。详情提供中文讲解、模型返回的 JSON、补丁和语义审查。</p>
+  <a class="btn primary" href="/experiments">查看五项目实验</a>
+</dialog>
+
+<dialog class="popup" id="create-dialog">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2>新建任务</h2>
+  <form id="create">
+    <label>选择边界案例<select id="case" required></select></label>
+    <p id="case-about"></p><p id="create-note" class="note"></p>
+    <button id="submit" class="primary" data-icon="play" disabled>提交任务</button>
+  </form>
+</dialog>
+<div role="status" id="snack"></div>
+</body>
+</html>

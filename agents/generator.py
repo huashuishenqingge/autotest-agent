@@ -90,38 +90,77 @@ def _has_assertion(function):
     return False
 
 
-def parse_generation(request: GenerateInput, content: str) -> GenerateOutput:
+class GenerationProposalError(ValueError):
+    """A diagnostic built only from fixed messages and known field names."""
+
+
+def decode_generation(content: str):
+    """Apply the wire limit and strict JSON policy before examining any fields."""
+    if not isinstance(content, str):
+        raise GenerationProposalError('invalid_json: 测试提案必须是 JSON 文本')
     try:
         if len(content.encode('utf-8')) > 1_000_000:
-            raise ValueError('generation exceeds byte budget')
-        data = strict_json(content)
-        if not isinstance(data, dict) or set(data) != {'task_id', 'base_revision', 'rationale', 'files'}:
-            raise ValueError('invalid generation fields')
+            raise GenerationProposalError('reply_too_large: 模型返回内容超出字节限制')
+        return strict_json(content)
+    except GenerationProposalError:
+        raise
+    except (ValueError, RecursionError):
+        raise GenerationProposalError('invalid_json: 测试提案未通过严格 JSON 解析') from None
+
+
+def validate_generation(request: GenerateInput, data) -> GenerateOutput:
+    """Validate the decoded model response. Never echo raw keys, paths, code or exceptions."""
+    try:
+        if not isinstance(data, dict):
+            raise GenerationProposalError('invalid_object: 测试提案顶层必须是 JSON 对象')
+        expected = {'task_id', 'base_revision', 'rationale', 'files'}
+        missing = expected.difference(data)
+        if missing:
+            raise GenerationProposalError('missing_fields: 缺少必填字段 ' + ', '.join(sorted(missing)))
+        if set(data) != expected:
+            raise GenerationProposalError('unexpected_fields: 测试提案含有未定义的字段')
+        if data['task_id'] != request.task_id or data['base_revision'] != request.repository.revision:
+            raise GenerationProposalError('stale_identity: 提案与当前任务或源码版本不匹配')
         if not isinstance(data['rationale'], str) or not data['rationale'].strip():
-            raise ValueError('assertion rationale required')
+            raise GenerationProposalError('missing_rationale: 断言依据不能为空')
         if not isinstance(data['files'], list) or not 1 <= len(data['files']) <= 3:
-            raise ValueError('one to three generated test files required')
+            raise GenerationProposalError('invalid_file_count: 提案应包含一至三个测试文件')
         files = []
         existing = {p.casefold() for p in request.repository.source_files + request.repository.test_files}
+        proposed = set()
         for item in data['files']:
             if (not isinstance(item, dict) or set(item) != {'path', 'content'}
                     or not isinstance(item['path'], str) or not isinstance(item['content'], str)):
-                raise ValueError('invalid test file fields')
-            if item['path'].casefold() in existing:
-                raise ValueError('cannot replace an inventoried file')
+                raise GenerationProposalError('invalid_file_fields: 每个测试文件应只含 path 和 content 字符串')
+            key = item['path'].casefold()
+            if key in existing:
+                raise GenerationProposalError('existing_file: 测试路径与已有文件重名')
+            if key in proposed:
+                raise GenerationProposalError('duplicate_file: 同一份提案包含重名测试文件')
+            proposed.add(key)
             file = FileProposal(item['path'], item['content'])
             if len(file.content.encode('utf-8')) > request.policy.max_file_bytes:
-                raise ValueError('test file exceeds byte budget')
+                raise GenerationProposalError('file_too_large: 测试文件超出字节限制')
             tree = ast.parse(file.content)
             functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')]
-            if not functions or not all(_has_assertion(f) for f in functions):
-                raise ValueError('pytest test functions with assertions required')
+            if not functions:
+                raise GenerationProposalError('missing_tests: 未找到顶层 test_ 测试函数')
+            if not all(_has_assertion(f) for f in functions):
+                raise GenerationProposalError('missing_assertion: 测试函数缺少断言或 pytest.raises')
             files.append(file)
         output = GenerateOutput(data['task_id'], data['base_revision'], tuple(files), data['rationale'])
         validate_proposal(request, output)
         return output
-    except (ValueError, TypeError, SyntaxError, RecursionError, UnicodeError):
-        raise ValueError('Model output is not a valid generation proposal') from None
+    except GenerationProposalError:
+        raise
+    except (SyntaxError, RecursionError, UnicodeError):
+        raise GenerationProposalError('invalid_syntax: 测试代码无法解析为有效的 Python 源码') from None
+    except (ValueError, TypeError):
+        raise GenerationProposalError('invalid_proposal: 文件路径、命名或提案不符合约束') from None
+
+
+def parse_generation(request: GenerateInput, content: str) -> GenerateOutput:
+    return validate_generation(request, decode_generation(content))
 
 
 class Generator:
@@ -143,12 +182,12 @@ class Generator:
             # rejected candidate remains data for offline inspection, never code
             # to apply or execute. Raw HTTP envelopes/headers are never retained.
             ensure_safe = getattr(self.client, 'ensure_safe', None)
+            candidate = decode_generation(self.last_completion.content)
             if ensure_safe is not None:
-                candidate = strict_json(self.last_completion.content)
                 ensure_safe(candidate)
                 if isinstance(candidate, dict):
                     self.last_safe_candidate = candidate
-            output = parse_generation(request, self.last_completion.content)
+            output = validate_generation(request, candidate)
             # Proposal JSON is a second decoding boundary inside the transport
             # envelope. Check decoded file text and rationale before any write.
             if ensure_safe is not None:
@@ -160,6 +199,9 @@ class Generator:
             kind = {'budget': FailureKind.BUDGET, 'environment': FailureKind.ENVIRONMENT}.get(error.kind, FailureKind.INVALID_OUTPUT)
             return GenerateOutput(request.task_id, request.repository.revision,
                                   failure=Failure(kind, str(error)))
+        except GenerationProposalError as error:
+            return GenerateOutput(request.task_id, request.repository.revision,
+                                  failure=Failure(FailureKind.INVALID_OUTPUT, str(error)))
         except (ValueError, RecursionError):
             return GenerateOutput(request.task_id, request.repository.revision,
-                                  failure=Failure(FailureKind.INVALID_OUTPUT, 'Generation context or proposal is invalid'))
+                                  failure=Failure(FailureKind.INVALID_OUTPUT, 'invalid_context: 无法构造测试生成上下文'))

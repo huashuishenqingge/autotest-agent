@@ -52,17 +52,51 @@ def _run_ok(run):
     return bool(run and run['exit_code']==0 and run['passed']>0 and run['failed']==run['errors']==0 and run['cleanup_ok'])
 
 
+def _archived_generation_check(item, run, tests):
+    """Explain only visible discrepancies in replies rejected by the old generic check."""
+    failure = run.get('failure') or {}
+    if (run['status'] != 'generation_failed' or item['round'] != run['round']
+            or failure.get('kind') != 'invalid_output'
+            or failure.get('message') != 'Invalid scoped generation context or output'):
+        return None
+    candidate = item['parsed_response']
+    if candidate is None:
+        return ('原记录没有保存可供复查的解析结果。',
+                '离线核对时没有可检查的回复内容。仅凭原记录无法确定具体原因。')
+    if isinstance(candidate, dict):
+        labels = {'task_id': '任务编号', 'base_revision': '基线版本',
+                  'rationale': '断言依据', 'files': '测试文件列表'}
+        missing = [f'{label}（{key}）' for key, label in labels.items() if key not in candidate]
+        if missing:
+            return ('保存的回复缺少必填字段。',
+                    '离线核对发现，回复缺少必填字段' + '、'.join(missing) + '。')
+        files = candidate['files']
+        if isinstance(files, list):
+            earlier = {test['path'].casefold() for test in tests if test['round'] < item['round']}
+            if any(isinstance(f, dict) and isinstance(f.get('path'), str)
+                   and f['path'].casefold() in earlier for f in files):
+                return ('本轮提案与此前保存的测试文件重名。',
+                        '离线核对发现，提案路径与此前保存的测试文件重名。生成器只能新建文件，不能覆盖已有测试。')
+    return ('原记录未给出具体原因。', '离线核对后仍无法确定具体原因。')
+
+
 def explain(detail):
     record=detail['record']
     title, expected, example=TASK_GUIDES.get(record['task_id'], ('任务说明','此任务暂未编写经核对的中文说明。','请对照需求与原始回复。'))
     saved=detail['saved_model_responses'];activity=detail['model_activity']
     generations=[]
+    generation_issue = None
     for item, run in zip(saved['generation'],activity['generation']):
         candidate=item['parsed_response']
         files=candidate.get('files') if isinstance(candidate,dict) else None
         accepted=sum(t['round']==item['round'] for t in detail['tests'])
         output=(f'回复列出{len(files)}个文件；程序最终接受并保存{accepted}个测试文件。'
                 if isinstance(files,list) else '本轮没有可按标准文件列表解释的回复；不能补造生成结果。')
+        check = _archived_generation_check(item, run, detail['tests'])
+        if check:
+            summary, explanation = check
+            generation_issue = f"第{item['round']}轮生成未通过校验，任务未完成。{summary}"
+            output = (output if isinstance(files, list) else '') + explanation
         if _run_ok(run['reference_run']):
             validation='正确参考版本上的测试通过，说明这一轮没有在该参考执行中报告失败。'
             mutant=run['mutant_run']
@@ -100,6 +134,7 @@ def explain(detail):
     if record['group']=='B0': conclusion='这是原测试基线，没有调用模型，也没有生成或修复提案。'
     elif record['status']=='verified' and record['semantic']=='confirmed': conclusion='这条记录既通过完整技术验证，也获得最终补丁的独立语义确认。'
     elif record['status']=='verified': conclusion='虽然技术测试通过，但最终补丁未获得语义确认，不能算修复成功。'
+    elif record['status']=='generation_failed' and generation_issue: conclusion=generation_issue
     elif record['status']=='repair_not_reproducible' and not saved['repair']: conclusion='修复前复现门槛未通过，没有请求模型修复，没有修复补丁；这不等于模型已经尝试修复但失败。'
     else: conclusion='本条未完成经过确认的修复；请结合生成、执行和语义记录看失败发生在哪一步。'
     return {'notice':'以下中文讲解依据冻结需求、实际输出和验证记录编写，不是模型原文，也不是英文回复的逐字翻译；不作为新增正确性证据。',

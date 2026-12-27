@@ -1,26 +1,145 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五项目实验 · AutoTest Agent</title><link rel="stylesheet" href="/style.css"><script src="/experiments.js" defer></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>五项目实验 · AutoTest Agent</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui.js" defer></script>
+  <script src="/experiments.js" defer></script>
+</head>
 <body class="experiments-page">
-<header><p>软件工程实践 · AutoTest Agent</p><h1>五项目实验</h1><p>从生成测试到补丁复核，查看每一次尝试的真实结果。</p><nav><a href="/">返回任务中心</a><span>历史真实实验 · V2</span></nav></header>
-<main>
-<p id="experiment-message" role="status" aria-live="polite">正在校验并载入实验结果…</p>
-<section aria-labelledby="overview-title"><h2 id="overview-title">实验总览</h2><p id="experiment-notice"></p><div id="experiment-stats" class="experiment-stats"></div>
-<div class="table-scroll"><table><caption>四种方法对照 · 每组固定90条</caption><thead><tr><th>方法</th><th>生成与反馈</th><th>有效检出</th><th>技术验证通过</th><th>语义确认修复</th><th>确认率</th></tr></thead><tbody id="method-rows"></tbody></table></div>
-<div class="model-purpose"><h3>大模型在这里做什么？</h3><p>根据需求和源码生成测试，依据失败证据提出修复。程序负责实际执行、回归验证，独立审查再判断补丁语义。</p><button id="model-example" type="button">查看真实回复与操作示例</button></div><p class="experiment-note">技术验证通过表示测试通过；语义确认还需独立检查补丁是否符合需求。失败记录保留在分母中。</p>
-<div class="actions"><a href="/api/experiments/download?format=json" download>下载汇总 JSON</a><a href="/api/experiments/download?format=csv" download>下载汇总 CSV</a></div>
-<details><summary>实验范围与结果限制</summary><ul id="experiment-limits"></ul></details></section>
-<section><h2>项目结果</h2><p>每项目6个不同缺陷，各方法重复3次；下表为语义确认数，每格分母18。</p><div class="table-scroll"><table><thead><tr><th>项目 / 固定版本</th><th>B0</th><th>B1</th><th>B2</th><th>A0</th></tr></thead><tbody id="project-rows"></tbody></table></div></section>
-<section><h2>实验记录</h2><form id="experiment-filters">
-<label>项目<select id="filter-project" name="project"><option value="">全部项目</option></select></label>
-<label>方法<select id="filter-method" name="method"><option value="">全部方法</option></select></label>
-<label>缺陷类型<select id="filter-defect" name="defect_type"><option value="">全部类型</option></select></label>
-<label>执行结果<select id="filter-status" name="status"><option value="">全部结果</option></select></label>
-<label>语义结果<select id="filter-semantic" name="semantic"><option value="">全部语义结果</option><option value="confirmed">确认正确</option><option value="rejected">不符合语义</option><option value="uncertain">尚不确定</option><option value="not_verified">未获技术验证</option></select></label>
-<button type="reset">清除筛选</button></form>
-<p id="record-count" aria-live="polite"></p><div class="table-scroll"><table><thead><tr><th>项目 / 目标函数</th><th>方法 / 重复</th><th>缺陷类型</th><th>执行结果</th><th>语义结果</th><th>耗时</th><th>详情</th></tr></thead><tbody id="record-rows"></tbody></table></div>
-<div class="actions experiment-pagination"><button id="records-prev" disabled>上一页</button><span id="records-page"></span><button id="records-next" disabled>下一页</button></div></section>
-<section id="experiment-detail" aria-labelledby="detail-title"><h2 id="detail-title">记录详情</h2><p id="detail-summary">点击记录右侧“查看”，检查测试、补丁与审查依据。</p><a id="detail-download" hidden download>下载本条结果 JSON</a>
-<div id="detail-content" hidden><div id="detail-chinese" class="explanation-guide"></div><h3 id="saved-replies-title">模型真实回复与操作记录</h3><p id="saved-replies-notice" class="experiment-note"></p><div id="saved-replies"></div><h3>模型在这次任务中做了什么</h3><p id="model-activity-notice" class="experiment-note"></p><div id="model-activity"></div><h3>实际模型调用记录</h3><div class="table-scroll"><table><thead><tr><th>调用 / 用途</th><th>返回模型</th><th>记录时间</th><th>返回状态</th><th>tokens</th></tr></thead><tbody id="model-call-rows"></tbody></table></div><h3>需求与目标</h3><pre id="detail-requirements"></pre><h3>生成测试</h3><div id="detail-tests"></div><h3>源码补丁与语义审查</h3><div id="detail-patches"></div><h3>覆盖率原始值</h3><div class="table-scroll"><table><thead><tr><th>阶段</th><th>行覆盖率</th><th>分支覆盖率</th></tr></thead><tbody id="detail-coverage"></tbody></table></div><h3>模型用量与生成状态</h3><pre id="detail-usage"></pre><p id="detail-log-notice" class="experiment-note"></p><details><summary>完整导出结果</summary><pre id="detail-raw"></pre></details></div></section>
-</main><footer>已保存实验结果 · 浏览和下载不会重新调用模型</footer>
-</body></html>
+<header class="top"><div class="frame navbar">
+  <a class="brand" href="/"><img src="/brand.svg" width="37" height="37" alt="">AutoTest<span>Agent</span></a>
+  <nav aria-label="主导航">
+    <a href="/" data-icon="tasks" >任务中心</a>
+    <a href="/experiments" data-icon="lab" aria-current="page">五项目实验</a>
+  </nav>
+  <div class="tools">
+    <span class="network" id="network">正在连接</span>
+    <button type="button" id="theme" class="square" aria-label="切换外观"></button>
+    <button type="button" class="square" data-open="help-dialog" data-icon="help" title="使用指南" aria-label="使用指南"></button>
+  </div>
+</div></header>
+<main class="frame">
+<div class="pagehead">
+  <div><div class="line"><h1>五项目实验</h1><span class="tag violet" data-icon="stack">V2 历史结果</span></div>
+    <p id="experiment-notice">正在校验已保存的实验数据…</p>
+  </div>
+  <div class="actions" id="exports" hidden>
+    <button class="btn" data-icon="help" data-open="limits">实验说明</button>
+    <details class="dropdown">
+      <summary class="btn primary" data-icon="export">导出汇总<span data-icon="down"></span></summary>
+      <div class="panel"><a href="/api/experiments/download?format=csv" download>下载表格 CSV</a><a href="/api/experiments/download?format=json" download>下载汇总 JSON</a></div>
+    </details>
+  </div>
+</div>
+<div id="experiment-message" role="status" class="notice"></div>
+<div id="results" hidden>
+  <section id="experiment-stats" aria-label="实验总览"></section>
+  <div class="comparison">
+    <section class="panel methods">
+      <div class="line"><h2>方法对比</h2>
+        <label class="push"><select aria-label="比较指标" id="metric">
+          <option value="semantic_confirmed">语义确认修复</option>
+          <option value="technical_verified">技术验证通过</option>
+          <option value="detected">有效检出</option>
+        </select></label>
+      </div>
+      <p id="metric-note" class="muted"></p>
+      <div id="method-rows"></div>
+      <details class="table-detail"><summary>四种方法完整数据</summary>
+        <div class="table-scroll"><table><thead><tr><th>方法</th><th>最多修复</th><th>有效检出</th><th>技术通过</th><th>语义确认</th><th>确认率</th></tr></thead><tbody id="method-data"></tbody></table></div>
+      </details>
+    </section>
+    <section class="panel projects">
+      <div class="line"><h2>项目表现</h2><span id="scale" class="push"></span></div>
+      <p class="muted" id="project-note"></p>
+      <div class="table-scroll">
+        <table class="heat"><thead><tr><th>项目 / 版本</th><th>B0</th><th>B1</th><th>B2</th><th>A0</th></tr></thead><tbody id="project-rows"></tbody></table>
+      </div>
+    </section>
+  </div>
+  <section class="example panel">
+    <span class="tile" data-icon="model"></span>
+    <div><h3>模型是怎样修复代码的？</h3><p>跟随一次真实调用，查看模型生成的测试、源码修改和独立验证结果。</p></div>
+    <div class="actions">
+      <button id="reject-example">查看未通过复核的补丁</button>
+      <button id="model-example" class="primary">查看真实回复与操作示例<span data-icon="arrow"></span></button>
+    </div>
+  </section>
+  <section class="panel records" id="records">
+    <div class="line"><h2>实验记录</h2><p id="record-count" class="muted" aria-live="polite"></p></div>
+    <form id="experiment-filters">
+      <label>开源项目<select id="filter-project" name="project"><option value="">全部项目</option></select></label>
+      <label>实验方法<select id="filter-method" name="method"><option value="">全部方法</option></select></label>
+      <label>缺陷类型<select id="filter-defect" name="defect_type"><option value="">全部类型</option></select></label>
+      <label>执行结果<select id="filter-status" name="status"><option value="">全部结果</option></select></label>
+      <label>语义审查<select id="filter-semantic" name="semantic"><option value="">全部语义结果</option><option value="confirmed">确认正确</option><option value="rejected">不符合语义</option><option value="uncertain">尚不确定</option><option value="not_verified">未获技术验证</option></select></label>
+      <button type="reset" data-icon="refresh">清除筛选</button>
+    </form>
+    <div class="table-scroll">
+      <table class="record-table"><thead><tr><th>项目 / 目标函数</th><th>方法 / 重复</th><th>缺陷类型</th><th>执行结果</th><th>语义结果</th><th>耗时</th><th>详情</th></tr></thead><tbody id="record-rows"></tbody></table>
+    </div>
+    <div class="pager"><button id="records-prev" disabled>上一页</button><span id="records-page"></span><button id="records-next" disabled>下一页</button></div>
+  </section>
+</div></main>
+<dialog id="help-dialog" class="popup">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2>如何查看一次修复</h2>
+  <h3>01　选择任务</h3>
+  <p>在任务中心选择“成年年龄判断”，对照原始条件和修复后的条件，看刚满 18 岁的输入为什么会出错。</p>
+  <h3>02　查看测试和验证</h3>
+  <p>模型提出测试和补丁，程序负责运行。覆盖率反映执行范围，独立验证使用模型没有见过的测试。历史模式只读取已保存的结果。</p>
+  <h3>03　比较五个项目</h3>
+  <p>在实验页比较四组结果。点击项目表格中的数字可筛选记录。详情提供中文讲解、模型返回的 JSON、补丁和语义审查。</p>
+  <a class="btn primary" href="/">前往任务中心</a>
+</dialog>
+
+<dialog class="popup" id="limits"><button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2>实验说明</h2>
+  <p>五个项目各选 6 个函数，分别注入边界、空值或类型、异常处理缺陷。四种方法在同一批任务上各重复三次。每组的 90 条记录包含失败尝试。</p>
+  <ul id="experiment-limits"></ul>
+  <p>旧版异常分类有时受测试写法影响，覆盖率提示也可能截掉目标文件。这里保留原始实验记录。两组确认数相同，不能据此判定反馈是否有效。</p>
+</dialog>
+<dialog id="experiment-detail">
+  <div class="drawer-head">
+    <div class="line">
+      <h2 id="detail-title">记录详情</h2>
+      <a class="plain push" id="detail-download" hidden data-icon="export" download>下载 JSON</a>
+      <button class="dismiss square" data-icon="close" aria-label="关闭详情"></button>
+    </div>
+    <p id="detail-summary" class="muted" role="status"></p>
+  </div>
+  <div id="detail-content" hidden>
+    <div class="tabs" id="detail-tabs" role="tablist" aria-label="记录详情">
+      <button aria-controls="responses">模型回复</button>
+      <button aria-controls="activity">执行过程</button>
+      <button aria-controls="changes">测试与补丁</button>
+      <button aria-controls="source">需求与数据</button>
+    </div>
+    <div class="tabpage" id="responses">
+      <div id="detail-chinese" class="explanation-guide"></div>
+      <h3>模型真实回复与操作记录</h3><p id="saved-replies-notice" class="muted"></p><div id="saved-replies"></div>
+    </div>
+    <div class="tabpage" id="activity">
+      <h3>这次任务的执行过程</h3><p id="model-activity-notice" class="muted"></p><div id="model-activity"></div>
+      <h3>实际模型调用记录</h3>
+      <div class="table-scroll"><table><thead><tr><th>用途</th><th>模型</th><th>时间</th><th>状态</th><th>词元数</th></tr></thead><tbody id="model-call-rows"></tbody></table></div>
+    </div>
+    <div class="tabpage" id="changes">
+      <h3>源码补丁与语义审查</h3><div id="detail-patches"></div>
+      <h3>生成测试</h3><div id="detail-tests"></div>
+      <h3>各阶段覆盖率</h3><div class="table-scroll"><table><thead><tr><th>阶段</th><th>行覆盖率</th><th>分支覆盖率</th></tr></thead><tbody id="detail-coverage"></tbody></table></div>
+    </div>
+    <div class="tabpage" id="source">
+      <h3>需求与目标</h3><pre id="detail-requirements"></pre>
+      <h3>模型用量与生成状态</h3><pre id="detail-usage"></pre><p id="detail-log-notice"></p>
+      <details class="code-block"><summary>完整导出结果</summary><pre id="detail-raw"></pre></details>
+    </div>
+  </div>
+</dialog>
+<div role="status" id="snack"></div>
+</body>
+</html>

@@ -1,15 +1,17 @@
-"""Deterministic p08-context-v1 excerpts; execution inventory remains complete."""
+"""Deterministic target-first excerpts; execution inventory remains complete."""
 import ast
 from dataclasses import asdict
 import hashlib
+from itertools import zip_longest
 import json
 
-from agents.generator import SYSTEM as GENERATION_SYSTEM, parse_generation
+from agents.generator import (SYSTEM as GENERATION_SYSTEM, GenerationProposalError,
+                              decode_generation, validate_generation)
 from experiments.functions import locate_function
-from models.adapter import ModelError, strict_json
+from models.adapter import ModelError
 from workflow.state import Failure, FailureKind, GenerateOutput
 
-VERSION = 'p08-context-v1'
+VERSION = 'p08-context-v2'
 
 
 def encoded(value):
@@ -25,24 +27,37 @@ def _segment(text, node, decorators=False):
     return text.encode('utf-8')[start:end].decode('utf-8'), start_line
 
 
-def _hint(value):
+def _hint(value, target):
+    """Spend the 1,500 characters on the target function, its file, then other files."""
     if value is None:
         return None
     result = {'files': {}, 'truncated': False}
-    for path, item in sorted(value.get('files', value).items()):
-        target = {'missing_lines': [], 'missing_branches': []}
-        result['files'][path] = target
+    files = value.get('files', value)
+    for path in sorted(files, key=lambda p: (p != target['path'], p)):
+        gaps = {'missing_lines': [], 'missing_branches': []}
+        result['files'][path] = gaps
         if len(encoded(result)) > 1500:
             del result['files'][path]
             result['truncated'] = True
             break
-        for key in ('missing_lines', 'missing_branches'):
-            for entry in sorted(item.get(key, [])):
-                target[key].append(entry)
-                if len(encoded(result)) > 1450:
-                    target[key].pop()
-                    result['truncated'] = True
-                    break
+        local, other = ([], []), ([], [])
+        for index, field in enumerate(gaps):
+            for entry in sorted(files[path].get(field, ())):
+                # Coverage.py uses the first coordinate for a branch's source.
+                line = entry if field == 'missing_lines' else entry[0]
+                in_scope = path == target['path'] and target['line'] <= line <= target['end_line']
+                (local if in_scope else other)[index].append(entry)
+        for group in (local, other):
+            # Alternate lines and branches so a long line list cannot starve branches.
+            for pair in zip_longest(*group):
+                for field, entry in zip(gaps, pair):
+                    if entry is None:
+                        continue
+                    gaps[field].append(entry)
+                    if len(encoded(result)) > 1500:
+                        gaps[field].pop()
+                        result['truncated'] = True
+                        return result
     return result
 
 
@@ -123,7 +138,7 @@ def build_messages(request, requirements, target, tests, system, *, failure_evid
         add('related_tests', fragment, 2500)
     for p in sorted(sources):
         audit['omitted'].append({'path': p, 'kind': 'remaining_module_body', 'reason': 'scope_only'})
-    hint = _hint(coverage_hint)
+    hint = _hint(coverage_hint, mapping)
     if hint is not None:
         payload['coverage_hint'] = hint
     result = messages(payload)
@@ -140,17 +155,18 @@ class ScopedGenerator:
         self.last_completion = self.last_safe_candidate = self.context_audit = None
 
     def generate(self, request):
+        self.last_completion = self.last_safe_candidate = self.context_audit = None
         try:
             messages, self.context_audit = build_messages(request, request.requirements, self.target, self.tests,
                 GENERATION_SYSTEM + '\nThe target_definition is an excerpt from its original path/class; never treat it as a new standalone module. Related symbols are signatures, not implementations.',
                 coverage_hint=self.coverage_hint, generated_paths=self.generated_paths)
             self.last_completion = self.client.complete(messages)
-            candidate = strict_json(self.last_completion.content)
+            candidate = decode_generation(self.last_completion.content)
             safe = getattr(self.client, 'ensure_safe', None)
             if safe:
                 safe(candidate)
             self.last_safe_candidate = candidate
-            output = parse_generation(request, self.last_completion.content)
+            output = validate_generation(request, candidate)
             if safe:
                 safe(asdict(output))
             return output
@@ -158,6 +174,9 @@ class ScopedGenerator:
             self.last_safe_candidate = self.last_completion = None
             kind = {'budget': FailureKind.BUDGET, 'environment': FailureKind.ENVIRONMENT}.get(error.kind, FailureKind.INVALID_OUTPUT)
             return GenerateOutput(request.task_id, request.repository.revision, failure=Failure(kind, str(error)))
+        except GenerationProposalError as error:
+            return GenerateOutput(request.task_id, request.repository.revision,
+                                  failure=Failure(FailureKind.INVALID_OUTPUT, str(error)))
         except (ValueError, TypeError, SyntaxError, UnicodeError, RecursionError):
             return GenerateOutput(request.task_id, request.repository.revision,
-                                  failure=Failure(FailureKind.INVALID_OUTPUT, 'Invalid scoped generation context or output'))
+                                  failure=Failure(FailureKind.INVALID_OUTPUT, 'invalid_context: 无法构造指定函数的测试上下文'))

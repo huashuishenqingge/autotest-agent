@@ -1,2 +1,5 @@
 # V2 approved dependency hash binds CRLF bytes on every platform.
 execution/requirements-p08.lock text eol=crlf
+# Keep course materials byte-for-byte identical to the files in the ZIP.
+交付文档/** -text whitespace=cr-at-eol
+交付文档/**/*.html binary

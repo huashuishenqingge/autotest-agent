@@ -1,6 +1,20 @@
 """Conservative conversion of bounded pytest JUnit evidence to TestRun."""
+import re
 import xml.etree.ElementTree as ET
 from workflow.state import Failure, FailureKind, TestRun
+
+
+def _assertion_failure(failure: ET.Element) -> bool:
+    """Follow pytest's exception summary, never an assert statement in a traceback."""
+    kind = failure.get('type', '')
+    message = failure.get('message', '').lstrip()
+    if kind in ('AssertionError', 'builtins.AssertionError'):
+        return True
+    if kind not in ('', 'Failed', '_pytest.outcomes.Failed'):
+        return False
+    if not kind and (message.startswith('assert ') or re.match(r'^(?:builtins\.)?AssertionError(?::|$)', message)):
+        return True
+    return message.startswith('Failed: DID NOT RAISE ') and 'pytest.raises' in ''.join(failure.itertext())
 
 
 def classify_result(run_id: str, digest: str, exit_code: int, junit: bytes,
@@ -24,11 +38,7 @@ def classify_result(run_id: str, digest: str, exit_code: int, junit: bytes,
                     errors += 1
                 elif case.find('failure') is not None:
                     failed += 1
-                    failure = case.find('failure')
-                    detail = (failure.get('type', '') + ' ' + failure.get('message', '') + ' ' + (failure.text or ''))
-                    missing_expected_exception = (failure.get('message', '').startswith('Failed: DID NOT RAISE ')
-                                                  and 'pytest.raises' in ''.join(failure.itertext()))
-                    assertions_only &= 'AssertionError' in detail or 'assert ' in detail or missing_expected_exception
+                    assertions_only &= all(_assertion_failure(f) for f in case.findall('failure'))
                 elif case.find('skipped') is not None:
                     skipped += 1
                 else:

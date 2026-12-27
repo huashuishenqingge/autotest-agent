@@ -1,12 +1,15 @@
 """Local P07 task service. Run: python -m web.server --port 8765."""
 import argparse
-from contextlib import contextmanager
-from dataclasses import asdict, replace
+from contextlib import contextmanager, ExitStack
+from dataclasses import replace
+from difflib import unified_diff
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import sqlite3
 import threading
 import time
@@ -16,6 +19,16 @@ import uuid
 from repair.fixtures import load_cases, PROJECT_ROOT
 
 STATIC = Path(__file__).parent / 'static'
+STATIC_ROUTES = {
+    '/': ('index.html', 'text/html'),
+    '/experiments': ('experiments.html', 'text/html'),
+    '/app.js': ('app.js', 'text/javascript'),
+    '/experiments.js': ('experiments.js', 'text/javascript'),
+    '/ui.js': ('ui.js', 'text/javascript'),
+    '/style.css': ('style.css', 'text/css'),
+    '/icons.svg': ('icons.svg', 'image/svg+xml'),
+    '/brand.svg': ('brand.svg', 'image/svg+xml'),
+}
 TERMINAL = {'succeeded', 'failed', 'cancelled', 'interrupted'}
 
 
@@ -95,12 +108,38 @@ class Store:
         return self.get(row[0]) if row else None
 
     def finish(self, task_id, result, *, interrupted=False):
+        # Serializing a real result can take long enough for cancellation to
+        # arrive. Read the flag after serialization, inside the write transaction.
+        payload = json.dumps(result, ensure_ascii=False)
         with self.connect() as db:
-            row = db.execute('SELECT cancel FROM tasks WHERE id=?', (task_id,)).fetchone()
-            status = ('cancelled' if row[0] else 'succeeded' if result.get('status') == 'verified'
-                      else 'interrupted' if interrupted else 'failed')
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT status,cancel FROM tasks WHERE id=?', (task_id,)).fetchone()
+            if row is None:
+                raise KeyError(task_id)
+            if row[0] in TERMINAL:
+                return
+            if row[1]:
+                status = 'cancelled'
+                if result.get('status') != 'cancelled':
+                    # Preserve the underlying workflow, even when it finished
+                    # successfully just before the cancellation was accepted.
+                    payload = json.dumps(dict(result, status='cancelled'), ensure_ascii=False)
+            elif result.get('status') == 'verified':
+                status = 'succeeded'
+            else:
+                status = 'interrupted' if interrupted else 'failed'
             db.execute('UPDATE tasks SET status=?,result=?,updated=? WHERE id=?',
-                       (status, json.dumps(result, ensure_ascii=False), time.time(), task_id))
+                       (status, payload, time.time(), task_id))
+
+
+DEMO_EXAMPLES = {
+    'age_threshold': ('age > 18', 'age >= 18',
+                      'is_adult 将刚满 18 岁的人判为未成年，比较条件应当包含 18 岁。'),
+    'take_first': ('min(n, len(items)) - 1', 'min(n, len(items))',
+                   'take_first 多减了 1，取前 3 个元素时只返回 2 个。保留列表长度上限即可。'),
+    'sum_inclusive': ('range(1, n)', 'range(1, n + 1)',
+                      'sum_inclusive 漏加了最后一项。求 1 到 3 的和应得到 6，循环上限需加 1。'),
+}
 
 
 def demo_runner(task, cancelled):
@@ -108,11 +147,19 @@ def demo_runner(task, cancelled):
         if cancelled():
             return {'status': 'cancelled', 'evidence': 'simulated'}
         time.sleep(.1)
+    key = task['case_id']
+    old, new, diagnosis = DEMO_EXAMPLES[key]
+    case = next(case for case in load_cases()[0] if case['id'] == key)
+    source = case['sources']['app.py']
+    if source.count(old) != 1:
+        raise ValueError('demo no longer matches the reviewed source')
+    diff = unified_diff(source.splitlines(), source.replace(old, new).splitlines(),
+                        fromfile='a/app.py', tofile='b/app.py', lineterm='')
     return {'status': 'verified', 'evidence': 'simulated',
-            'logs': ['演示：解析完成', '演示：测试生成', '演示：执行与修复完成'],
-            'tests': 'def test_boundary():\n    assert is_adult(18) is True\n',
-            'diagnosis': '演示数据：边界比较条件差一。未调用模型或容器。',
-            'diff': '--- a/example.py\n+++ b/example.py\n@@ -1 +1 @@\n-return age > 18\n+return age >= 18\n',
+            'logs': [f'模拟演示 · {key}', '已载入示例测试与补丁。未调用模型或容器。'],
+            'tests': '\n'.join(case['new_tests'].values()),
+            'diagnosis': '模拟演示 · ' + diagnosis,
+            'diff': '\n'.join(diff) + '\n',
             'coverage': None}
 
 
@@ -137,10 +184,16 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
         result = run_case(case, validation[task['case_id']], client=client,
                           image_id=image_id, artifact_root=artifact_root, cancelled=cancelled)
         child = None
-        if feedback and result['status'] == 'verified' and not cancelled():
-            child = run_case(feedback_case(case, result), validation[task['case_id']], client=client,
-                             image_id=image_id, artifact_root=artifact_root, cancelled=cancelled)
+        status = result['status']
         logs = []
+        if feedback and status == 'verified':
+            if cancelled():
+                status = 'cancelled'
+                logs.append('父任务已验证。收到停止请求，未启动覆盖率反馈子任务。')
+            else:
+                child = run_case(feedback_case(case, result), validation[task['case_id']], client=client,
+                                 image_id=image_id, artifact_root=artifact_root, cancelled=cancelled)
+                status = child['status']
         base = Path(artifact_root).resolve()
         def collect(value):
             if isinstance(value, dict):
@@ -164,7 +217,7 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
         collect(result)
         if child:
             collect(child)
-        output = {'evidence': 'real', 'workflow': result, 'status': child['status'] if child else result['status'],
+        output = {'evidence': 'real', 'workflow': result, 'status': status,
                   'coverage': result.get('coverage', {}), 'feedback_child': child, 'logs': logs}
         client.ensure_safe(output)
         return output
@@ -193,6 +246,14 @@ class Application:
             if self.store.active_count() >= 10:
                 raise ValueError('任务队列已满')
             return self.store.create(body['case_id'], self.mode)
+
+    def cancel(self, task_id):
+        # An outstanding HTTP request must not mutate the database after the
+        # worker has stopped or the data directory has changed hands.
+        with self.submit_lock:
+            if self.mode == 'evidence' or self.stop.is_set():
+                raise ValueError('task cancellation unavailable')
+            return self.store.cancel(task_id)
 
     def start(self):
         self.thread = threading.Thread(target=self.work, daemon=False)
@@ -263,10 +324,13 @@ def handler(app):
             if not self.boundary():
                 return
             path = urlsplit(self.path).path
-            if path in {'/', '/app.js', '/style.css', '/experiments', '/experiments.js'}:
-                name = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/experiments':'experiments.html', '/experiments.js':'experiments.js'}[path]
-                mime = 'text/html; charset=utf-8' if path in ('/', '/experiments') else 'text/css; charset=utf-8' if path == '/style.css' else 'text/javascript; charset=utf-8'
-                return self.send(200, (STATIC / name).read_bytes(), mime)
+            if path in STATIC_ROUTES:
+                name, mime = STATIC_ROUTES[path]
+                try:
+                    payload = (STATIC / name).read_bytes()
+                except FileNotFoundError:
+                    return self.send(404, {'error': '页面资源不存在'})
+                return self.send(200, payload, mime + '; charset=utf-8')
             from web.experiments import serve
             if serve(self):
                 return
@@ -319,7 +383,7 @@ def handler(app):
                     return self.send(202, app.submit(body))
                 match = re.fullmatch(r'/api/tasks/([a-f0-9]{32})/cancel', path)
                 if match and body == {}:
-                    return self.send(200, app.store.cancel(match[1]))
+                    return self.send(200, app.cancel(match[1]))
                 self.send(404, {'error': '地址不存在'})
             except KeyError:
                 self.send(404, {'error': '任务不存在'})
@@ -337,21 +401,110 @@ def import_saved_evidence(store):
     if saved.get('schema') != 1 or saved['fixture_manifest'] != load_cases()[2]:
         raise ValueError('saved evidence schema or fixture manifest mismatch')
     digest = hashlib.sha256(data).hexdigest()
-    rows = saved['cases'] + ([saved['feedback_child']] if saved.get('feedback_child') else [])
-    for row in rows:
-        if row['status'] != 'verified' or not re.fullmatch(r'[a-f0-9]{32}', row['task_id']):
-            raise ValueError('invalid reviewed evidence identity')
-        output = {'status': row['status'], 'evidence': 'saved-real', 'workflow': row,
-                  'coverage': row.get('coverage', {}), 'bundle_sha256': digest,
-                  'notice': 'P06历史真实运行证据，只读展示，本机未重新执行。',
-                  'logs': ['已载入P06历史真实证据。原执行日志位于原开发机，不将其宿主路径作为可下载文件。']}
-        now = time.time()
-        with store.connect() as db:
+    child = saved.get('feedback_child')
+    parents = {row['task_id']: row for row in saved['cases']}
+    if len(parents) != len(saved['cases']):
+        raise ValueError('duplicate reviewed evidence identity')
+    if child is not None:
+        parent = parents.get(child.get('parent_task_id'))
+        if (not parent or child['task_id'] in parents
+                or child['case_id'] != parent['case_id'] + '-coverage-child'):
+            raise ValueError('invalid feedback parent')
+    rows = saved['cases'] + ([child] if child is not None else [])
+    # Publish the linked parent and child atomically, including on reimport.
+    with store.connect() as db:
+        for row in rows:
+            if row['status'] != 'verified' or not re.fullmatch(r'[a-f0-9]{32}', row['task_id']):
+                raise ValueError('invalid reviewed evidence identity')
+            output = {'status': row['status'], 'evidence': 'saved-real', 'workflow': row,
+                      'feedback_child': child if child and child['parent_task_id'] == row['task_id'] else None,
+                      'coverage': row.get('coverage', {}), 'bundle_sha256': digest,
+                      'notice': 'P06历史真实运行证据，只读展示，本机未重新执行。',
+                      'logs': ['已载入P06历史真实证据。原执行日志位于原开发机，不将其宿主路径作为可下载文件。']}
+            now = time.time()
             existing = db.execute('SELECT mode FROM tasks WHERE id=?', (row['task_id'],)).fetchone()
             if existing and existing[0] != 'evidence':
                 raise ValueError('saved evidence ID conflicts with an existing task')
             db.execute('INSERT OR REPLACE INTO tasks VALUES (?,?,?,?,?,?,?,?)',
                        (row['task_id'], row['case_id'], 'evidence', 'succeeded', 0, now, now, json.dumps(output)))
+
+
+class LocalHTTPServer(ThreadingHTTPServer):
+    # On Windows, HTTPServer's default SO_REUSEADDR allows *two* listeners
+    # with overlapping addresses. Keep the normal fast restart on Unix.
+    allow_reuse_address = os.name != 'nt'
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if os.name == 'nt':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def _legacy_owner_exited(pid):
+    """Check a PID-only marker left by the old, non-locking server."""
+    if os.name == 'nt':
+        # os.kill(pid, 0) would terminate a Windows process.
+        import _winapi
+        try:
+            handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, pid)
+        except OSError as exc:
+            return exc.winerror == 87  # ERROR_INVALID_PARAMETER: PID does not exist
+        try:
+            return _winapi.WaitForSingleObject(handle, 0) == _winapi.WAIT_OBJECT_0
+        finally:
+            _winapi.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    return False
+
+
+@contextmanager
+def data_lease(directory):
+    """Hold a kernel lock until worker cleanup, including across startup.
+
+    Keep one stable inode. Unlinking it on shutdown could give another server
+    a different lock on the same directory. A crash releases the OS lock.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    marker = directory / 'server.lock'
+    if marker.is_symlink():
+        raise ValueError('服务锁文件不能是链接')
+    with marker.open('a+b') as stream:
+        if os.fstat(stream.fileno()).st_nlink != 1:
+            raise ValueError('服务锁文件不能与其他文件共用')
+        stream.seek(0)
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise ValueError('数据目录已有服务或暂时无法加锁，请先关闭旧服务') from None
+        try:
+            tag = b'autotest-web-v2\n'
+            previous = stream.read(64)
+            if previous != tag:
+                if previous and not (re.fullmatch(rb'[1-9][0-9]{0,9}', previous)
+                                     and int(previous) <= 0x7fffffff
+                                     and _legacy_owner_exited(int(previous))):
+                    raise ValueError('旧版服务仍在运行或无法确认其状态，请先核实 server.lock')
+                stream.truncate(0)
+                stream.write(tag)
+                stream.flush()
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == 'nt':
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def main():
@@ -370,20 +523,28 @@ def main():
         p.error('--feedback requires --enable-real')
     if args.enable_real and not re.fullmatch(r'sha256:[0-9a-f]{64}', args.image_id or ''):
         p.error('真实模式需要 --image-id sha256:<64位镜像摘要>')
-    # Prevent two processes from executing paid tasks from the same database.
-    args.data.mkdir(parents=True, exist_ok=True)
-    import os
-    lock = args.data / 'server.lock'
-    try:
-        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    except FileExistsError:
-        p.error('数据目录已有服务或遗留锁，请确认旧服务停止后再处理 server.lock')
-    app = None
-    try:
-        os.write(fd, str(os.getpid()).encode())
-        app = Application(Store(args.data / 'tasks.sqlite3'), mode='evidence' if args.evidence else ('real' if args.enable_real else 'demo'),
-                          runner=real_runner(args.image_id, args.data / 'runs', model=args.model, feedback=args.feedback) if args.enable_real else None)
-        server = ThreadingHTTPServer(('127.0.0.1', args.port), handler(app))
+    if not 0 <= args.port <= 65535:
+        p.error('端口须在 0 到 65535 之间')
+    # Both resources must be available before opening Store: opening an
+    # existing database recovers unfinished tasks as interrupted.
+    with ExitStack() as resources:
+        try:
+            server = resources.enter_context(LocalHTTPServer(('127.0.0.1', args.port), None))
+        except OSError:
+            p.error(f'无法监听 127.0.0.1:{args.port}，请检查端口占用或更换 --port')
+        try:
+            resources.enter_context(data_lease(args.data))
+        except ValueError as exc:
+            p.error(str(exc))
+        except OSError:
+            p.error('无法访问任务目录或服务锁，请检查 --data 设置')
+        mode = 'evidence' if args.evidence else ('real' if args.enable_real else 'demo')
+        runner = None
+        if args.enable_real:
+            runner = real_runner(args.image_id, args.data / 'runs', model=args.model, feedback=args.feedback)
+        app = Application(Store(args.data / 'tasks.sqlite3'), mode=mode, runner=runner)
+        resources.callback(app.close)
+        server.RequestHandlerClass = handler(app)
         if args.evidence:
             import_saved_evidence(app.store)
         else:
@@ -393,13 +554,6 @@ def main():
             server.serve_forever()
         except KeyboardInterrupt:
             pass
-        finally:
-            server.server_close()
-    finally:
-        if app:
-            app.close()
-        os.close(fd)
-        lock.unlink(missing_ok=True)
 
 
 if __name__ == '__main__':

@@ -106,7 +106,9 @@ def run_repair_session(root, repository, *, original_tests, requirements, holdou
             reproduced = execute(repository)
             record['reproduction'] = asdict(reproduced)
             initial_signature = _signature(failed)
-            if initial_signature != _signature(reproduced):
+            # A green repeat has no failure nodes to parse. Preserve it as
+            # evidence of non-reproduction, and never send it to a repairer.
+            if reproduced.run.successful or initial_signature != _signature(reproduced):
                 record['status'] = 'not_reproducible'
                 return record
             failed = reproduced

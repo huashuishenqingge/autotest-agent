@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-27",
+  "sections": 24,
+  "slides": 31,
+  "figures": 8,
+  "uml_sources": 3,
+  "notes": 31,
+  "guide_entries": 31,
+  "guide_pages": 7,
+  "report_pages": 12,
+  "checklist_pages": 1,
+  "html_slides": 31,
+  "pdf_pages": 31,
+  "evidence_base_commit": "41dd622",
+  "new_model_calls": 0,
+  "method_definitions": {
+    "B0": "原测试",
+    "B1": "单轮生成",
+    "B2": "双轮生成且包含覆盖率反馈",
+    "A0": "双轮生成且不含覆盖率反馈"
+  },
+  "v2": {
+    "projects": 5,
+    "controlled_injected_tasks": 30,
+    "records": 360,
+    "technical_verified": 66,
+    "semantic_confirmed": 65,
+    "model_requests": 421
+  }
+}
