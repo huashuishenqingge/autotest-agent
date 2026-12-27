@@ -1,23 +1,26 @@
 'use strict';
-const cases={
-  age_threshold:{name:'成年年龄判断',icon:'user',color:'violet',
-    about:'年满 18 岁即为成年人。原条件漏掉了刚满 18 岁的情况。'},
-  take_first:{name:'列表前缀截取',icon:'list',color:'blue',
-    about:'截取前 n 项时，原循环少取了一项。输入 [1, 2, 3] 和 2，应返回 [1, 2]。'},
-  sum_inclusive:{name:'闭区间求和',icon:'sum',color:'orange',
-    about:'从 1 累加到 n 时需要包含 n 本身。输入 3 应得到 6，原实现只加到了 2。'},
-  'age_threshold-coverage-child':{name:'年龄判断 · 覆盖率反馈',icon:'git',color:'teal',
-    about:'沿用父任务的修复和全部测试，再生成补充测试，检查是否仍有未执行的分支。'}
-};
+const catalog=new Map(), suites=new Map();
+// Retain search by the original three titles and support services without case_catalog.
+const originalTitles={age_threshold:'成年年龄判断',take_first:'列表前缀截取',sum_inclusive:'闭区间求和'};
+const caseIcons={age_threshold:'user',take_first:'list',sum_inclusive:'sum',
+  pilot_null_type:'file',null_preserve_falsy:'box',null_strict_count:'code',
+  pilot_exception:'bug',exception_propagate:'git',exception_translate:'stack'};
+const suiteColors={boundary:'violet',null_type:'blue',exception_handling:'orange'};
 const labels={queued:'排队中',running:'运行中',succeeded:'验证通过',failed:'未通过',cancelled:'已取消',interrupted:'服务中断'};
 const modes={demo:'模拟演示',real:'真实执行',evidence:'历史回放'};
-const blurbs={demo:'使用模拟结果演练任务流程，不调用模型或容器。',real:'提交后将调用本机配置的模型和 Docker。同一时间执行一个任务。',evidence:'查看已保存的真实运行结果，追踪从测试生成到修复验证的全过程。'};
+const blurbs={demo:'通过预设测试和补丁演示修复过程，不调用模型或容器。',real:'提交后将调用本机配置的模型和 Docker，可能产生费用。任务逐个执行。',evidence:'只读查看已保存的真实运行结果。覆盖率反馈子任务单独列出，不计入独立案例。'};
 const pageSize=25;
-let info, selected, shown, list=[], total=0, offset=0;
+let info, selected, shown, activeSuite, list=[], total=0, offset=0;
 let generation=0, pollVersion=0, loading=false, lastRender='', busy=false;
 let selectionVersion=0;
 const pending=new Set();
-const meta=id=>cases[id]||{name:id,icon:'file',color:'violet',about:''};
+function meta(id) {
+  if(catalog.has(id))return catalog.get(id);
+  const parent=catalog.get(id?.replace(/-coverage-child$/,''));
+  if(parent)return {name:parent.name+' · 覆盖率反馈',suite:parent.suite,category:parent.category,
+    icon:'git',color:'teal',about:'沿用父任务的修复和全部测试，再生成补充测试，检查是否仍有未执行的分支。'};
+  return {name:originalTitles[id]||id,icon:'file',color:'violet',about:''};
+}
 const active=t=>['running','queued'].includes(t?.status);
 const message=text=>{el('message').textContent=text;};
 async function api(path,body) {
@@ -44,22 +47,32 @@ function paintList(force=false) {
   lastRender=key;
   el('total').textContent=total;
   const host=el('tasks');
+  const previous=host.querySelector('[aria-pressed=true]')?.dataset.id;
   const focusId=host.contains(document.activeElement)?document.activeElement.dataset.id:null;
   host.replaceChildren();
   for(const task of list){
     const c=meta(task.case_id);
-    if(![task.case_id,task.id,c.name,labels[task.status]].join(' ').toLowerCase().includes(q))continue;
+    if(![task.case_id,task.id,c.name,c.category,c.function,originalTitles[task.case_id],labels[task.status]]
+      .join(' ').toLowerCase().includes(q))continue;
     const b=button('',()=>selectTask(task.id),'record');
     b.dataset.id=task.id;
     b.setAttribute('aria-pressed',String(task.id===selected));
-    b.title=c.name+' · '+task.case_id+' · '+(labels[task.status]||'');
     const tile=node('span',undefined,'tile '+c.color);tile.append(icon(c.icon));
     const name=node('span',undefined,'record-name');
-    name.append(node('strong',c.name),node('small',task.mode==='evidence'?task.case_id.replace('-coverage-child',' · feedback'):modes[task.mode]+' · '+task.id.slice(0,8)));
+    const subtitle=task.mode==='evidence'?(c.category||task.case_id):[c.category,modes[task.mode],task.id.slice(0,8)].filter(Boolean).join(' · ');
+    name.append(node('strong',c.name),node('small',subtitle));
     const state=badge(task);state.classList.add('compact');
+    b.title=c.name+' · '+task.case_id+' · '+state.textContent;
     state.setAttribute('aria-label',state.textContent); state.title=state.textContent;
     b.append(tile,name,state);host.append(b);
     if(task.id===focusId)b.focus({preventScroll:true});
+  }
+  const current=host.querySelector('[aria-pressed=true]');
+  if(current&&previous!==selected){
+    // Reveal a direct selection inside the scrolling rail, without moving the page.
+    const row=current.getBoundingClientRect(),box=host.getBoundingClientRect();
+    if(row.left<box.left||row.right>box.right)host.scrollLeft+=row.left-box.left;
+    if(row.top<box.top||row.bottom>box.bottom)host.scrollTop+=row.top-box.top;
   }
   if(!host.children.length)host.append(node('p',q?'当前页没有匹配的任务':'还没有任务','muted'));
   const pager=el('pagination');pager.hidden=total<=pageSize;pager.replaceChildren();
@@ -70,6 +83,7 @@ function paintList(force=false) {
 }
 function clearTask(text,id=null) {
   generation++;selected=id;shown=null;loading=false;
+  for(const b of el('case-options').children)b.removeAttribute('aria-current');
   el('task-body').hidden=true;el('cancel').disabled=true;el('cancel').hidden=true;
   el('download').hidden=true;el('download').removeAttribute('href');
   el('empty').hidden=false;el('empty').replaceChildren(node('h3',text));
@@ -120,21 +134,89 @@ async function cancelTask() {
   } catch(e) {if(version===generation)message(e.message);}
   finally {pending.delete(id);syncControls();refresh();}
 }
-function offerCases(){
-  if(el('empty').querySelector('.case-options'))return;
-  clearTask('开始一次测试与修复');
-  if(!info.can_submit){el('empty').append(node('p','没有可展示的历史记录。'));return;}
-  const options=node('div',undefined,'case-options');
-  for(const id of info.cases){
-    const c=meta(id),tile=node('span',undefined,'tile '+c.color);
+function casePreview(c) {
+  if(!c.example)return node('p',c.about,'muted');
+  const preview=node('dl',undefined,'case-preview');
+  for(const [label,text] of [['示例输入',c.example],['修复前',c.observed],['预期结果',c.expected]]){
+    preview.append(node('dt',label),node('dd',text));
+  }
+  return preview;
+}
+function chooseCase(c) {
+  if(info.can_submit){
+    setFormCases(c.suite,c.case_id);
+    el('create-dialog').showModal();
+    return;
+  }
+  // Opening an archived example must never enqueue a new task.
+  const taskId=c.task_id||list.find(t=>t.mode==='evidence'&&t.case_id===c.case_id)?.id;
+  if(!taskId){message('没有找到该案例的历史记录。');return;}
+  el('search').value='';
+  selectTask(taskId);
+}
+function previewCase(c) {
+  const host=el('empty').querySelector('.case-intro');
+  if(!host||host.dataset.caseId===c.case_id)return;
+  host.dataset.caseId=c.case_id;
+  const heading=node('div',undefined,'line');
+  heading.append(node('h2',c.name),tag('案例预览',c.color));
+  const action=button('使用此案例',()=>chooseCase(c),'plain push');
+  action.append(icon('arrow'));heading.append(action);
+  host.replaceChildren(heading,casePreview(c));
+  if(c.guide){
+    for(const [label,text] of [['测试要点',c.guide.testing],['修复要点',c.guide.repair]]){
+      const line=node('p');
+      line.append(node('strong',label),document.createTextNode(text));
+      host.append(line);
+    }
+  }
+}
+function showSuite(suite) {
+  if(!suites.has(suite)||suite===activeSuite)return;
+  activeSuite=suite;
+  for(const b of el('suite-options').children)b.setAttribute('aria-pressed',String(b.dataset.suite===suite));
+  const options=el('case-options');
+  options.replaceChildren();
+  for(const c of suites.get(suite)){
+    const tile=node('span',undefined,'tile '+c.color),pick=button('',()=>chooseCase(c));
     tile.append(icon(c.icon));
-    const pick=button('',()=>{
-      el('case').value=id;el('case').onchange();el('create-dialog').showModal();
-    });
-    pick.append(tile,node('strong',c.name),node('small',c.about),icon('arrow'));
+    pick.dataset.caseId=c.case_id;
+    pick.onpointerenter=pick.onfocus=()=>previewCase(c);
+    pick.append(tile,node('strong',c.name),node('small',c.function||c.case_id),icon('arrow'));
+    if(shown?.mode==='evidence'&&shown.case_id===c.case_id)pick.setAttribute('aria-current','true');
     options.append(pick);
   }
-  el('empty').append(node('p','选择一个边界案例，查看测试、修复与验证结果。'),options);
+  previewCase(suites.get(suite)[0]);
+}
+function initCatalog() {
+  catalog.clear();suites.clear();activeSuite=null;
+  el('suite').replaceChildren();el('suite-options').replaceChildren();
+  for(const id of info.cases){
+    const entry=info.case_catalog?.find(c=>c.case_id===id);
+    const suite=entry?.suite||'boundary',category=entry?.category||'边界条件';
+    const c={...entry,case_id:id,suite,category,name:entry?.title||originalTitles[id]||id,
+      icon:caseIcons[id]||'file',color:suiteColors[suite]||'violet'};
+    catalog.set(id,c);
+    if(!suites.has(suite)){
+      suites.set(suite,[]);
+      el('suite').append(new Option(category,suite));
+      const b=button(category,()=>showSuite(suite));
+      b.dataset.suite=suite;b.setAttribute('aria-controls','case-options');
+      el('suite-options').append(b);
+    }
+    suites.get(suite).push(c);
+  }
+  el('catalog').hidden=!catalog.size;
+  el('case-count').textContent=suites.size+' 类 · '+catalog.size+' 例';
+  el('catalog-hint').textContent=info.can_submit?'选择案例，预览后提交':'选择案例，查看历史修复';
+  showSuite(el('suite').value);
+}
+function emptyState(){
+  if(el('empty').querySelector('.case-intro'))return;
+  clearTask(info.can_submit?'选择一个案例开始修复':'没有可展示的历史记录');
+  if(!info.can_submit||!activeSuite)return;
+  el('empty').replaceChildren(node('section',undefined,'case-intro'));
+  previewCase(suites.get(activeSuite)[0]);
 }
 async function refresh(manual=false) {
   const version=++pollVersion;
@@ -144,12 +226,13 @@ async function refresh(manual=false) {
     if(offset>0&&offset>=data.total){offset=Math.max(0,offset-pageSize);return refresh();}
     total=data.total;list=data.tasks;
     if(info.mode==='evidence')list.sort((a,b)=>{
-      const order=Object.keys(cases);return order.indexOf(a.case_id)-order.indexOf(b.case_id);
+      const rank=id=>catalog.has(id)?info.cases.indexOf(id):info.cases.length;
+      return rank(a.case_id)-rank(b.case_id);
     });
     paintList();
     el('network').textContent='本地服务在线';el('network').classList.add('online');
     if(!list.length){
-      offerCases();
+      emptyState();
     } else if(!selected) {
       selectTask(list[0].id,true);
     } else if(!loading&&!pending.has(selected)){
@@ -226,25 +309,45 @@ function validationView(run) {
   if(total)ring.style.background='conic-gradient('+colors.join(',')+')';
   viz.append(ring,key);host.append(viz);
 }
+function guide(host,label,text) {
+  host.replaceChildren();
+  if(!text)return;
+  const p=node('p',undefined,'case-guide');
+  p.append(node('strong',label),document.createTextNode(text));
+  host.append(p);
+}
 function changes(task,w) {
   const result=task.result||{}, host=el('change'), full=el('patch');
   const attempts=w.repair?.attempts||[];
   const patch=attempts.at(-1)?.patch_diff||result.diff;
   const c=meta(task.case_id);
   full.replaceChildren();
-  if(result.diagnosis)full.append(node('p',result.diagnosis));
+  guide(el('patch-guide'),'修复要点',c.guide?.repair);
+  if(result.diagnosis&&(!c.guide||!result.diagnosis.includes(c.guide.repair)))full.append(node('p',result.diagnosis));
   if(result.diff)codeBlock(full,'模拟源码差异',result.diff,true);
   for(const a of attempts) {
     const title='第 '+a.attempt+' 次修复';
-    full.append(node('h4',title));
-    full.append(node('p',a.proposal?.diagnosis||a.proposal?.failure?.message||'没有保存诊断。'));
+    full.append(node('h4',title+(a.completion?.model?' · '+a.completion.model:'')));
+    if(a.proposal?.diagnosis)codeBlock(full,'模型的修复诊断',a.proposal.diagnosis,true);
+    else full.append(node('p',a.proposal?.failure?.message||'没有保存诊断。'));
+    if(a.model_candidate)codeBlock(full,'模型修复回复 · 解析后的 JSON',JSON.stringify(a.model_candidate,null,2));
     if(a.patch_diff)codeBlock(full,'查看源码差异',a.patch_diff,true);
     if(a.rollback_ok!==null&&a.rollback_ok!==undefined)full.append(node('p',a.rollback_ok?'补丁已回滚':'回滚失败，请检查执行记录。'));
   }
   if(!full.childElementCount)full.append(node('p','本次任务没有修复补丁。','muted'));
   const heading=node('div',undefined,'line');
   heading.append(node('h3',patch?'修复对比':'任务说明'));
-  host.replaceChildren(heading,node('p',c.about,'muted'));
+  host.replaceChildren(heading,casePreview(c));
+  if(task.mode==='demo')host.append(node('p','模拟演示使用预设内容，未执行测试或独立验证。','muted'));
+  if(task.mode==='real'&&active(task)){
+    const note=task.status==='queued'?'任务已进入队列。轮到该任务时才会调用模型。'
+      :'任务正在执行，结束后会自动显示模型回复、程序日志和验证结果。';
+    host.append(node('p',task.cancel?'正在等待当前步骤结束，随后停止执行。':note,'muted'));
+  }
+  const before=w.full_before?.run, after=attempts.at(-1)?.visible_run?.run;
+  if(before&&after&&w.status==='verified'){
+    host.append(node('p','修复前有 '+before.failed+' 项测试失败。修复后通过 '+after.passed+' 项可见测试，独立验证还会加入保留测试。','muted'));
+  }
   if(!patch)return;
   const more=button('完整补丁',()=>el('tab-patch-panel').click(),'plain push');
   more.append(icon('next'));heading.append(more);
@@ -273,22 +376,33 @@ function feedbackView(task,w) {
 }
 function render(task) {
   const w=task.result?.workflow||{},result=task.result||{},c=meta(task.case_id);
+  if(!shown)showSuite(c.suite);
+  if(task.mode==='evidence'){
+    for(const b of el('case-options').children){
+      if(b.dataset.caseId===task.case_id)b.setAttribute('aria-current','true');
+    }
+  }
   el('task-name').textContent=c.name;
+  el('task-category').hidden=!c.category;
+  el('task-category').textContent=c.category||'';
+  el('task-category').className='tag '+c.color;
   el('status').replaceChildren(badge(task));
   el('summary').textContent=task.case_id+'  /  '+task.id.slice(0,8);
   el('summary').title=task.id;
   el('copy-id').onclick=()=>copyValue(task.id);
-  el('model').textContent=w.generation_completion?.model||modes[task.mode];
+  el('model').textContent=[modes[task.mode],w.generation_completion?.model].filter(Boolean).join(' · ');
   pipeline(task,w);
   el('overview').querySelector('.analytics').hidden=!result.coverage?.baseline&&!w.coverage?.baseline&&!w.repair?.independent_validation&&!w.independent_validation;
   coverageView(result.coverage||w.coverage);
   validationView((w.repair?.independent_validation||w.independent_validation)?.run);
   changes(task,w);
   const tests=el('tests');tests.replaceChildren();
-  el('test-guide').textContent=c.about;
+  guide(el('test-guide'),'测试要点',c.guide?.testing||c.about);
   if(result.tests)codeBlock(tests,'模拟测试',result.tests,true);
-  for(const f of w.generation?.files||[])codeBlock(tests,f.path,f.content,true);
   if(w.generation?.rationale)codeBlock(tests,'模型的生成理由',w.generation.rationale);
+  if(w.generation_candidate)codeBlock(tests,'模型生成回复 · 解析后的 JSON',JSON.stringify(w.generation_candidate,null,2));
+  else if(w.generation?.files?.length)tests.append(node('p','当前记录保留了生成提案，未单独保存模型生成回复。','muted'));
+  for(const f of w.generation?.files||[])codeBlock(tests,f.path,f.content,true);
   if(!tests.childElementCount)tests.append(node('p','暂无生成测试。'));
   const logs=el('logs');logs.replaceChildren();
   if(result.logs?.length)logs.append(node('pre',result.logs.join('\n')));
@@ -318,8 +432,22 @@ el('refresh').onclick=async()=>{
   }catch(error){message('刷新失败。'+error.message);}
   finally {el('refresh').disabled=false;}
 };
+function setFormCases(suite,id) {
+  el('suite').value=suite;
+  el('case').replaceChildren();
+  for(const c of suites.get(suite)||[]){
+    el('case').append(new Option(c.name+' · '+(c.function||c.case_id),c.case_id));
+  }
+  if(id)el('case').value=id;
+  el('case').onchange();
+}
+el('new-task').onclick=()=>{
+  setFormCases(activeSuite);
+  el('create-dialog').showModal();
+};
+el('suite').onchange=()=>setFormCases(el('suite').value);
 el('case').onchange=()=>{
-  el('case-about').textContent=meta(el('case').value).about;
+  el('case-about').replaceChildren(casePreview(meta(el('case').value)));
   el('create-note').textContent=blurbs[info.mode];
 };
 el('create').onsubmit=async e=>{
@@ -337,7 +465,7 @@ el('create').onsubmit=async e=>{
     }
     message(meta(task.case_id).name+'已提交，任务 ID '+task.id.slice(0,8)+'。');
     await refresh();
-  }catch(error){el('create-note').textContent=error.message;}
+  }catch(error){el('create-note').textContent=error.message+' '+blurbs[info.mode];}
   finally{el('submit').disabled=false;busy=false;}
 };
 async function start(){
@@ -348,11 +476,10 @@ async function start(){
     el('mode').textContent=blurbs[info.mode];
     el('mode-tag').hidden=false;el('mode-tag').textContent=modes[info.mode];
     el('mode-tag').prepend(icon(info.mode==='evidence'?'eye':'play'));
-    el('new-task').hidden=!info.can_submit;el('submit').disabled=!info.can_submit;
-    el('case').replaceChildren();
-    for(const id of info.cases)el('case').append(new Option(meta(id).name+' · '+id,id));
-    el('case').onchange();
-    el('create-note').textContent=blurbs[info.mode];
+    initCatalog();
+    el('new-task').hidden=!info.can_submit||!catalog.size;
+    el('submit').disabled=!info.can_submit||!catalog.size;
+    if(info.can_submit)el('submit').replaceChildren(icon('play'),info.mode==='demo'?'开始模拟演示':'提交真实任务');
     await refresh();
     if(info.can_submit){
       const poll=async()=>{

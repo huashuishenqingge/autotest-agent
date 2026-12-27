@@ -152,7 +152,25 @@ class WebTests(unittest.TestCase):
             self.assertIn('nosniff', headers['X-Content-Type-Options'])
         info = json.loads(self.request('/api/info')[1])
         self.assertEqual(info['mode'], 'demo')
-        self.assertEqual(len(info['cases']), 3)
+        self.assertEqual(len(info['cases']), 9)
+        self.assertEqual(info['case_catalog_version'], 'p08c5-v1')
+        self.assertEqual([r['case_id'] for r in info['case_catalog']], info['cases'])
+
+    def test_reusing_one_directory_keeps_modes_separate(self):
+        old = self.store.create('age_threshold', 'demo')
+        self.app.mode = 'evidence'
+        import_saved_evidence(self.store)
+        records = json.loads(self.request('/api/tasks')[1])
+        self.assertEqual(records['total'], 10)
+        self.assertEqual({r['mode'] for r in records['tasks']}, {'evidence'})
+        self.assertEqual(self.request('/api/tasks/' + old['id'])[0], 404)
+        self.app.mode = 'real'
+        self.assertEqual(json.loads(self.request('/api/tasks')[1])['total'], 0)
+        self.assertEqual(self.request('/api/tasks/' + old['id'] + '/download')[0], 404)
+        self.assertEqual(self.request('/api/tasks/' + old['id'] + '/cancel', {})[0], 404)
+        self.assertEqual(self.store.get(old['id'])['status'], 'queued')
+        self.app.mode = 'demo'
+        self.assertEqual(json.loads(self.request('/api/tasks')[1])['tasks'][0]['id'], old['id'])
 
     def test_real_adapter_reuses_orchestrator_and_safety_check(self):
         # Adapter wiring only, no paid model or Docker execution.
@@ -170,7 +188,7 @@ class WebTests(unittest.TestCase):
     def test_saved_real_bundle_preserves_coverage_and_parent(self):
         import_saved_evidence(self.store)
         rows = self.store.list()
-        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(rows), 10)
         parent = next(t for t in rows if t['case_id'] == 'age_threshold')
         child = next(t for t in rows if t['case_id'].endswith('-coverage-child'))
         self.assertEqual(parent['result']['evidence'], 'saved-real')
@@ -179,7 +197,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual(child['result']['coverage']['baseline']['lines']['covered'], 4)
         self.assertEqual(child['result']['coverage']['full-before']['lines']['covered'], 4)
         import_saved_evidence(self.store)
-        self.assertEqual(len(self.store.list()), 4)
+        self.assertEqual(len(self.store.list()), 10)
 
     def test_evidence_mode_rejects_writes(self):
         self.app.mode = 'evidence'

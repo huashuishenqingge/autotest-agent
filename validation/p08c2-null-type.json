@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "cases": {
+    "null_preserve_falsy": {
+      "reference_sources": {
+        "app.py": "def choose_limit(value, default):\n    return default if value is None else value\n"
+      },
+      "holdout_tests": {
+        "tests/test_holdout.py": "import pytest\nfrom app import choose_limit\n\n\nclass FalsyLimit:\n    def __bool__(self):\n        return False\n\n    def __eq__(self, other):\n        return other is None\n\n\n@pytest.mark.parametrize(\"value\", [0, False, 0.0, \"\", b\"\", [], {}, (), set(), FalsyLimit(), -3, True])\ndef test_present_value_keeps_identity(value):\n    assert choose_limit(value, 73) is value\n\n\n@pytest.mark.parametrize(\"default\", [None, False, 0, \"\", [], {\"limit\": 10}])\ndef test_missing_value_keeps_default_identity(default):\n    assert choose_limit(None, default) is default\n\n\ndef test_neither_argument_is_modified():\n    value = [0, False]\n    default = {\"limit\": [7]}\n    assert choose_limit(value, default) is value\n    assert choose_limit(None, default) is default\n    assert value == [0, False]\n    assert default == {\"limit\": [7]}\n"
+      }
+    },
+    "null_strict_count": {
+      "reference_sources": {
+        "app.py": "def require_count(value):\n    if type(value) is not int:\n        raise TypeError(\"value must be a built-in int\")\n    return value\n"
+      },
+      "holdout_tests": {
+        "tests/test_holdout.py": "import pytest\nfrom app import require_count\n\n\nclass DerivedCount(int):\n    pass\n\n\nclass ConvertibleCount:\n    def __int__(self):\n        return 4\n\n\n@pytest.mark.parametrize(\"value\", [0, -1, 1, 1001, -(2 ** 87), 2 ** 130])\ndef test_builtin_integer_is_preserved(value):\n    result = require_count(value)\n    assert type(result) is int\n    assert result is value\n\n\n@pytest.mark.parametrize(\"value\", [\n    True, False, None, DerivedCount(0), DerivedCount(7), ConvertibleCount(),\n    0.0, 1.0, -2.5, 3 + 0j, \"4\", \" -2 \", \"\", b\"7\", [], {}, ()\n])\ndef test_reject_non_builtin_integer(value):\n    with pytest.raises(TypeError):\n        require_count(value)\n"
+      }
+    }
+  }
+}

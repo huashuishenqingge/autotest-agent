@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from repair.fixtures import load_cases
 from web import server
 
 
@@ -26,7 +27,7 @@ class WebAuditTests(unittest.TestCase):
             'take_first': ('take_first', 'range(min(n, len(items)))'),
             'sum_inclusive': ('sum_inclusive', 'range(1, n + 1)'),
         }
-        cases, _, _ = server.load_cases()
+        cases, _, _ = load_cases()
         self.assertEqual(set(expected), {case['id'] for case in cases})
         for case in cases:
             key = case['id']
@@ -49,7 +50,7 @@ class WebAuditTests(unittest.TestCase):
         server.import_saved_evidence(store)
         server.import_saved_evidence(store)
         tasks = store.list()
-        self.assertEqual(len(tasks), 4)
+        self.assertEqual(len(tasks), 10)
         child = next(t for t in tasks if t['case_id'].endswith('-coverage-child'))
         parent_id = child['result']['workflow']['parent_task_id']
         for task in tasks:

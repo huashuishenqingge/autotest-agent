@@ -1,17 +1,21 @@
 """P06A single-command generation, independent oracle check, detection and repair."""
 import argparse
 from dataclasses import asdict, replace
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import time
 import uuid
 
+from agents.exception_handling import ExceptionGenerator, ExceptionRepairer
 from agents.generator import Generator
+from agents.null_type import NullTypeGenerator, NullTypeRepairer
 from agents.repairer import context_digest
+from experiments.tasks import load_pilots
 from execution.docker_runner import run_tests
 from execution.proposals import apply_proposal
-from models.adapter import Budget, Completion, Config, ModelClient
+from models.adapter import Budget, Completion, Config, ModelClient, ModelError
 from repair.fixtures import PROJECT_ROOT, load_cases, write_files
 from repair.session import run_repair_session
 from repository.context import build_context
@@ -25,6 +29,43 @@ class Cancelled(Exception):
     pass
 
 
+def _load_controlled_cases(kind, pilot, new_file, additions, extra_file, extra_test):
+    """Reuse one pilot without changing the P08A inputs or their recorded evidence."""
+    cases, validation, manifest = [], {}, {}
+    for filename, expected in (
+        ('p08a-controlled.json', {pilot}),
+        (new_file, additions),
+    ):
+        visible, private, digest = load_pilots(PROJECT_ROOT / 'fixtures' / filename,
+                                               PROJECT_ROOT / 'validation' / filename)
+        selected = [c for c in visible if c['defect_type'] == kind]
+        if {c['id'] for c in selected} != expected:
+            raise ValueError('unexpected controlled inventory')
+        cases.extend(selected)
+        validation.update({c['id']: private[c['id']] for c in selected})
+        manifest[filename] = digest
+    # Extend only the new suite. The P08A pilot and its replay stay unchanged.
+    extra = PROJECT_ROOT / 'validation' / extra_file
+    text = extra.read_text(encoding='utf-8')
+    if extra_test in validation[pilot]['holdout_tests']:
+        raise ValueError('duplicate supplemental holdout')
+    validation[pilot]['holdout_tests'][extra_test] = text
+    manifest[extra.name] = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    return cases, validation, manifest
+
+
+def load_null_type_cases():
+    return _load_controlled_cases('null_type', 'pilot_null_type', 'p08c2-null-type.json',
+                                  {'null_preserve_falsy', 'null_strict_count'},
+                                  'p08c2_string_subclass.py', 'tests/test_string_subclass.py')
+
+
+def load_exception_cases():
+    return _load_controlled_cases('exception_handling', 'pilot_exception', 'p08c3-exception.json',
+                                  {'exception_propagate', 'exception_translate'},
+                                  'p08c3_parse_count.py', 'tests/test_count_fallback.py')
+
+
 class WorkflowReplayClient:
     """Replay saved proposals; only runtime identity fields are rebound."""
     def __init__(self, saved):
@@ -36,7 +77,10 @@ class WorkflowReplayClient:
     def complete(self, messages):
         request = json.loads(messages[1]['content'])
         if 'sources' in request:
-            payload = dict(next(self.repairs)['proposal'])
+            attempt = next(self.repairs, None)
+            if not attempt:
+                raise ModelError('invalid_output', 'No remaining saved repair proposal')
+            payload = dict(attempt['proposal'])
             payload.pop('failure', None)
             payload['based_on_run_id'] = request['based_on_run_id']
         else:
@@ -45,7 +89,7 @@ class WorkflowReplayClient:
                        'rationale': original['rationale'], 'files': [
                            {'path': f['path'], 'content': f['content']} for f in original['files']]}
         payload.update(task_id=request['task_id'], base_revision=request['base_revision'])
-        return Completion(json.dumps(payload), 'replay-of-saved-P06-proposal', None)
+        return Completion(json.dumps(payload), 'replay-of-saved-workflow-proposal', None)
 
 
 def _source_hashes(result, source_files):
@@ -134,7 +178,12 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
                                    targets=tuple(case['sources']))
             request = replace(bundle.request, repository=repo)
             checkpoint()
-            agent = Generator(client)
+            generator, repairer = {
+                'null_type': (NullTypeGenerator, NullTypeRepairer),
+                'exception_handling': (ExceptionGenerator, ExceptionRepairer),
+            }.get(case.get('defect_type'), (Generator, None))
+            agent = generator(client)
+            record['generation_prompt_version'] = agent.prompt_version
             output = agent.generate(request, related_tests=tuple(case['original_tests'].items()))
             record['generation_transport_metadata'] = getattr(client, 'last_metadata', None)
             record['generation'] = asdict(output)
@@ -207,6 +256,7 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
             repair = run_repair_session(root, full_repo, original_tests=repo.test_files,
                 requirements=tuple(case['requirements']), holdout_tests=tuple(validation['holdout_tests'].items()),
                 client=client, image_id=image_id, artifact_root=directory / 'repair',
+                repairer_factory=repairer,
                 task_id=task_id, event_hook=repair_event, cancelled=cancelled)
             record['repair'] = repair
             checkpoint()
@@ -237,19 +287,68 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
         (directory / 'workflow.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
 
 
+def _complete_generation(row):
+    generation = row['generation']
+    files = generation['files']
+    return (isinstance(generation['rationale'], str) and generation['rationale'].strip()
+            and isinstance(files, list) and files
+            and all(isinstance(file[key], str) and file[key].strip()
+                    for file in files for key in ('path', 'content')))
+
+
+def _replay_cases(saved, manifest, selected, args):
+    if not isinstance(saved, dict) or saved.get('fixture_manifest') != manifest:
+        raise ValueError('frozen fixture manifest differs')
+    if args.suite != 'boundary' and (saved.get('image_id') != args.image_id or saved.get('suite') != args.suite):
+        raise ValueError('saved controlled suite or image differs')
+    try:
+        rows = {r['case_id']: r for r in saved['cases']}
+        if len(rows) != len(saved['cases']):
+            raise ValueError('duplicate saved case')
+        for case in selected:
+            row = rows[case['id']]
+            fix = row['repair']
+            if (row['status'] != 'verified' or not _complete_generation(row) or
+                    fix['status'] != 'verified' or not fix['attempts'] or
+                    not all(a['proposal']['files'] for a in fix['attempts']) or
+                    not fix['independent_validation']['run']['snapshot_digest']):
+                raise ValueError('verified generation, repair and validation required')
+        if args.feedback:
+            child = saved['feedback_child']
+            if (child['status'] != 'verified' or not _complete_generation(child) or
+                    child['parent_task_id'] != rows[selected[0]['id']]['task_id'] or
+                    not child['independent_validation']['run']['snapshot_digest']):
+                raise ValueError('invalid feedback replay')
+    except (KeyError, TypeError):
+        raise ValueError('incomplete saved workflow') from None
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--call', action='store_true')
     parser.add_argument('--image-id')
     parser.add_argument('--feedback', action='store_true', help='create one coverage child after successful parents')
-    parser.add_argument('--case', action='append', choices=('age_threshold', 'take_first', 'sum_inclusive'))
+    parser.add_argument('--suite', choices=('boundary', 'null_type', 'exception_handling'), default='boundary')
+    parser.add_argument('--case', action='append', help='case ID in the selected suite (repeatable)')
     parser.add_argument('--replay', type=Path)
     parser.add_argument('--export', type=Path)
     parser.add_argument('--model', help='explicit authorized model override; does not change local .env')
     parser.add_argument('--cancel-file', type=Path, help='existence requests cancellation at stage boundaries')
-    parser.add_argument('--artifacts', type=Path, default=Path('artifacts/p06-workflow'))
+    parser.add_argument('--artifacts', type=Path)
     args = parser.parse_args()
-    cases, validation, manifest = load_cases()
+    controlled = args.suite != 'boundary'
+    if args.suite == 'exception_handling':
+        cases, validation, manifest = load_exception_cases()
+        args.artifacts = args.artifacts or Path('artifacts/p08c3')
+    elif args.suite == 'null_type':
+        cases, validation, manifest = load_null_type_cases()
+        args.artifacts = args.artifacts or Path('artifacts/p08c2')
+    else:
+        cases, validation, manifest = load_cases()
+        args.artifacts = args.artifacts or Path('artifacts/p06-workflow')
+    if args.case and not set(args.case).issubset(c['id'] for c in cases):
+        parser.error('unknown case for selected suite')
     cases = [c for c in cases if not args.case or c['id'] in args.case]
     if args.call and args.replay:
         parser.error('--call and --replay are mutually exclusive')
@@ -258,10 +357,17 @@ def main():
                           'mode': 'preview; no model or container calls'}, indent=2))
         return 0
     if not args.image_id:
-        parser.error('--call requires --image-id')
-    saved = json.loads(args.replay.read_text()) if args.replay else None
-    if saved and saved['fixture_manifest'] != manifest:
-        raise ValueError('frozen fixture manifest differs')
+        parser.error('--call and --replay require --image-id')
+    summary_path = args.artifacts / 'latest-summary.json'
+    if args.export and controlled:
+        if args.export.exists() or args.export.resolve() == summary_path.resolve():
+            parser.error('choose a new export path distinct from latest-summary.json')
+    if args.replay and args.export and args.replay.resolve() == args.export.resolve():
+        parser.error('export path would overwrite the saved replay')
+    if args.replay and args.replay.resolve() == summary_path.resolve():
+        parser.error('use a separate artifacts directory for replay')
+    saved = json.loads(args.replay.read_text(encoding='utf-8')) if args.replay else None
+    saved_cases = _replay_cases(saved, manifest, cases, args) if args.replay else {}
     client = None
     cancelled = lambda: bool(args.cancel_file and args.cancel_file.exists())
     if args.call and not cancelled():
@@ -274,9 +380,11 @@ def main():
             raise ValueError('model not authorized')
     report = {'schema': 1, 'origin': 'saved real workflow replay' if saved else 'real model',
               'fixture_manifest': manifest, 'cases': []}
+    if controlled:
+        report.update(suite=args.suite, image_id=args.image_id, scope='controlled-pilot-only')
     for case in cases:
-        case = dict(case, require_coverage=args.feedback)
-        saved_case = next((r for r in saved['cases'] if r['case_id'] == case['id']), None) if saved else None
+        case = dict(case, require_coverage=args.feedback or controlled)
+        saved_case = saved_cases.get(case['id'])
         current_client = WorkflowReplayClient(saved_case) if saved else client
         result = run_case(case, validation[case['id']], client=current_client,
                           image_id=args.image_id, artifact_root=args.artifacts, cancelled=cancelled)
@@ -290,18 +398,14 @@ def main():
         args.artifacts.mkdir(parents=True, exist_ok=True)
         if client:
             client.ensure_safe(report)
-        (args.artifacts / 'latest-summary.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+        summary_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
         if result['status'] == 'cancelled':
             started = {row['case_id'] for row in report['cases']}
             report['not_started'] = [row['id'] for row in cases if row['id'] not in started]
-            (args.artifacts / 'latest-summary.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+            summary_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
             break
     if args.feedback and all(c['status'] == 'verified' for c in report['cases']):
         parent = report['cases'][0]
-        if saved:
-            saved_parent = next(r for r in saved['cases'] if r['case_id'] == parent['case_id'])
-            if saved['feedback_child']['parent_task_id'] != saved_parent['task_id']:
-                raise ValueError('saved feedback belongs to a different selected parent')
         child = feedback_case(cases[0], parent)
         feedback_client = WorkflowReplayClient(saved['feedback_child']) if saved else client
         result = run_case(child, validation[cases[0]['id']], client=feedback_client,
@@ -312,11 +416,12 @@ def main():
                 raise ValueError('feedback replay independent snapshot mismatch')
         if client:
             client.ensure_safe(report)
-        (args.artifacts / 'latest-summary.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+        summary_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
         print(child['id'] + ': ' + result['status'], flush=True)
     if args.export:
         args.export.parent.mkdir(parents=True, exist_ok=True)
-        args.export.write_text(json.dumps(report, indent=2), encoding='utf-8')
+        with args.export.open('x' if controlled else 'w', encoding='utf-8') as stream:
+            json.dump(report, stream, indent=2)
     successful = all(c['status'] == 'verified' for c in report['cases'])
     if 'feedback_child' in report:
         successful = successful and report['feedback_child']['status'] == 'verified'

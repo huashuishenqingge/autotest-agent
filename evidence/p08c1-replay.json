@@ -1,0 +1,283 @@
+{
+  "schema": "p08c1-replay-v1",
+  "date": "2026-12-27",
+  "product_revision": "3ca2d07612259c965e3308283dbd745d19129807",
+  "origin": "Local Docker replay of saved DeepSeek tests and source proposals. No new model calls. Excludes V2.",
+  "command": "python -m scripts.audit_p08c1",
+  "proposals": [
+    "evidence/p06-real-workflow.json",
+    "evidence/p08a-controlled-pilots.json"
+  ],
+  "cases": [
+    {
+      "case_id": "pilot_null_type",
+      "type": "null_type",
+      "history": "p08a-controlled-pilots",
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          21,
+          0
+        ],
+        "generated_only": [
+          19,
+          1
+        ],
+        "full_before": [
+          20,
+          1
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          20,
+          1
+        ],
+        "reproduction": [
+          20,
+          1
+        ],
+        "visible": [
+          21,
+          0
+        ],
+        "independent": [
+          33,
+          0
+        ]
+      },
+      "independent_snapshot": "ec0ba6889737ca751f0533fcbada995b36fa9f7b25e6aa2f94116c8578e95c0f"
+    },
+    {
+      "case_id": "pilot_exception",
+      "type": "exception_handling",
+      "history": "p08a-controlled-pilots",
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          16,
+          0
+        ],
+        "generated_only": [
+          10,
+          5
+        ],
+        "full_before": [
+          11,
+          5
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          11,
+          5
+        ],
+        "reproduction": [
+          11,
+          5
+        ],
+        "visible": [
+          16,
+          0
+        ],
+        "independent": [
+          29,
+          0
+        ]
+      },
+      "independent_snapshot": "bddd09aecf1979c3016a59061843e21b28d158a1a5bf6aaf2193065e4c52fd85"
+    },
+    {
+      "case_id": "age_threshold",
+      "type": "boundary",
+      "history": "p06-real-workflow",
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          8,
+          0
+        ],
+        "generated_only": [
+          6,
+          1
+        ],
+        "full_before": [
+          7,
+          1
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          7,
+          1
+        ],
+        "reproduction": [
+          7,
+          1
+        ],
+        "visible": [
+          8,
+          0
+        ],
+        "independent": [
+          130,
+          0
+        ]
+      },
+      "independent_snapshot": "fe9881336195b943253ed3335ad48c6c7e077d245a928098d87405088966cbdc"
+    },
+    {
+      "case_id": "take_first",
+      "type": "boundary",
+      "history": "p06-real-workflow",
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          12,
+          0
+        ],
+        "generated_only": [
+          5,
+          6
+        ],
+        "full_before": [
+          6,
+          6
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          6,
+          6
+        ],
+        "reproduction": [
+          6,
+          6
+        ],
+        "visible": [
+          12,
+          0
+        ],
+        "independent": [
+          61,
+          0
+        ]
+      },
+      "independent_snapshot": "0751b2b1c8ee14ba90595c49895e948e180674fa91a20d86178181ac7a174f7c"
+    },
+    {
+      "case_id": "sum_inclusive",
+      "type": "boundary",
+      "history": "p06-real-workflow",
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          8,
+          0
+        ],
+        "generated_only": [
+          3,
+          4
+        ],
+        "full_before": [
+          4,
+          4
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          4,
+          4
+        ],
+        "reproduction": [
+          4,
+          4
+        ],
+        "visible": [
+          8,
+          0
+        ],
+        "independent": [
+          110,
+          0
+        ]
+      },
+      "independent_snapshot": "faf8ffe54f8c6a699dfa0d55e403daa23dcc662467b348428671300a9a0617f6"
+    }
+  ]
+}

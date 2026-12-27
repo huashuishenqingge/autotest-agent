@@ -1,0 +1,307 @@
+{
+  "schema": "p08c3-verification-v1",
+  "controlled_only": true,
+  "date": "2026-12-27",
+  "live_evidence": "evidence/p08c3-exception.json",
+  "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+  "fixture_manifest": {
+    "p08a-controlled.json": {
+      "visible": "7cda8fbab141799c9c7d56136ca4d087fd430de1602113bff44b7798bb909732",
+      "validation": "54d26512a9dfd5895d323adbc3a3dc47e6620138ec1eb8eaddfdc06cb7e4e901"
+    },
+    "p08c3-exception.json": {
+      "visible": "443dffc070ba06792751d2c5b8ec6061a3906812030616450a76f5a3f742f022",
+      "validation": "c24698e528b4bb877621291a62738387143ffc03859a55c068fb50f2a9a244da"
+    },
+    "p08c3_parse_count.py": "8526b2338240e8b7d32b50a3e9ccb595cf08dccfd40b727ce86ac7fc1c2bef29"
+  },
+  "replay": [
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          7,
+          0
+        ],
+        "generated_only": [
+          4,
+          2
+        ],
+        "full_before": [
+          5,
+          2
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          5,
+          2
+        ],
+        "reproduction": [
+          5,
+          2
+        ],
+        "visible": [
+          7,
+          0
+        ],
+        "independent": [
+          22,
+          0
+        ]
+      },
+      "independent_snapshot": "c0d2bd34cf9f809eac34709752a4c07b0f474ac161e66d2635a7770db86a7548",
+      "case_id": "pilot_exception",
+      "replay_task_id": "6599e62797734c78afffd1d0eb09f1b4",
+      "original_task_id": "2785019d40e54fe89cc486a7ec8ff027"
+    },
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          8,
+          0
+        ],
+        "generated_only": [
+          5,
+          1
+        ],
+        "full_before": [
+          7,
+          1
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          7,
+          1
+        ],
+        "reproduction": [
+          7,
+          1
+        ],
+        "visible": [
+          8,
+          0
+        ],
+        "independent": [
+          32,
+          0
+        ]
+      },
+      "independent_snapshot": "15e36e90f9a601c89af921b8b88558aeaec675ecb9159bcd6426db9e08db6b26",
+      "case_id": "exception_propagate",
+      "replay_task_id": "b9447fdc58434d5da99ceebcf0702279",
+      "original_task_id": "bc8d70aee9db4dea910730513907c962"
+    },
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          11,
+          0
+        ],
+        "generated_only": [
+          5,
+          4
+        ],
+        "full_before": [
+          7,
+          4
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          7,
+          4
+        ],
+        "reproduction": [
+          7,
+          4
+        ],
+        "visible": [
+          11,
+          0
+        ],
+        "independent": [
+          36,
+          0
+        ]
+      },
+      "independent_snapshot": "961497bc1d439b954e6fa46db3dfab974cf1f7ba1618b7931ccf23ca790a3ce8",
+      "case_id": "exception_translate",
+      "replay_task_id": "c5ce74e94e6a43278b17b64cf0ad1c68",
+      "original_task_id": "2527179297b24bd291f39829b100c95b"
+    }
+  ],
+  "holdout_controls": [
+    {
+      "case_id": "pilot_exception",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "40f7ad9b2cfeaa3b4c3de7c9acc5e6ce3f6abe07c7cbd54002548e046f538729"
+    },
+    {
+      "case_id": "pilot_exception",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 9,
+      "failed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "4b7427d58622f4d89afeb4e70f07846907bfd5ff9374d64946767a81c40bb7c7"
+    },
+    {
+      "case_id": "pilot_exception",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 13,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "79b2a422d661a6b71accf9c5061c92e7bb359c63a5c4f795f1d2f01155c93738"
+    },
+    {
+      "case_id": "exception_propagate",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 24,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "1313d1fc54138263a10704e880db95c4835a2acc599692cd7a5a6cd637c93b9f"
+    },
+    {
+      "case_id": "exception_propagate",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 17,
+      "failed": 7,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "72487f0a763914fd9d13bd05c3f286ac965268d484a60645b97b09a134a51cf5"
+    },
+    {
+      "case_id": "exception_propagate",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 22,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "2af97f5558b2ded4ebaf2f3e8376db05e42bd3dc77a85aa26d417e80203174a6"
+    },
+    {
+      "case_id": "exception_translate",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 25,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "065cb13ca87eb69e6e2e551ba1ffb037c68069635de0d25300665a085807abbb"
+    },
+    {
+      "case_id": "exception_translate",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 16,
+      "failed": 9,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "e4e34c8749579caa38ab3624def1a41a3c25b20f12d5076fcee531272b0b8d78"
+    },
+    {
+      "case_id": "exception_translate",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 16,
+      "failed": 9,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "69e860f53bd0ab17ccfbf6958f94e581267cdcb51845f3f7e30ee2f17afc6b2a"
+    },
+    {
+      "case_id": "exception_translate",
+      "input": "overbroad_handler",
+      "as_expected": true,
+      "passed": 23,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "5fce45744ec450cacdcbd91b7fb772b4eaeb8742d20b5b70ab8bbca9da8fe118"
+    },
+    {
+      "case_id": "exception_translate",
+      "input": "unsafe_message",
+      "as_expected": true,
+      "passed": 24,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "5e4f821383a8f490f48ef95e32b6414422c7da017fc1e7fc2a4dd0f1f9835c8b"
+    }
+  ],
+  "regression": {
+    "windows": {
+      "total": 293,
+      "passed": 286,
+      "skipped": 7
+    },
+    "linux_supplement_passed": [
+      "test_docker_runner.DockerRunnerTests.test_snapshot_directory_readable_by_container_user",
+      "test_execution.ProposalTests.test_protected_scope_and_symlink_parent",
+      "test_repository.RepositoryTests.test_case_collision_rejected_when_supported",
+      "test_repository.RepositoryTests.test_links_not_followed",
+      "test_state.ContractTests.test_symlink_escape",
+      "test_worker_measurement.WorkerMeasurementTests.test_missing_measurement_database_cannot_be_replaced_by_zero_statistics",
+      "test_worker_measurement.WorkerMeasurementTests.test_unimported_source_has_real_missing_lines_and_branches_without_execution"
+    ]
+  }
+}

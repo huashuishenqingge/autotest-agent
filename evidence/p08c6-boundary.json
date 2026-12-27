@@ -1,0 +1,3140 @@
+{
+  "schema": 1,
+  "origin": "real model",
+  "scope": "p08c6-controlled-web-regression",
+  "suite": "boundary",
+  "model": "deepseek-flash",
+  "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+  "fixture_manifest": {
+    "fixtures/p05-boundary.json": "24646ea99ebb00a1d8268ebbf0a72879824b5e03a24eda47fd40e1f0cf53abf3",
+    "validation/p05-holdout.json": "3eff40d5e1818613ff30bd7eecb8f49279916dc97847c6fba6e775c00a002a83"
+  },
+  "started": "2026-12-27T09:18:07.334764+00:00",
+  "web_tasks": [
+    {
+      "id": "7a4710360f824456b059c7c79eefa3da",
+      "case_id": "age_threshold",
+      "mode": "real",
+      "status": "succeeded",
+      "cancel": 0,
+      "created": 1798363087.3563402,
+      "updated": 1798363118.9210985,
+      "workflow_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+      "workflow_status": "verified",
+      "container_run_ids": [
+        "4e6d3fc8157e40448ad7852243420c9c",
+        "344d49cb91ff4bcf80c69d49db05c1f3",
+        "fd63a38779304c77a77988fee5c6f334",
+        "3bf10bb4fbce438596964c1bd56d96fc",
+        "67f8ae7426d74cbbbf655ffa6607e710",
+        "ac5b75fe649b458393a22e0da26af5ce",
+        "18c308ba33de41b2bcb79bc7968769d4",
+        "eb7ab2e8424e4c4088f8e4f542cd3e50",
+        "6d1002fabccb4005a36f9306d23d8aed"
+      ]
+    },
+    {
+      "id": "9c60fb9d9bb34c3ebdb855bc42e10b55",
+      "case_id": "take_first",
+      "mode": "real",
+      "status": "succeeded",
+      "cancel": 0,
+      "created": 1798363087.3867126,
+      "updated": 1798363143.796041,
+      "workflow_id": "09028f6d89774f3aa7f31245f1cabebd",
+      "workflow_status": "verified",
+      "container_run_ids": [
+        "9d8463a9b8504c6189ff9b6076feef5d",
+        "b9693502a108432f9f8f59a27eec7b15",
+        "6c0a09cbaf1d49d880b071161855f53d",
+        "370257d12a374d029fc6ba2052718dd2",
+        "4de21399b4b64febb9307d896daff91d",
+        "887c6d236f334f9ba59d83eef9045ede",
+        "56f943a25631406580b387872f75dad4",
+        "6be52444cfa846019e060d55e52d3f6a",
+        "ebdbc2a59cd74ab980dd6259e024cde7"
+      ]
+    },
+    {
+      "id": "4e0a030864344c5d9e7684b1227da3ff",
+      "case_id": "sum_inclusive",
+      "mode": "real",
+      "status": "succeeded",
+      "cancel": 0,
+      "created": 1798363087.3953636,
+      "updated": 1798363169.3405554,
+      "workflow_id": "bf7bbc09e85c4d7d8807576b72f12381",
+      "workflow_status": "verified",
+      "container_run_ids": [
+        "ec8f27295b044e649fe28e41baa32f19",
+        "451f0b3863724feea68655a8c561bdc4",
+        "11c6b2e350a840e3aee9b498b9cb942c",
+        "c080c0b4aae94dc1810d5fa21f385b0c",
+        "5804f464db194454b9eb13fedce8bfa8",
+        "3474d56b860a46038529c783de7c77c5",
+        "fea5da5d8a3b443ca8de26a22d2b19d4",
+        "4c73cac895d747a081729037f9daee42",
+        "edfdd76dfe7c41acaa4f57acdfff7c15"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+      "case_id": "age_threshold",
+      "status": "verified",
+      "events": [
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "created",
+          "repository": null,
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "created"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "parsed",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "inventory_update"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                  "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                  "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                  "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                  "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+              ]
+            },
+            {
+              "run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "failure_refresh"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "fix_proposed",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                  "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                  "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+              ]
+            },
+            {
+              "run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                  "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                  "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+              ]
+            },
+            {
+              "run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+              ]
+            },
+            {
+              "run_id": "67f8ae7426d74cbbbf655ffa6607e710",
+              "snapshot_digest": "1521f9c24c8f2e42f99240b02f97a509252e1918b229895951db65cece8b9aa7",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "67f8ae7426d74cbbbf655ffa6607e710/log.txt",
+                "67f8ae7426d74cbbbf655ffa6607e710/junit.xml",
+                "67f8ae7426d74cbbbf655ffa6607e710/manifest.json",
+                "67f8ae7426d74cbbbf655ffa6607e710/run.json",
+                "67f8ae7426d74cbbbf655ffa6607e710/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+          "phase": "verified",
+          "repository": {
+            "project_id": "age_threshold",
+            "revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_app.py",
+              "tests/generated/test_is_adult_requirements.py"
+            ],
+            "symbols": [
+              "app.is_adult",
+              "test_app.test_existing"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                  "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                  "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                  "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+                "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+                "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+                "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+              ]
+            },
+            {
+              "run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+              "exit_code": 1,
+              "passed": 6,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                  "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+              ]
+            },
+            {
+              "run_id": "67f8ae7426d74cbbbf655ffa6607e710",
+              "snapshot_digest": "1521f9c24c8f2e42f99240b02f97a509252e1918b229895951db65cece8b9aa7",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "67f8ae7426d74cbbbf655ffa6607e710/log.txt",
+                "67f8ae7426d74cbbbf655ffa6607e710/junit.xml",
+                "67f8ae7426d74cbbbf655ffa6607e710/manifest.json",
+                "67f8ae7426d74cbbbf655ffa6607e710/run.json",
+                "67f8ae7426d74cbbbf655ffa6607e710/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition",
+          "independent_run": {
+            "run_id": "6d1002fabccb4005a36f9306d23d8aed",
+            "snapshot_digest": "6f6de3ac54c523410c94969ab70b0f02bbecd99ae90bd6ee8c3c03dff0c43b9a",
+            "exit_code": 0,
+            "passed": 129,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": []
+          },
+          "source_binding": {
+            "visible": {
+              "app.py": "d311beb399a2e63afb6dfc038a8d45b93ebb7d6e79479bea77c0d9ad08dd0bdf"
+            },
+            "independent": {
+              "app.py": "d311beb399a2e63afb6dfc038a8d45b93ebb7d6e79479bea77c0d9ad08dd0bdf"
+            }
+          }
+        }
+      ],
+      "baseline": {
+        "run": {
+          "run_id": "4e6d3fc8157e40448ad7852243420c9c",
+          "snapshot_digest": "e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+          "exit_code": 0,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "4e6d3fc8157e40448ad7852243420c9c/log.txt",
+            "4e6d3fc8157e40448ad7852243420c9c/junit.xml",
+            "4e6d3fc8157e40448ad7852243420c9c/manifest.json",
+            "4e6d3fc8157e40448ad7852243420c9c/run.json",
+            "4e6d3fc8157e40448ad7852243420c9c/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generation": {
+        "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+        "base_revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+        "files": [
+          {
+            "path": "tests/generated/test_is_adult_requirements.py",
+            "content": "import pytest\n\nfrom app import is_adult\n\n\ndef test_age_18_is_adult():\n    assert is_adult(18) is True\n\n\ndef test_ages_above_18_are_adult():\n    for age in (19, 20, 21, 65, 120):\n        assert is_adult(age) is True\n\n\ndef test_age_17_is_not_adult():\n    assert is_adult(17) is False\n\n\ndef test_ages_zero_through_17_are_not_adult():\n    for age in range(0, 18):\n        assert is_adult(age) is False\n\n\ndef test_negative_age_raises_value_error():\n    with pytest.raises(ValueError):\n        is_adult(-1)\n\n\ndef test_large_negative_age_raises_value_error():\n    with pytest.raises(ValueError):\n        is_adult(-100)\n",
+            "expected_sha256": null
+          }
+        ],
+        "rationale": "Requirements define is_adult(age) as returning True for integer ages >= 18 and False for 0..17, with ValueError for negative ages. Tests assert concrete boolean identity (is True / is False) at the boundary 18 (must be True, unlike the buggy implementation's age > 18), across the 0..17 range, for large ages, and use pytest.raises(ValueError) for negative inputs including -1 and large negatives.",
+        "failure": null
+      },
+      "reference": {
+        "run": {
+          "run_id": "344d49cb91ff4bcf80c69d49db05c1f3",
+          "snapshot_digest": "1521f9c24c8f2e42f99240b02f97a509252e1918b229895951db65cece8b9aa7",
+          "exit_code": 0,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "344d49cb91ff4bcf80c69d49db05c1f3/log.txt",
+            "344d49cb91ff4bcf80c69d49db05c1f3/junit.xml",
+            "344d49cb91ff4bcf80c69d49db05c1f3/manifest.json",
+            "344d49cb91ff4bcf80c69d49db05c1f3/run.json",
+            "344d49cb91ff4bcf80c69d49db05c1f3/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generated_only": {
+        "run": {
+          "run_id": "fd63a38779304c77a77988fee5c6f334",
+          "snapshot_digest": "37f5322c51be80b28c4aee2d30308e7e278ed8ecfa4a60c9d3f1ba0c58498580",
+          "exit_code": 1,
+          "passed": 5,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "fd63a38779304c77a77988fee5c6f334/log.txt",
+              "fd63a38779304c77a77988fee5c6f334/junit.xml",
+              "fd63a38779304c77a77988fee5c6f334/manifest.json",
+              "fd63a38779304c77a77988fee5c6f334/run.json",
+              "fd63a38779304c77a77988fee5c6f334/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "fd63a38779304c77a77988fee5c6f334/log.txt",
+            "fd63a38779304c77a77988fee5c6f334/junit.xml",
+            "fd63a38779304c77a77988fee5c6f334/manifest.json",
+            "fd63a38779304c77a77988fee5c6f334/run.json",
+            "fd63a38779304c77a77988fee5c6f334/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "full_before": {
+        "run": {
+          "run_id": "3bf10bb4fbce438596964c1bd56d96fc",
+          "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+          "exit_code": 1,
+          "passed": 6,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+              "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+              "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+              "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+              "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "3bf10bb4fbce438596964c1bd56d96fc/log.txt",
+            "3bf10bb4fbce438596964c1bd56d96fc/junit.xml",
+            "3bf10bb4fbce438596964c1bd56d96fc/manifest.json",
+            "3bf10bb4fbce438596964c1bd56d96fc/run.json",
+            "3bf10bb4fbce438596964c1bd56d96fc/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "repair": {
+        "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+        "project_id": "age_threshold",
+        "base_revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+        "prompt_version": "p05-repair-v2",
+        "status": "verified",
+        "attempts": [
+          {
+            "attempt": 1,
+            "based_on_run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+            "input_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+            "source_hashes": [
+              [
+                "app.py",
+                "bc5fe50ecaf9bdb9308d58c961c741c90a8847bfa4dad09ebbf609d699d5ed30"
+              ]
+            ],
+            "proposal": {
+              "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+              "base_revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+              "based_on_run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def is_adult(age):\n    if age < 0:\n        raise ValueError(\"negative age\")\n    return age >= 18\n",
+                  "expected_sha256": "bc5fe50ecaf9bdb9308d58c961c741c90a8847bfa4dad09ebbf609d699d5ed30"
+                }
+              ],
+              "diagnosis": "app.py:4 uses `age > 18`, so age 18 returns False, violating the requirement that ages 18 and above return True. Change the comparison to `age >= 18`.",
+              "failure": null
+            },
+            "model_candidate": {
+              "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+              "base_revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+              "based_on_run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+              "diagnosis": "app.py:4 uses `age > 18`, so age 18 returns False, violating the requirement that ages 18 and above return True. Change the comparison to `age >= 18`.",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def is_adult(age):\n    if age < 0:\n        raise ValueError(\"negative age\")\n    return age >= 18\n"
+                }
+              ]
+            },
+            "completion": {
+              "model": "deepseek-flash",
+              "usage": {
+                "prompt_tokens": 1324,
+                "completion_tokens": 192,
+                "total_tokens": 1516
+              },
+              "usage_available": true
+            },
+            "transport_metadata": {
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 1324,
+                "completion_tokens": 192,
+                "total_tokens": 1516
+              },
+              "thinking_mode": "disabled",
+              "content_characters": 507,
+              "reasoning_characters": 0
+            },
+            "patch_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,4 +1,4 @@\n-def is_adult(age):\r\n-    if age < 0:\r\n-        raise ValueError(\"negative age\")\r\n-    return age > 18\r\n+def is_adult(age):\n+    if age < 0:\n+        raise ValueError(\"negative age\")\n+    return age >= 18\n",
+            "visible_run": {
+              "run": {
+                "run_id": "67f8ae7426d74cbbbf655ffa6607e710",
+                "snapshot_digest": "1521f9c24c8f2e42f99240b02f97a509252e1918b229895951db65cece8b9aa7",
+                "exit_code": 0,
+                "passed": 7,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0,
+                "failure": null,
+                "artifacts": [
+                  "67f8ae7426d74cbbbf655ffa6607e710/log.txt",
+                  "67f8ae7426d74cbbbf655ffa6607e710/junit.xml",
+                  "67f8ae7426d74cbbbf655ffa6607e710/manifest.json",
+                  "67f8ae7426d74cbbbf655ffa6607e710/run.json",
+                  "67f8ae7426d74cbbbf655ffa6607e710/coverage.json"
+                ]
+              },
+              "cleanup_ok": true
+            },
+            "original_regression_run": null,
+            "rollback_ok": null,
+            "refreshed_failure": null,
+            "elapsed_seconds": 4.437,
+            "context_audit": null,
+            "prompt_version": "p05-repair-v2"
+          }
+        ],
+        "baseline": {
+          "run": {
+            "run_id": "ac5b75fe649b458393a22e0da26af5ce",
+            "snapshot_digest": "e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+            "exit_code": 0,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "ac5b75fe649b458393a22e0da26af5ce/log.txt",
+              "ac5b75fe649b458393a22e0da26af5ce/junit.xml",
+              "ac5b75fe649b458393a22e0da26af5ce/manifest.json",
+              "ac5b75fe649b458393a22e0da26af5ce/run.json",
+              "ac5b75fe649b458393a22e0da26af5ce/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "initial_failure": {
+          "run": {
+            "run_id": "18c308ba33de41b2bcb79bc7968769d4",
+            "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+            "exit_code": 1,
+            "passed": 6,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "18c308ba33de41b2bcb79bc7968769d4/log.txt",
+                "18c308ba33de41b2bcb79bc7968769d4/junit.xml",
+                "18c308ba33de41b2bcb79bc7968769d4/manifest.json",
+                "18c308ba33de41b2bcb79bc7968769d4/run.json",
+                "18c308ba33de41b2bcb79bc7968769d4/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "18c308ba33de41b2bcb79bc7968769d4/log.txt",
+              "18c308ba33de41b2bcb79bc7968769d4/junit.xml",
+              "18c308ba33de41b2bcb79bc7968769d4/manifest.json",
+              "18c308ba33de41b2bcb79bc7968769d4/run.json",
+              "18c308ba33de41b2bcb79bc7968769d4/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "reproduction": {
+          "run": {
+            "run_id": "eb7ab2e8424e4c4088f8e4f542cd3e50",
+            "snapshot_digest": "83f6e04856917b2af2a1ff274024b7b4c0137dc0a2b10420295eddf80ff81ff0",
+            "exit_code": 1,
+            "passed": 6,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+                "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "eb7ab2e8424e4c4088f8e4f542cd3e50/log.txt",
+              "eb7ab2e8424e4c4088f8e4f542cd3e50/junit.xml",
+              "eb7ab2e8424e4c4088f8e4f542cd3e50/manifest.json",
+              "eb7ab2e8424e4c4088f8e4f542cd3e50/run.json",
+              "eb7ab2e8424e4c4088f8e4f542cd3e50/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "independent_validation": {
+          "run": {
+            "run_id": "6d1002fabccb4005a36f9306d23d8aed",
+            "snapshot_digest": "6f6de3ac54c523410c94969ab70b0f02bbecd99ae90bd6ee8c3c03dff0c43b9a",
+            "exit_code": 0,
+            "passed": 129,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "6d1002fabccb4005a36f9306d23d8aed/log.txt",
+              "6d1002fabccb4005a36f9306d23d8aed/junit.xml",
+              "6d1002fabccb4005a36f9306d23d8aed/manifest.json",
+              "6d1002fabccb4005a36f9306d23d8aed/run.json",
+              "6d1002fabccb4005a36f9306d23d8aed/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "final_sources": [
+          [
+            "app.py",
+            "def is_adult(age):\n    if age < 0:\n        raise ValueError(\"negative age\")\n    return age >= 18\n"
+          ]
+        ],
+        "elapsed_seconds": 13.328
+      },
+      "generation_completion": {
+        "model": "deepseek-flash",
+        "usage": {
+          "prompt_tokens": 485,
+          "completion_tokens": 427,
+          "total_tokens": 912
+        }
+      },
+      "parent_task_id": null,
+      "coverage": {
+        "baseline": {
+          "lines": {
+            "covered": 3,
+            "total": 4
+          },
+          "branches": {
+            "covered": 1,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [
+                3
+              ],
+              "missing_branches": [
+                [
+                  2,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        "reference": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "generated-only": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "full-before": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "repaired-visible": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        }
+      },
+      "generation_prompt_version": "p04-generation-v2",
+      "generation_transport_metadata": {
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 485,
+          "completion_tokens": 427,
+          "total_tokens": 912
+        },
+        "thinking_mode": "disabled",
+        "content_characters": 1290,
+        "reasoning_characters": 0
+      },
+      "generation_diagnostic": {
+        "characters": 1290,
+        "markdown_fence": false,
+        "json_valid": true,
+        "object": true,
+        "required_fields_exact": true,
+        "files": [
+          {
+            "fields_valid": true,
+            "syntax_valid": true,
+            "assertions_per_test": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ],
+        "file_count": 1
+      },
+      "generation_candidate": {
+        "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+        "base_revision": "workflow-sha256:e4218129877444a22e0816d3edd9e2caf69611a5698f3059b86486f16e3e393f",
+        "rationale": "Requirements define is_adult(age) as returning True for integer ages >= 18 and False for 0..17, with ValueError for negative ages. Tests assert concrete boolean identity (is True / is False) at the boundary 18 (must be True, unlike the buggy implementation's age > 18), across the 0..17 range, for large ages, and use pytest.raises(ValueError) for negative inputs including -1 and large negatives.",
+        "files": [
+          {
+            "path": "tests/generated/test_is_adult_requirements.py",
+            "content": "import pytest\n\nfrom app import is_adult\n\n\ndef test_age_18_is_adult():\n    assert is_adult(18) is True\n\n\ndef test_ages_above_18_are_adult():\n    for age in (19, 20, 21, 65, 120):\n        assert is_adult(age) is True\n\n\ndef test_age_17_is_not_adult():\n    assert is_adult(17) is False\n\n\ndef test_ages_zero_through_17_are_not_adult():\n    for age in range(0, 18):\n        assert is_adult(age) is False\n\n\ndef test_negative_age_raises_value_error():\n    with pytest.raises(ValueError):\n        is_adult(-1)\n\n\ndef test_large_negative_age_raises_value_error():\n    with pytest.raises(ValueError):\n        is_adult(-100)\n"
+          }
+        ]
+      },
+      "elapsed_seconds": 31.094
+    },
+    {
+      "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+      "case_id": "take_first",
+      "status": "verified",
+      "events": [
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "created",
+          "repository": null,
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "created"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "parsed",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "inventory_update"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "370257d12a374d029fc6ba2052718dd2",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "370257d12a374d029fc6ba2052718dd2/log.txt",
+                  "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                  "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                  "370257d12a374d029fc6ba2052718dd2/run.json",
+                  "370257d12a374d029fc6ba2052718dd2/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "370257d12a374d029fc6ba2052718dd2/log.txt",
+                "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                "370257d12a374d029fc6ba2052718dd2/run.json",
+                "370257d12a374d029fc6ba2052718dd2/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "370257d12a374d029fc6ba2052718dd2",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "370257d12a374d029fc6ba2052718dd2/log.txt",
+                  "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                  "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                  "370257d12a374d029fc6ba2052718dd2/run.json",
+                  "370257d12a374d029fc6ba2052718dd2/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "370257d12a374d029fc6ba2052718dd2/log.txt",
+                "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                "370257d12a374d029fc6ba2052718dd2/run.json",
+                "370257d12a374d029fc6ba2052718dd2/coverage.json"
+              ]
+            },
+            {
+              "run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                  "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                  "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                  "6be52444cfa846019e060d55e52d3f6a/run.json",
+                  "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                "6be52444cfa846019e060d55e52d3f6a/run.json",
+                "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "failure_refresh"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "fix_proposed",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "370257d12a374d029fc6ba2052718dd2",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "370257d12a374d029fc6ba2052718dd2/log.txt",
+                  "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                  "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                  "370257d12a374d029fc6ba2052718dd2/run.json",
+                  "370257d12a374d029fc6ba2052718dd2/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "370257d12a374d029fc6ba2052718dd2/log.txt",
+                "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                "370257d12a374d029fc6ba2052718dd2/run.json",
+                "370257d12a374d029fc6ba2052718dd2/coverage.json"
+              ]
+            },
+            {
+              "run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                  "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                  "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                  "6be52444cfa846019e060d55e52d3f6a/run.json",
+                  "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                "6be52444cfa846019e060d55e52d3f6a/run.json",
+                "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "tested",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "370257d12a374d029fc6ba2052718dd2",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "370257d12a374d029fc6ba2052718dd2/log.txt",
+                  "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                  "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                  "370257d12a374d029fc6ba2052718dd2/run.json",
+                  "370257d12a374d029fc6ba2052718dd2/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "370257d12a374d029fc6ba2052718dd2/log.txt",
+                "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                "370257d12a374d029fc6ba2052718dd2/run.json",
+                "370257d12a374d029fc6ba2052718dd2/coverage.json"
+              ]
+            },
+            {
+              "run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                  "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                  "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                  "6be52444cfa846019e060d55e52d3f6a/run.json",
+                  "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                "6be52444cfa846019e060d55e52d3f6a/run.json",
+                "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4de21399b4b64febb9307d896daff91d",
+              "snapshot_digest": "2144a47a7f9ca8db4aa73315fa40d42cf3ad16298e8c8a0e9daf3ee057668f96",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "4de21399b4b64febb9307d896daff91d/log.txt",
+                "4de21399b4b64febb9307d896daff91d/junit.xml",
+                "4de21399b4b64febb9307d896daff91d/manifest.json",
+                "4de21399b4b64febb9307d896daff91d/run.json",
+                "4de21399b4b64febb9307d896daff91d/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+          "phase": "verified",
+          "repository": {
+            "project_id": "take_first",
+            "revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_take_first.py"
+            ],
+            "symbols": [
+              "app.take_first",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "370257d12a374d029fc6ba2052718dd2",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "370257d12a374d029fc6ba2052718dd2/log.txt",
+                  "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                  "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                  "370257d12a374d029fc6ba2052718dd2/run.json",
+                  "370257d12a374d029fc6ba2052718dd2/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "370257d12a374d029fc6ba2052718dd2/log.txt",
+                "370257d12a374d029fc6ba2052718dd2/junit.xml",
+                "370257d12a374d029fc6ba2052718dd2/manifest.json",
+                "370257d12a374d029fc6ba2052718dd2/run.json",
+                "370257d12a374d029fc6ba2052718dd2/coverage.json"
+              ]
+            },
+            {
+              "run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                  "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                  "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                  "6be52444cfa846019e060d55e52d3f6a/run.json",
+                  "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                "6be52444cfa846019e060d55e52d3f6a/run.json",
+                "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4de21399b4b64febb9307d896daff91d",
+              "snapshot_digest": "2144a47a7f9ca8db4aa73315fa40d42cf3ad16298e8c8a0e9daf3ee057668f96",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "4de21399b4b64febb9307d896daff91d/log.txt",
+                "4de21399b4b64febb9307d896daff91d/junit.xml",
+                "4de21399b4b64febb9307d896daff91d/manifest.json",
+                "4de21399b4b64febb9307d896daff91d/run.json",
+                "4de21399b4b64febb9307d896daff91d/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition",
+          "independent_run": {
+            "run_id": "ebdbc2a59cd74ab980dd6259e024cde7",
+            "snapshot_digest": "be3313d0cae47234be78000e4677702c548279ec4e72e4e9314ff54022627cd0",
+            "exit_code": 0,
+            "passed": 56,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": []
+          },
+          "source_binding": {
+            "visible": {
+              "app.py": "0951a146993e38ef3e6d18e50393910c73785b0de8ac1f297af983b094059d17"
+            },
+            "independent": {
+              "app.py": "0951a146993e38ef3e6d18e50393910c73785b0de8ac1f297af983b094059d17"
+            }
+          }
+        }
+      ],
+      "baseline": {
+        "run": {
+          "run_id": "9d8463a9b8504c6189ff9b6076feef5d",
+          "snapshot_digest": "d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+          "exit_code": 0,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "9d8463a9b8504c6189ff9b6076feef5d/log.txt",
+            "9d8463a9b8504c6189ff9b6076feef5d/junit.xml",
+            "9d8463a9b8504c6189ff9b6076feef5d/manifest.json",
+            "9d8463a9b8504c6189ff9b6076feef5d/run.json",
+            "9d8463a9b8504c6189ff9b6076feef5d/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generation": {
+        "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+        "base_revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+        "files": [
+          {
+            "path": "tests/generated/test_take_first.py",
+            "content": "import pytest\n\nfrom app import take_first\n\n\ndef test_returns_first_n_elements_in_order():\n    assert take_first([1, 2, 3, 4], 2) == [1, 2]\n\n\ndef test_returns_all_elements_when_n_exceeds_length():\n    assert take_first([1, 2, 3], 10) == [1, 2, 3]\n\n\ndef test_returns_empty_list_for_zero():\n    assert take_first([1, 2], 0) == []\n\n\ndef test_returns_empty_list_for_empty_input():\n    assert take_first([], 3) == []\n\n\ndef test_does_not_mutate_input_list():\n    items = [1, 2, 3]\n    result = take_first(items, 2)\n    assert result == [1, 2]\n    assert items == [1, 2, 3]\n\n\ndef test_negative_n_raises_value_error():\n    with pytest.raises(ValueError):\n        take_first([1, 2, 3], -1)\n",
+            "expected_sha256": null
+          }
+        ],
+        "rationale": "The requirements define take_first(items, n) as returning the first min(n, len(items)) elements in order for nonnegative integer n, returning [] for n=0, leaving the input list unmutated, and raising ValueError for negative n. Tests assert exact returned lists for normal, zero, and n-exceeding-length cases, verify the input list is unchanged, and use pytest.raises(ValueError) for negative n. The current implementation's range(min(n, len(items)) - 1) is off by one and is not used as the oracle.",
+        "failure": null
+      },
+      "reference": {
+        "run": {
+          "run_id": "b9693502a108432f9f8f59a27eec7b15",
+          "snapshot_digest": "92404c031f610d7d7e42ff33a115b052c50f300df9315e553079709bf0251de7",
+          "exit_code": 0,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "b9693502a108432f9f8f59a27eec7b15/log.txt",
+            "b9693502a108432f9f8f59a27eec7b15/junit.xml",
+            "b9693502a108432f9f8f59a27eec7b15/manifest.json",
+            "b9693502a108432f9f8f59a27eec7b15/run.json",
+            "b9693502a108432f9f8f59a27eec7b15/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generated_only": {
+        "run": {
+          "run_id": "6c0a09cbaf1d49d880b071161855f53d",
+          "snapshot_digest": "3c65b775d390c34cd827d7aa467e6bbe64828cf933b11bccbfd316129eb8fddc",
+          "exit_code": 1,
+          "passed": 3,
+          "failed": 3,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "6c0a09cbaf1d49d880b071161855f53d/log.txt",
+              "6c0a09cbaf1d49d880b071161855f53d/junit.xml",
+              "6c0a09cbaf1d49d880b071161855f53d/manifest.json",
+              "6c0a09cbaf1d49d880b071161855f53d/run.json",
+              "6c0a09cbaf1d49d880b071161855f53d/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "6c0a09cbaf1d49d880b071161855f53d/log.txt",
+            "6c0a09cbaf1d49d880b071161855f53d/junit.xml",
+            "6c0a09cbaf1d49d880b071161855f53d/manifest.json",
+            "6c0a09cbaf1d49d880b071161855f53d/run.json",
+            "6c0a09cbaf1d49d880b071161855f53d/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "full_before": {
+        "run": {
+          "run_id": "370257d12a374d029fc6ba2052718dd2",
+          "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 3,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "370257d12a374d029fc6ba2052718dd2/log.txt",
+              "370257d12a374d029fc6ba2052718dd2/junit.xml",
+              "370257d12a374d029fc6ba2052718dd2/manifest.json",
+              "370257d12a374d029fc6ba2052718dd2/run.json",
+              "370257d12a374d029fc6ba2052718dd2/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "370257d12a374d029fc6ba2052718dd2/log.txt",
+            "370257d12a374d029fc6ba2052718dd2/junit.xml",
+            "370257d12a374d029fc6ba2052718dd2/manifest.json",
+            "370257d12a374d029fc6ba2052718dd2/run.json",
+            "370257d12a374d029fc6ba2052718dd2/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "repair": {
+        "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+        "project_id": "take_first",
+        "base_revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+        "prompt_version": "p05-repair-v2",
+        "status": "verified",
+        "attempts": [
+          {
+            "attempt": 1,
+            "based_on_run_id": "6be52444cfa846019e060d55e52d3f6a",
+            "input_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+            "source_hashes": [
+              [
+                "app.py",
+                "6810ce863c1e6f4ea5abc7a4504976085aa453fd7ab908aeba0a602a1b104a65"
+              ]
+            ],
+            "proposal": {
+              "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+              "base_revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+              "based_on_run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def take_first(items, n):\n    if n < 0:\n        raise ValueError(\"negative count\")\n    return [items[i] for i in range(min(n, len(items)))]\n",
+                  "expected_sha256": "6810ce863c1e6f4ea5abc7a4504976085aa453fd7ab908aeba0a602a1b104a65"
+                }
+              ],
+              "diagnosis": "app.py:4 uses range(min(n, len(items)) - 1), which drops the last element of the requested slice (e.g. take_first([1,2,3,4], 2) returns [1]). The requirement is to return the first min(n, len(items)) elements in order; the minimal fix is to remove the erroneous - 1 so the range covers exactly min(n, len(items)) indices.",
+              "failure": null
+            },
+            "model_candidate": {
+              "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+              "base_revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+              "based_on_run_id": "6be52444cfa846019e060d55e52d3f6a",
+              "diagnosis": "app.py:4 uses range(min(n, len(items)) - 1), which drops the last element of the requested slice (e.g. take_first([1,2,3,4], 2) returns [1]). The requirement is to return the first min(n, len(items)) elements in order; the minimal fix is to remove the erroneous - 1 so the range covers exactly min(n, len(items)) indices.",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def take_first(items, n):\n    if n < 0:\n        raise ValueError(\"negative count\")\n    return [items[i] for i in range(min(n, len(items)))]\n"
+                }
+              ]
+            },
+            "completion": {
+              "model": "deepseek-flash",
+              "usage": {
+                "prompt_tokens": 1649,
+                "completion_tokens": 251,
+                "total_tokens": 1900
+              },
+              "usage_available": true
+            },
+            "transport_metadata": {
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 1649,
+                "completion_tokens": 251,
+                "total_tokens": 1900
+              },
+              "thinking_mode": "disabled",
+              "content_characters": 721,
+              "reasoning_characters": 0
+            },
+            "patch_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,4 +1,4 @@\n def take_first(items, n):\n     if n < 0:\n         raise ValueError(\"negative count\")\n-    return [items[i] for i in range(min(n, len(items)) - 1)]\n+    return [items[i] for i in range(min(n, len(items)))]\n",
+            "visible_run": {
+              "run": {
+                "run_id": "4de21399b4b64febb9307d896daff91d",
+                "snapshot_digest": "2144a47a7f9ca8db4aa73315fa40d42cf3ad16298e8c8a0e9daf3ee057668f96",
+                "exit_code": 0,
+                "passed": 7,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0,
+                "failure": null,
+                "artifacts": [
+                  "4de21399b4b64febb9307d896daff91d/log.txt",
+                  "4de21399b4b64febb9307d896daff91d/junit.xml",
+                  "4de21399b4b64febb9307d896daff91d/manifest.json",
+                  "4de21399b4b64febb9307d896daff91d/run.json",
+                  "4de21399b4b64febb9307d896daff91d/coverage.json"
+                ]
+              },
+              "cleanup_ok": true
+            },
+            "original_regression_run": null,
+            "rollback_ok": null,
+            "refreshed_failure": null,
+            "elapsed_seconds": 2.391,
+            "context_audit": null,
+            "prompt_version": "p05-repair-v2"
+          }
+        ],
+        "baseline": {
+          "run": {
+            "run_id": "887c6d236f334f9ba59d83eef9045ede",
+            "snapshot_digest": "d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+            "exit_code": 0,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "887c6d236f334f9ba59d83eef9045ede/log.txt",
+              "887c6d236f334f9ba59d83eef9045ede/junit.xml",
+              "887c6d236f334f9ba59d83eef9045ede/manifest.json",
+              "887c6d236f334f9ba59d83eef9045ede/run.json",
+              "887c6d236f334f9ba59d83eef9045ede/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "initial_failure": {
+          "run": {
+            "run_id": "56f943a25631406580b387872f75dad4",
+            "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+            "exit_code": 1,
+            "passed": 4,
+            "failed": 3,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "56f943a25631406580b387872f75dad4/log.txt",
+                "56f943a25631406580b387872f75dad4/junit.xml",
+                "56f943a25631406580b387872f75dad4/manifest.json",
+                "56f943a25631406580b387872f75dad4/run.json",
+                "56f943a25631406580b387872f75dad4/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "56f943a25631406580b387872f75dad4/log.txt",
+              "56f943a25631406580b387872f75dad4/junit.xml",
+              "56f943a25631406580b387872f75dad4/manifest.json",
+              "56f943a25631406580b387872f75dad4/run.json",
+              "56f943a25631406580b387872f75dad4/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "reproduction": {
+          "run": {
+            "run_id": "6be52444cfa846019e060d55e52d3f6a",
+            "snapshot_digest": "a09d2fe8cf84528c5fe2f2141dd25cb34ce04b4173dc4b48ab7a136af4420e9b",
+            "exit_code": 1,
+            "passed": 4,
+            "failed": 3,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "6be52444cfa846019e060d55e52d3f6a/log.txt",
+                "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+                "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+                "6be52444cfa846019e060d55e52d3f6a/run.json",
+                "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "6be52444cfa846019e060d55e52d3f6a/log.txt",
+              "6be52444cfa846019e060d55e52d3f6a/junit.xml",
+              "6be52444cfa846019e060d55e52d3f6a/manifest.json",
+              "6be52444cfa846019e060d55e52d3f6a/run.json",
+              "6be52444cfa846019e060d55e52d3f6a/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "independent_validation": {
+          "run": {
+            "run_id": "ebdbc2a59cd74ab980dd6259e024cde7",
+            "snapshot_digest": "be3313d0cae47234be78000e4677702c548279ec4e72e4e9314ff54022627cd0",
+            "exit_code": 0,
+            "passed": 56,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "ebdbc2a59cd74ab980dd6259e024cde7/log.txt",
+              "ebdbc2a59cd74ab980dd6259e024cde7/junit.xml",
+              "ebdbc2a59cd74ab980dd6259e024cde7/manifest.json",
+              "ebdbc2a59cd74ab980dd6259e024cde7/run.json",
+              "ebdbc2a59cd74ab980dd6259e024cde7/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "final_sources": [
+          [
+            "app.py",
+            "def take_first(items, n):\n    if n < 0:\n        raise ValueError(\"negative count\")\n    return [items[i] for i in range(min(n, len(items)))]\n"
+          ]
+        ],
+        "elapsed_seconds": 11.015
+      },
+      "generation_completion": {
+        "model": "deepseek-flash",
+        "usage": {
+          "prompt_tokens": 501,
+          "completion_tokens": 474,
+          "total_tokens": 975
+        }
+      },
+      "parent_task_id": null,
+      "coverage": {
+        "baseline": {
+          "lines": {
+            "covered": 3,
+            "total": 4
+          },
+          "branches": {
+            "covered": 1,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [
+                3
+              ],
+              "missing_branches": [
+                [
+                  2,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        "reference": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "generated-only": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "full-before": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "repaired-visible": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        }
+      },
+      "generation_prompt_version": "p04-generation-v2",
+      "generation_transport_metadata": {
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 501,
+          "completion_tokens": 474,
+          "total_tokens": 975
+        },
+        "thinking_mode": "disabled",
+        "content_characters": 1438,
+        "reasoning_characters": 0
+      },
+      "generation_diagnostic": {
+        "characters": 1438,
+        "markdown_fence": false,
+        "json_valid": true,
+        "object": true,
+        "required_fields_exact": true,
+        "files": [
+          {
+            "fields_valid": true,
+            "syntax_valid": true,
+            "assertions_per_test": [
+              1,
+              1,
+              1,
+              1,
+              2,
+              0
+            ]
+          }
+        ],
+        "file_count": 1
+      },
+      "generation_candidate": {
+        "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+        "base_revision": "workflow-sha256:d9c5410e10bcf09d29da77248b8183a590881dfd49c2d475b4c7e2d08b74a879",
+        "rationale": "The requirements define take_first(items, n) as returning the first min(n, len(items)) elements in order for nonnegative integer n, returning [] for n=0, leaving the input list unmutated, and raising ValueError for negative n. Tests assert exact returned lists for normal, zero, and n-exceeding-length cases, verify the input list is unchanged, and use pytest.raises(ValueError) for negative n. The current implementation's range(min(n, len(items)) - 1) is off by one and is not used as the oracle.",
+        "files": [
+          {
+            "path": "tests/generated/test_take_first.py",
+            "content": "import pytest\n\nfrom app import take_first\n\n\ndef test_returns_first_n_elements_in_order():\n    assert take_first([1, 2, 3, 4], 2) == [1, 2]\n\n\ndef test_returns_all_elements_when_n_exceeds_length():\n    assert take_first([1, 2, 3], 10) == [1, 2, 3]\n\n\ndef test_returns_empty_list_for_zero():\n    assert take_first([1, 2], 0) == []\n\n\ndef test_returns_empty_list_for_empty_input():\n    assert take_first([], 3) == []\n\n\ndef test_does_not_mutate_input_list():\n    items = [1, 2, 3]\n    result = take_first(items, 2)\n    assert result == [1, 2]\n    assert items == [1, 2, 3]\n\n\ndef test_negative_n_raises_value_error():\n    with pytest.raises(ValueError):\n        take_first([1, 2, 3], -1)\n"
+          }
+        ]
+      },
+      "elapsed_seconds": 24.485
+    },
+    {
+      "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+      "case_id": "sum_inclusive",
+      "status": "verified",
+      "events": [
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "created",
+          "repository": null,
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "created"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "parsed",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "tests_proposed",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [],
+          "failure": null,
+          "event_type": "inventory_update"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "tested",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "tested",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 0,
+          "runs": [
+            {
+              "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4c73cac895d747a081729037f9daee42",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "4c73cac895d747a081729037f9daee42/log.txt",
+                  "4c73cac895d747a081729037f9daee42/junit.xml",
+                  "4c73cac895d747a081729037f9daee42/manifest.json",
+                  "4c73cac895d747a081729037f9daee42/run.json",
+                  "4c73cac895d747a081729037f9daee42/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "4c73cac895d747a081729037f9daee42/log.txt",
+                "4c73cac895d747a081729037f9daee42/junit.xml",
+                "4c73cac895d747a081729037f9daee42/manifest.json",
+                "4c73cac895d747a081729037f9daee42/run.json",
+                "4c73cac895d747a081729037f9daee42/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "failure_refresh"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "fix_proposed",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4c73cac895d747a081729037f9daee42",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "4c73cac895d747a081729037f9daee42/log.txt",
+                  "4c73cac895d747a081729037f9daee42/junit.xml",
+                  "4c73cac895d747a081729037f9daee42/manifest.json",
+                  "4c73cac895d747a081729037f9daee42/run.json",
+                  "4c73cac895d747a081729037f9daee42/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "4c73cac895d747a081729037f9daee42/log.txt",
+                "4c73cac895d747a081729037f9daee42/junit.xml",
+                "4c73cac895d747a081729037f9daee42/manifest.json",
+                "4c73cac895d747a081729037f9daee42/run.json",
+                "4c73cac895d747a081729037f9daee42/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "tested",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4c73cac895d747a081729037f9daee42",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "4c73cac895d747a081729037f9daee42/log.txt",
+                  "4c73cac895d747a081729037f9daee42/junit.xml",
+                  "4c73cac895d747a081729037f9daee42/manifest.json",
+                  "4c73cac895d747a081729037f9daee42/run.json",
+                  "4c73cac895d747a081729037f9daee42/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "4c73cac895d747a081729037f9daee42/log.txt",
+                "4c73cac895d747a081729037f9daee42/junit.xml",
+                "4c73cac895d747a081729037f9daee42/manifest.json",
+                "4c73cac895d747a081729037f9daee42/run.json",
+                "4c73cac895d747a081729037f9daee42/coverage.json"
+              ]
+            },
+            {
+              "run_id": "5804f464db194454b9eb13fedce8bfa8",
+              "snapshot_digest": "18a85ee0bf7f80c74e1053ef6272c8ac3506fca6ccf637207d7fae2886e1a47c",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "5804f464db194454b9eb13fedce8bfa8/log.txt",
+                "5804f464db194454b9eb13fedce8bfa8/junit.xml",
+                "5804f464db194454b9eb13fedce8bfa8/manifest.json",
+                "5804f464db194454b9eb13fedce8bfa8/run.json",
+                "5804f464db194454b9eb13fedce8bfa8/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition"
+        },
+        {
+          "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+          "phase": "verified",
+          "repository": {
+            "project_id": "sum_inclusive",
+            "revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "source_files": [
+              "app.py"
+            ],
+            "test_files": [
+              "test_original.py",
+              "tests/generated/test_sum_inclusive.py"
+            ],
+            "symbols": [
+              "app.sum_inclusive",
+              "test_original.test_zero"
+            ]
+          },
+          "policy": {
+            "test_prefix": "tests/generated/",
+            "max_fix_attempts": 3,
+            "timeout_seconds": 60,
+            "max_output_bytes": 65536,
+            "max_file_bytes": 100000
+          },
+          "attempts": 1,
+          "runs": [
+            {
+              "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                  "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+                "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+                "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+                "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+              ]
+            },
+            {
+              "run_id": "4c73cac895d747a081729037f9daee42",
+              "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0,
+              "failure": {
+                "kind": "test_assertion",
+                "message": "Run did not verify; inspect sanitized evidence",
+                "evidence": [
+                  "4c73cac895d747a081729037f9daee42/log.txt",
+                  "4c73cac895d747a081729037f9daee42/junit.xml",
+                  "4c73cac895d747a081729037f9daee42/manifest.json",
+                  "4c73cac895d747a081729037f9daee42/run.json",
+                  "4c73cac895d747a081729037f9daee42/coverage.json"
+                ]
+              },
+              "artifacts": [
+                "4c73cac895d747a081729037f9daee42/log.txt",
+                "4c73cac895d747a081729037f9daee42/junit.xml",
+                "4c73cac895d747a081729037f9daee42/manifest.json",
+                "4c73cac895d747a081729037f9daee42/run.json",
+                "4c73cac895d747a081729037f9daee42/coverage.json"
+              ]
+            },
+            {
+              "run_id": "5804f464db194454b9eb13fedce8bfa8",
+              "snapshot_digest": "18a85ee0bf7f80c74e1053ef6272c8ac3506fca6ccf637207d7fae2886e1a47c",
+              "exit_code": 0,
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "failure": null,
+              "artifacts": [
+                "5804f464db194454b9eb13fedce8bfa8/log.txt",
+                "5804f464db194454b9eb13fedce8bfa8/junit.xml",
+                "5804f464db194454b9eb13fedce8bfa8/manifest.json",
+                "5804f464db194454b9eb13fedce8bfa8/run.json",
+                "5804f464db194454b9eb13fedce8bfa8/coverage.json"
+              ]
+            }
+          ],
+          "failure": null,
+          "event_type": "transition",
+          "independent_run": {
+            "run_id": "edfdd76dfe7c41acaa4f57acdfff7c15",
+            "snapshot_digest": "80111fb371f83d00c2b8cf612a4e575d11669faa7b587a5c14453da24633cb88",
+            "exit_code": 0,
+            "passed": 109,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": []
+          },
+          "source_binding": {
+            "visible": {
+              "app.py": "748021986850187645b9316d677e222f8cdfc1b602ada50746acb4be9f94a477"
+            },
+            "independent": {
+              "app.py": "748021986850187645b9316d677e222f8cdfc1b602ada50746acb4be9f94a477"
+            }
+          }
+        }
+      ],
+      "baseline": {
+        "run": {
+          "run_id": "ec8f27295b044e649fe28e41baa32f19",
+          "snapshot_digest": "e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+          "exit_code": 0,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "ec8f27295b044e649fe28e41baa32f19/log.txt",
+            "ec8f27295b044e649fe28e41baa32f19/junit.xml",
+            "ec8f27295b044e649fe28e41baa32f19/manifest.json",
+            "ec8f27295b044e649fe28e41baa32f19/run.json",
+            "ec8f27295b044e649fe28e41baa32f19/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generation": {
+        "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+        "base_revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+        "files": [
+          {
+            "path": "tests/generated/test_sum_inclusive.py",
+            "content": "import pytest\n\nfrom app import sum_inclusive\n\n\ndef test_zero_returns_zero():\n    assert sum_inclusive(0) == 0\n\n\ndef test_one_is_inclusive():\n    assert sum_inclusive(1) == 1\n\n\ndef test_small_inclusive_sum():\n    assert sum_inclusive(5) == 15\n\n\ndef test_larger_inclusive_sum():\n    assert sum_inclusive(100) == 5050\n\n\ndef test_negative_raises_value_error():\n    with pytest.raises(ValueError):\n        sum_inclusive(-1)\n\n\ndef test_large_negative_raises_value_error():\n    with pytest.raises(ValueError):\n        sum_inclusive(-100)\n",
+            "expected_sha256": null
+          }
+        ],
+        "rationale": "The requirement defines sum_inclusive(n) as the inclusive sum 1+2+...+n for nonnegative integers, with 0 returning 0 and negative inputs raising ValueError. Assertions use closed-form n*(n+1)//2 as the oracle: n=1 must return 1 (the current range(1, n) implementation would return 0), n=5 must return 15, and larger values check the inclusive upper bound. Negative inputs are verified with pytest.raises(ValueError).",
+        "failure": null
+      },
+      "reference": {
+        "run": {
+          "run_id": "451f0b3863724feea68655a8c561bdc4",
+          "snapshot_digest": "07db64842054c3ccfbbf1118cfe13913452cc66160fc9e3aa062c288da5f4b44",
+          "exit_code": 0,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failure": null,
+          "artifacts": [
+            "451f0b3863724feea68655a8c561bdc4/log.txt",
+            "451f0b3863724feea68655a8c561bdc4/junit.xml",
+            "451f0b3863724feea68655a8c561bdc4/manifest.json",
+            "451f0b3863724feea68655a8c561bdc4/run.json",
+            "451f0b3863724feea68655a8c561bdc4/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "generated_only": {
+        "run": {
+          "run_id": "11c6b2e350a840e3aee9b498b9cb942c",
+          "snapshot_digest": "bfdf01d36bc49d923f0c1fd1ced58a440c5775938be4dde1765f0184d244e456",
+          "exit_code": 1,
+          "passed": 3,
+          "failed": 3,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "11c6b2e350a840e3aee9b498b9cb942c/log.txt",
+              "11c6b2e350a840e3aee9b498b9cb942c/junit.xml",
+              "11c6b2e350a840e3aee9b498b9cb942c/manifest.json",
+              "11c6b2e350a840e3aee9b498b9cb942c/run.json",
+              "11c6b2e350a840e3aee9b498b9cb942c/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "11c6b2e350a840e3aee9b498b9cb942c/log.txt",
+            "11c6b2e350a840e3aee9b498b9cb942c/junit.xml",
+            "11c6b2e350a840e3aee9b498b9cb942c/manifest.json",
+            "11c6b2e350a840e3aee9b498b9cb942c/run.json",
+            "11c6b2e350a840e3aee9b498b9cb942c/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "full_before": {
+        "run": {
+          "run_id": "c080c0b4aae94dc1810d5fa21f385b0c",
+          "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 3,
+          "errors": 0,
+          "skipped": 0,
+          "failure": {
+            "kind": "test_assertion",
+            "message": "Run did not verify; inspect sanitized evidence",
+            "evidence": [
+              "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+              "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+              "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+              "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+              "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+            ]
+          },
+          "artifacts": [
+            "c080c0b4aae94dc1810d5fa21f385b0c/log.txt",
+            "c080c0b4aae94dc1810d5fa21f385b0c/junit.xml",
+            "c080c0b4aae94dc1810d5fa21f385b0c/manifest.json",
+            "c080c0b4aae94dc1810d5fa21f385b0c/run.json",
+            "c080c0b4aae94dc1810d5fa21f385b0c/coverage.json"
+          ]
+        },
+        "cleanup_ok": true
+      },
+      "repair": {
+        "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+        "project_id": "sum_inclusive",
+        "base_revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+        "prompt_version": "p05-repair-v2",
+        "status": "verified",
+        "attempts": [
+          {
+            "attempt": 1,
+            "based_on_run_id": "4c73cac895d747a081729037f9daee42",
+            "input_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+            "source_hashes": [
+              [
+                "app.py",
+                "b67671ff875372ad27715a9d253f7fe0d344aa4a718a31545f0d9fd99c9b0433"
+              ]
+            ],
+            "proposal": {
+              "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+              "base_revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+              "based_on_run_id": "4c73cac895d747a081729037f9daee42",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def sum_inclusive(n):\n    if n < 0:\n        raise ValueError(\"negative limit\")\n    return sum(range(1, n + 1))\n",
+                  "expected_sha256": "b67671ff875372ad27715a9d253f7fe0d344aa4a718a31545f0d9fd99c9b0433"
+                }
+              ],
+              "diagnosis": "app.py:4 uses range(1, n), which excludes n, violating the requirement that the sum be inclusive of n (e.g., sum_inclusive(1) returns 0 instead of 1). Minimal fix: use range(1, n + 1).",
+              "failure": null
+            },
+            "model_candidate": {
+              "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+              "base_revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+              "based_on_run_id": "4c73cac895d747a081729037f9daee42",
+              "diagnosis": "app.py:4 uses range(1, n), which excludes n, violating the requirement that the sum be inclusive of n (e.g., sum_inclusive(1) returns 0 instead of 1). Minimal fix: use range(1, n + 1).",
+              "files": [
+                {
+                  "path": "app.py",
+                  "content": "def sum_inclusive(n):\n    if n < 0:\n        raise ValueError(\"negative limit\")\n    return sum(range(1, n + 1))\n"
+                }
+              ]
+            },
+            "completion": {
+              "model": "deepseek-flash",
+              "usage": {
+                "prompt_tokens": 1387,
+                "completion_tokens": 206,
+                "total_tokens": 1593
+              },
+              "usage_available": true
+            },
+            "transport_metadata": {
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 1387,
+                "completion_tokens": 206,
+                "total_tokens": 1593
+              },
+              "thinking_mode": "disabled",
+              "content_characters": 555,
+              "reasoning_characters": 0
+            },
+            "patch_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,4 +1,4 @@\n def sum_inclusive(n):\n     if n < 0:\n         raise ValueError(\"negative limit\")\n-    return sum(range(1, n))\n+    return sum(range(1, n + 1))\n",
+            "visible_run": {
+              "run": {
+                "run_id": "5804f464db194454b9eb13fedce8bfa8",
+                "snapshot_digest": "18a85ee0bf7f80c74e1053ef6272c8ac3506fca6ccf637207d7fae2886e1a47c",
+                "exit_code": 0,
+                "passed": 7,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0,
+                "failure": null,
+                "artifacts": [
+                  "5804f464db194454b9eb13fedce8bfa8/log.txt",
+                  "5804f464db194454b9eb13fedce8bfa8/junit.xml",
+                  "5804f464db194454b9eb13fedce8bfa8/manifest.json",
+                  "5804f464db194454b9eb13fedce8bfa8/run.json",
+                  "5804f464db194454b9eb13fedce8bfa8/coverage.json"
+                ]
+              },
+              "cleanup_ok": true
+            },
+            "original_regression_run": null,
+            "rollback_ok": null,
+            "refreshed_failure": null,
+            "elapsed_seconds": 1.625,
+            "context_audit": null,
+            "prompt_version": "p05-repair-v2"
+          }
+        ],
+        "baseline": {
+          "run": {
+            "run_id": "3474d56b860a46038529c783de7c77c5",
+            "snapshot_digest": "e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+            "exit_code": 0,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "3474d56b860a46038529c783de7c77c5/log.txt",
+              "3474d56b860a46038529c783de7c77c5/junit.xml",
+              "3474d56b860a46038529c783de7c77c5/manifest.json",
+              "3474d56b860a46038529c783de7c77c5/run.json",
+              "3474d56b860a46038529c783de7c77c5/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "initial_failure": {
+          "run": {
+            "run_id": "fea5da5d8a3b443ca8de26a22d2b19d4",
+            "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+            "exit_code": 1,
+            "passed": 4,
+            "failed": 3,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "fea5da5d8a3b443ca8de26a22d2b19d4/log.txt",
+                "fea5da5d8a3b443ca8de26a22d2b19d4/junit.xml",
+                "fea5da5d8a3b443ca8de26a22d2b19d4/manifest.json",
+                "fea5da5d8a3b443ca8de26a22d2b19d4/run.json",
+                "fea5da5d8a3b443ca8de26a22d2b19d4/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "fea5da5d8a3b443ca8de26a22d2b19d4/log.txt",
+              "fea5da5d8a3b443ca8de26a22d2b19d4/junit.xml",
+              "fea5da5d8a3b443ca8de26a22d2b19d4/manifest.json",
+              "fea5da5d8a3b443ca8de26a22d2b19d4/run.json",
+              "fea5da5d8a3b443ca8de26a22d2b19d4/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "reproduction": {
+          "run": {
+            "run_id": "4c73cac895d747a081729037f9daee42",
+            "snapshot_digest": "6e6c5bad8a0a8e4656bb8eb25351cfea4e28f8d17741a861066659084d84154e",
+            "exit_code": 1,
+            "passed": 4,
+            "failed": 3,
+            "errors": 0,
+            "skipped": 0,
+            "failure": {
+              "kind": "test_assertion",
+              "message": "Run did not verify; inspect sanitized evidence",
+              "evidence": [
+                "4c73cac895d747a081729037f9daee42/log.txt",
+                "4c73cac895d747a081729037f9daee42/junit.xml",
+                "4c73cac895d747a081729037f9daee42/manifest.json",
+                "4c73cac895d747a081729037f9daee42/run.json",
+                "4c73cac895d747a081729037f9daee42/coverage.json"
+              ]
+            },
+            "artifacts": [
+              "4c73cac895d747a081729037f9daee42/log.txt",
+              "4c73cac895d747a081729037f9daee42/junit.xml",
+              "4c73cac895d747a081729037f9daee42/manifest.json",
+              "4c73cac895d747a081729037f9daee42/run.json",
+              "4c73cac895d747a081729037f9daee42/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "independent_validation": {
+          "run": {
+            "run_id": "edfdd76dfe7c41acaa4f57acdfff7c15",
+            "snapshot_digest": "80111fb371f83d00c2b8cf612a4e575d11669faa7b587a5c14453da24633cb88",
+            "exit_code": 0,
+            "passed": 109,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "failure": null,
+            "artifacts": [
+              "edfdd76dfe7c41acaa4f57acdfff7c15/log.txt",
+              "edfdd76dfe7c41acaa4f57acdfff7c15/junit.xml",
+              "edfdd76dfe7c41acaa4f57acdfff7c15/manifest.json",
+              "edfdd76dfe7c41acaa4f57acdfff7c15/run.json",
+              "edfdd76dfe7c41acaa4f57acdfff7c15/coverage.json"
+            ]
+          },
+          "cleanup_ok": true
+        },
+        "final_sources": [
+          [
+            "app.py",
+            "def sum_inclusive(n):\n    if n < 0:\n        raise ValueError(\"negative limit\")\n    return sum(range(1, n + 1))\n"
+          ]
+        ],
+        "elapsed_seconds": 10.312
+      },
+      "generation_completion": {
+        "model": "deepseek-flash",
+        "usage": {
+          "prompt_tokens": 470,
+          "completion_tokens": 374,
+          "total_tokens": 844
+        }
+      },
+      "parent_task_id": null,
+      "coverage": {
+        "baseline": {
+          "lines": {
+            "covered": 3,
+            "total": 4
+          },
+          "branches": {
+            "covered": 1,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [
+                3
+              ],
+              "missing_branches": [
+                [
+                  2,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        "reference": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "generated-only": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "full-before": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        },
+        "repaired-visible": {
+          "lines": {
+            "covered": 4,
+            "total": 4
+          },
+          "branches": {
+            "covered": 2,
+            "total": 2
+          },
+          "files": {
+            "app.py": {
+              "missing_lines": [],
+              "missing_branches": []
+            }
+          }
+        }
+      },
+      "generation_prompt_version": "p04-generation-v2",
+      "generation_transport_metadata": {
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 470,
+          "completion_tokens": 374,
+          "total_tokens": 844
+        },
+        "thinking_mode": "disabled",
+        "content_characters": 1208,
+        "reasoning_characters": 0
+      },
+      "generation_diagnostic": {
+        "characters": 1208,
+        "markdown_fence": false,
+        "json_valid": true,
+        "object": true,
+        "required_fields_exact": true,
+        "files": [
+          {
+            "fields_valid": true,
+            "syntax_valid": true,
+            "assertions_per_test": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ],
+        "file_count": 1
+      },
+      "generation_candidate": {
+        "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+        "base_revision": "workflow-sha256:e6dc29980efe5fcc78caa6b31b383c142d070b13da70017f646de3e4369d311c",
+        "rationale": "The requirement defines sum_inclusive(n) as the inclusive sum 1+2+...+n for nonnegative integers, with 0 returning 0 and negative inputs raising ValueError. Assertions use closed-form n*(n+1)//2 as the oracle: n=1 must return 1 (the current range(1, n) implementation would return 0), n=5 must return 15, and larger values check the inclusive upper bound. Negative inputs are verified with pytest.raises(ValueError).",
+        "files": [
+          {
+            "path": "tests/generated/test_sum_inclusive.py",
+            "content": "import pytest\n\nfrom app import sum_inclusive\n\n\ndef test_zero_returns_zero():\n    assert sum_inclusive(0) == 0\n\n\ndef test_one_is_inclusive():\n    assert sum_inclusive(1) == 1\n\n\ndef test_small_inclusive_sum():\n    assert sum_inclusive(5) == 15\n\n\ndef test_larger_inclusive_sum():\n    assert sum_inclusive(100) == 5050\n\n\ndef test_negative_raises_value_error():\n    with pytest.raises(ValueError):\n        sum_inclusive(-1)\n\n\ndef test_large_negative_raises_value_error():\n    with pytest.raises(ValueError):\n        sum_inclusive(-100)\n"
+          }
+        ]
+      },
+      "elapsed_seconds": 25.046
+    }
+  ]
+}

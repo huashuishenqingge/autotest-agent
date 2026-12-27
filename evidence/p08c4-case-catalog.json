@@ -1,0 +1,324 @@
+{
+  "schema": "p08c4-catalog-v1",
+  "scope": "controlled-historical-results-only",
+  "totals": {
+    "cases": 9,
+    "original": 12,
+    "generated": 76,
+    "holdout": 392,
+    "failed_before": 28,
+    "visible": 88,
+    "final": 480
+  },
+  "cases": [
+    {
+      "case_id": "age_threshold",
+      "suite": "boundary",
+      "category": "边界条件",
+      "title": "成年年龄判断",
+      "function": "is_adult",
+      "example": "is_adult(18)",
+      "observed": "返回 False",
+      "expected": "返回 True，18 岁已达到门槛",
+      "requirements": [
+        "is_adult(age) accepts integer ages. Ages 18 and above return True; ages 0 through 17 return False.",
+        "Negative ages raise ValueError. Compare booleans with concrete expected values."
+      ],
+      "sources": {
+        "fixture": "fixtures/p05-boundary.json",
+        "validation": "validation/p05-holdout.json",
+        "evidence": "evidence/p06-real-workflow.json",
+        "verification": "evidence/p08c1-replay.json"
+      },
+      "task_id": "4b045bb0ac4842e9bf42445cf6a91df0",
+      "counts": {
+        "original": 1,
+        "generated": 7,
+        "holdout": 122,
+        "failed_before": 1,
+        "visible": 8,
+        "final": 130
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-v4-flash-ascend",
+      "repair_model": "deepseek-v4-flash-ascend",
+      "generation_prompt": null,
+      "repair_prompt": "p05-repair-v2",
+      "independent_snapshot": "fe9881336195b943253ed3335ad48c6c7e077d245a928098d87405088966cbdc"
+    },
+    {
+      "case_id": "take_first",
+      "suite": "boundary",
+      "category": "边界条件",
+      "title": "列表取前 N 项",
+      "function": "take_first",
+      "example": "take_first([1, 2, 3], 2)",
+      "observed": "只返回 [1]",
+      "expected": "返回 [1, 2]，原列表不变",
+      "requirements": [
+        "take_first(items, n) returns the first min(n, len(items)) list elements for nonnegative integer n, preserves order, does not mutate the list, and returns [] for n=0. Negative n raises ValueError."
+      ],
+      "sources": {
+        "fixture": "fixtures/p05-boundary.json",
+        "validation": "validation/p05-holdout.json",
+        "evidence": "evidence/p06-real-workflow.json",
+        "verification": "evidence/p08c1-replay.json"
+      },
+      "task_id": "af7d73bdb08240f79c8fa5fa0c414397",
+      "counts": {
+        "original": 1,
+        "generated": 11,
+        "holdout": 49,
+        "failed_before": 6,
+        "visible": 12,
+        "final": 61
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-v4-flash-ascend",
+      "repair_model": "deepseek-v4-flash-ascend",
+      "generation_prompt": null,
+      "repair_prompt": "p05-repair-v2",
+      "independent_snapshot": "0751b2b1c8ee14ba90595c49895e948e180674fa91a20d86178181ac7a174f7c"
+    },
+    {
+      "case_id": "sum_inclusive",
+      "suite": "boundary",
+      "category": "边界条件",
+      "title": "整数区间求和",
+      "function": "sum_inclusive",
+      "example": "sum_inclusive(3)",
+      "observed": "得到 3，漏掉上限",
+      "expected": "得到 6，计算 1 + 2 + 3",
+      "requirements": [
+        "sum_inclusive(n) returns the sum of all integers from 1 through n inclusive for nonnegative integer n. n=0 returns 0. Negative n raises ValueError."
+      ],
+      "sources": {
+        "fixture": "fixtures/p05-boundary.json",
+        "validation": "validation/p05-holdout.json",
+        "evidence": "evidence/p06-real-workflow.json",
+        "verification": "evidence/p08c1-replay.json"
+      },
+      "task_id": "22d5a8eb875b4fb8baf13b4fd7f37f24",
+      "counts": {
+        "original": 1,
+        "generated": 7,
+        "holdout": 102,
+        "failed_before": 4,
+        "visible": 8,
+        "final": 110
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-v4-flash-ascend",
+      "repair_model": "deepseek-v4-flash-ascend",
+      "generation_prompt": null,
+      "repair_prompt": "p05-repair-v2",
+      "independent_snapshot": "faf8ffe54f8c6a699dfa0d55e403daa23dcc662467b348428671300a9a0617f6"
+    },
+    {
+      "case_id": "pilot_null_type",
+      "suite": "null_type",
+      "category": "空值与类型",
+      "title": "空文本归一化",
+      "function": "normalize_optional_text",
+      "example": "normalize_optional_text(None)",
+      "observed": "返回文字 \"None\"",
+      "expected": "返回空字符串 \"\"",
+      "requirements": [
+        "normalize_optional_text(value) accepts None or a string. None must return the empty string, strings return value.strip(). Any other type must raise TypeError. Do not modify input."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08a-controlled.json",
+        "validation": "validation/p08a-controlled.json",
+        "evidence": "evidence/p08c2-null-type.json",
+        "verification": "evidence/p08c2-verification.json",
+        "supplement": "validation/p08c2_string_subclass.py"
+      },
+      "task_id": "5eae81ab224c47f7b847c76f37255279",
+      "counts": {
+        "original": 1,
+        "generated": 14,
+        "holdout": 13,
+        "failed_before": 1,
+        "visible": 15,
+        "final": 28
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c2-null-generation-v2",
+      "repair_prompt": "p08c2-null-repair-v1",
+      "independent_snapshot": "cff9d23afc1c8335164e37184ffb03d6129c403a7977195d585d3f03b6856c81"
+    },
+    {
+      "case_id": "null_preserve_falsy",
+      "suite": "null_type",
+      "category": "空值与类型",
+      "title": "保留合法零值",
+      "function": "choose_limit",
+      "example": "choose_limit(0, 50)",
+      "observed": "将 0 替换为 50",
+      "expected": "保留 0，只有 None 才使用默认值",
+      "requirements": [
+        "choose_limit(value, default) accepts any two Python objects. Return the default object only when value is None. Otherwise return the original value object, including 0, False, empty strings and empty containers. Do not mutate either argument."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08c2-null-type.json",
+        "validation": "validation/p08c2-null-type.json",
+        "evidence": "evidence/p08c2-null-type.json",
+        "verification": "evidence/p08c2-verification.json"
+      },
+      "task_id": "8253ebe09f8d42838689c0a7f5de0b6b",
+      "counts": {
+        "original": 2,
+        "generated": 8,
+        "holdout": 19,
+        "failed_before": 4,
+        "visible": 10,
+        "final": 29
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c2-null-generation-v2",
+      "repair_prompt": "p08c2-null-repair-v1",
+      "independent_snapshot": "cabc01f651919b03d7273c9a1d417f83b4208f58fa6e143e43f660fd1f0731ff"
+    },
+    {
+      "case_id": "null_strict_count",
+      "suite": "null_type",
+      "category": "空值与类型",
+      "title": "严格整数检查",
+      "function": "require_count",
+      "example": "require_count(True)",
+      "observed": "返回 True",
+      "expected": "抛出 TypeError，布尔值不能当作内置整数",
+      "requirements": [
+        "require_count(value) returns the original value unchanged if its exact type is the built-in int. Accept all integers, including zero and negative values. Raise TypeError for every other type, including bool, int subclasses, None, floats and numeric strings. Never coerce inputs."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08c2-null-type.json",
+        "validation": "validation/p08c2-null-type.json",
+        "evidence": "evidence/p08c2-null-type.json",
+        "verification": "evidence/p08c2-verification.json"
+      },
+      "task_id": "945d5cec453f465eac46d1fd82050ed6",
+      "counts": {
+        "original": 1,
+        "generated": 8,
+        "holdout": 23,
+        "failed_before": 5,
+        "visible": 9,
+        "final": 32
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c2-null-generation-v2",
+      "repair_prompt": "p08c2-null-repair-v1",
+      "independent_snapshot": "c19eeb14ffbab9632fa553bd8cdfe93ed61cc9690b902046f0e60f51a8aba157"
+    },
+    {
+      "case_id": "pilot_exception",
+      "suite": "exception_handling",
+      "category": "异常处理",
+      "title": "解析失败时的默认值",
+      "function": "parse_count",
+      "example": "parse_count(\"bad\", 7)",
+      "observed": "固定返回 0",
+      "expected": "按调用方的要求返回 7",
+      "requirements": [
+        "parse_count(text, default=0) requires text to be a string; other types raise TypeError. Parse using Python int(text), including signs and whitespace. If int(text) raises ValueError, return the caller-supplied default unchanged (zero when omitted). Do not swallow TypeError."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08a-controlled.json",
+        "validation": "validation/p08a-controlled.json",
+        "evidence": "evidence/p08c3-exception.json",
+        "verification": "evidence/p08c3-verification.json",
+        "supplement": "validation/p08c3_parse_count.py"
+      },
+      "task_id": "2785019d40e54fe89cc486a7ec8ff027",
+      "counts": {
+        "original": 1,
+        "generated": 6,
+        "holdout": 15,
+        "failed_before": 2,
+        "visible": 7,
+        "final": 22
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c3-exception-generation-v2",
+      "repair_prompt": "p08c3-exception-repair-v2",
+      "independent_snapshot": "c0d2bd34cf9f809eac34709752a4c07b0f474ac161e66d2635a7770db86a7548"
+    },
+    {
+      "case_id": "exception_propagate",
+      "suite": "exception_handling",
+      "category": "异常处理",
+      "title": "传播无关异常",
+      "function": "read_setting",
+      "example": "read_setting(fetch, 7)，fetch 抛出 ValueError",
+      "observed": "吞掉错误并返回 7",
+      "expected": "原样传出该 ValueError，只有 KeyError 及其子类才触发默认值",
+      "requirements": [
+        "read_setting(fetch, default) calls fetch() exactly once without arguments. Return its result unchanged, including falsy values. If it raises KeyError or a subclass, return the supplied default object. Every other exception must propagate unchanged as the same instance."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08c3-exception.json",
+        "validation": "validation/p08c3-exception.json",
+        "evidence": "evidence/p08c3-exception.json",
+        "verification": "evidence/p08c3-verification.json"
+      },
+      "task_id": "bc8d70aee9db4dea910730513907c962",
+      "counts": {
+        "original": 2,
+        "generated": 6,
+        "holdout": 24,
+        "failed_before": 1,
+        "visible": 8,
+        "final": 32
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c3-exception-generation-v2",
+      "repair_prompt": "p08c3-exception-repair-v2",
+      "independent_snapshot": "15e36e90f9a601c89af921b8b88558aeaec675ecb9159bcd6426db9e08db6b26"
+    },
+    {
+      "case_id": "exception_translate",
+      "suite": "exception_handling",
+      "category": "异常处理",
+      "title": "转换异常并保留原因",
+      "function": "parse_record_id",
+      "example": "parse_record_id(\"bad\")",
+      "observed": "直接抛出 ValueError",
+      "expected": "抛出 InvalidRecordId，原始 ValueError 保存在 __cause__ 中",
+      "requirements": [
+        "parse_record_id(text) accepts strings including str subclasses. Return Python int(text), preserving its behavior for whitespace, signs and negative values. If int(text) raises ValueError or a subclass, raise InvalidRecordId (the custom exception defined in app.py) explicitly chained from that original exception so __cause__ is the same instance. Do not expose a raw ValueError. Non-string input must raise TypeError. Only ValueError and its subclasses are translated. Any unrelated failure from the conversion must propagate unchanged."
+      ],
+      "sources": {
+        "fixture": "fixtures/p08c3-exception.json",
+        "validation": "validation/p08c3-exception.json",
+        "evidence": "evidence/p08c3-exception.json",
+        "verification": "evidence/p08c3-verification.json"
+      },
+      "task_id": "2527179297b24bd291f39829b100c95b",
+      "counts": {
+        "original": 2,
+        "generated": 9,
+        "holdout": 25,
+        "failed_before": 4,
+        "visible": 11,
+        "final": 36
+      },
+      "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+      "generation_model": "deepseek-flash",
+      "repair_model": "deepseek-flash",
+      "generation_prompt": "p08c3-exception-generation-v2",
+      "repair_prompt": "p08c3-exception-repair-v2",
+      "independent_snapshot": "961497bc1d439b954e6fa46db3dfab974cf1f7ba1618b7931ccf23ca790a3ce8"
+    }
+  ]
+}

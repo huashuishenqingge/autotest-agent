@@ -28,18 +28,27 @@
     <p id="mode">正在读取工作区…</p>
   </div>
   <div class="actions">
-    <button id="new-task" data-open="create-dialog" class="primary" data-icon="plus" hidden>新建任务</button>
+    <button id="new-task" aria-haspopup="dialog" aria-controls="create-dialog" class="primary" data-icon="plus" hidden>新建任务</button>
     <a id="download" class="btn primary" download data-icon="export" hidden>导出结果</a>
   </div>
 </div>
 <p id="message" class="notice" role="status"></p>
+<section id="catalog" class="panel" aria-labelledby="catalog-title" hidden>
+  <div class="catalog-head">
+    <h2 id="catalog-title">缺陷案例</h2>
+    <span id="case-count" class="count"></span>
+    <div id="suite-options" role="group" aria-label="缺陷类型"></div>
+    <span id="catalog-hint" class="muted push"></span>
+  </div>
+  <div class="case-options" id="case-options" role="group" aria-label="选择案例"></div>
+</section>
 <div class="workspace">
   <aside>
     <section class="panel rail">
       <div class="line"><h2>任务记录</h2><span id="total" class="count"></span>
         <button id="refresh" class="square push" data-icon="refresh" aria-label="刷新任务" title="刷新任务"></button>
       </div>
-      <label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索当前页任务" aria-label="搜索当前页任务"></label>
+      <label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索类型、案例或函数" aria-label="搜索当前页任务"></label>
       <div id="tasks" aria-label="任务记录"></div>
       <div id="pagination" class="pager" hidden></div>
     </section>
@@ -68,7 +77,7 @@
     <div id="task-body" hidden>
       <div class="task-head">
         <div>
-          <div class="line"><h2 id="task-name"></h2><span id="status"></span></div>
+          <div class="line"><h2 id="task-name"></h2><span id="task-category" hidden></span><span id="status"></span></div>
           <div class="line metadata"><span id="summary"></span><button id="copy-id" title="复制完整任务 ID" aria-label="复制完整任务 ID" class="square" data-icon="copy"></button><span id="model"></span></div>
         </div>
         <button id="cancel" class="danger" hidden disabled>取消任务</button>
@@ -90,9 +99,9 @@
         <div id="feedback"></div>
       </div>
       <div class="tabpage" id="test-panel" hidden>
-        <h3>生成测试</h3><p class="muted" id="test-guide"></p><div id="tests"></div>
+        <h3>生成测试</h3><div id="test-guide"></div><div id="tests"></div>
       </div>
-      <div class="tabpage" id="patch-panel" hidden><h3>修复补丁</h3><div id="patch"></div></div>
+      <div class="tabpage" id="patch-panel" hidden><h3>修复补丁</h3><div id="patch-guide"></div><div id="patch"></div></div>
       <div class="tabpage" id="log-panel" hidden><h3>执行日志</h3><div id="logs"></div></div>
       <div class="tabpage" id="raw-panel" hidden><h3>完整任务记录</h3><pre id="raw"></pre></div>
     </div>
@@ -102,21 +111,22 @@
   <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
   <h2>如何查看一次修复</h2>
   <h3>01　选择任务</h3>
-  <p>在任务中心选择“成年年龄判断”，对照原始条件和修复后的条件，看刚满 18 岁的输入为什么会出错。</p>
+  <p>先选缺陷类型，再点一个案例。例如选择“空值与类型”中的“保留合法零值”，看程序为什么把 0 换成了默认值。历史回放会直接打开已保存的结果。</p>
   <h3>02　查看测试和验证</h3>
-  <p>模型提出测试和补丁，程序负责运行。覆盖率反映执行范围，独立验证使用模型没有见过的测试。历史模式只读取已保存的结果。</p>
+  <p>真实执行时，模型提出测试和补丁，程序负责运行。覆盖率反映执行范围，独立验证还包括模型没见过的测试。模拟演示只展示预设测试和补丁。</p>
   <h3>03　比较五个项目</h3>
   <p>在实验页比较四组结果。点击项目表格中的数字可筛选记录。详情提供中文讲解、模型返回的 JSON、补丁和语义审查。</p>
   <a class="btn primary" href="/experiments">查看五项目实验</a>
 </dialog>
 
-<dialog class="popup" id="create-dialog">
+<dialog class="popup" id="create-dialog" aria-labelledby="create-title">
   <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
-  <h2>新建任务</h2>
+  <h2 id="create-title">新建任务</h2>
   <form id="create">
-    <label>选择边界案例<select id="case" required></select></label>
-    <p id="case-about"></p><p id="create-note" class="note"></p>
-    <button id="submit" class="primary" data-icon="play" disabled>提交任务</button>
+    <label>缺陷类型<select id="suite" required></select></label>
+    <label>选择案例<select id="case" required></select></label>
+    <div id="case-about" aria-live="polite"></div><p id="create-note" class="note" role="status"></p>
+    <button id="submit" class="primary" disabled>提交任务</button>
   </form>
 </dialog>
 <div role="status" id="snack"></div>

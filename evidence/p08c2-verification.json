@@ -1,0 +1,271 @@
+{
+  "schema": "p08c2-verification-v1",
+  "controlled_only": true,
+  "date": "2026-12-27",
+  "live_evidence": "evidence/p08c2-null-type.json",
+  "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+  "fixture_manifest": {
+    "p08a-controlled.json": {
+      "visible": "7cda8fbab141799c9c7d56136ca4d087fd430de1602113bff44b7798bb909732",
+      "validation": "54d26512a9dfd5895d323adbc3a3dc47e6620138ec1eb8eaddfdc06cb7e4e901"
+    },
+    "p08c2-null-type.json": {
+      "visible": "5ccc6b295658f70fb8afdf99daa896659f07683858c49d2054c898ecc4ddc971",
+      "validation": "ad67f76e72b1ec50a684fa88d1c9f93512257e3fca4152db656e0b0089918761"
+    },
+    "p08c2_string_subclass.py": "6e77b85d7e773eadbc6bf8315e33e3466fa9c8d5b65b912c9a85581ecf9fa4a3"
+  },
+  "replay": [
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          15,
+          0
+        ],
+        "generated_only": [
+          13,
+          1
+        ],
+        "full_before": [
+          14,
+          1
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          14,
+          1
+        ],
+        "reproduction": [
+          14,
+          1
+        ],
+        "visible": [
+          15,
+          0
+        ],
+        "independent": [
+          28,
+          0
+        ]
+      },
+      "independent_snapshot": "cff9d23afc1c8335164e37184ffb03d6129c403a7977195d585d3f03b6856c81",
+      "case_id": "pilot_null_type",
+      "replay_task_id": "b723f073d3d54d799fa8a4e6259eb47f",
+      "original_task_id": "5eae81ab224c47f7b847c76f37255279"
+    },
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          10,
+          0
+        ],
+        "generated_only": [
+          4,
+          4
+        ],
+        "full_before": [
+          6,
+          4
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          6,
+          4
+        ],
+        "reproduction": [
+          6,
+          4
+        ],
+        "visible": [
+          10,
+          0
+        ],
+        "independent": [
+          29,
+          0
+        ]
+      },
+      "independent_snapshot": "cabc01f651919b03d7273c9a1d417f83b4208f58fa6e143e43f660fd1f0731ff",
+      "case_id": "null_preserve_falsy",
+      "replay_task_id": "7af59a412c564c099f6e18b21a5d56f3",
+      "original_task_id": "8253ebe09f8d42838689c0a7f5de0b6b"
+    },
+    {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          9,
+          0
+        ],
+        "generated_only": [
+          3,
+          5
+        ],
+        "full_before": [
+          4,
+          5
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          4,
+          5
+        ],
+        "reproduction": [
+          4,
+          5
+        ],
+        "visible": [
+          9,
+          0
+        ],
+        "independent": [
+          32,
+          0
+        ]
+      },
+      "independent_snapshot": "c19eeb14ffbab9632fa553bd8cdfe93ed61cc9690b902046f0e60f51a8aba157",
+      "case_id": "null_strict_count",
+      "replay_task_id": "c208688d41074a5f9a516640641fdc62",
+      "original_task_id": "945d5cec453f465eac46d1fd82050ed6"
+    }
+  ],
+  "holdout_controls": [
+    {
+      "case_id": "pilot_null_type",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 13,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "439e288d79157d57ac3b16503ea8f12ef084730c5bafaca576b08a48ebc9282b"
+    },
+    {
+      "case_id": "pilot_null_type",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 12,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "e8fb8ec3ff59a561dcc29916b26663cd89661f5caa8573bf2e91862fbe1eeafa"
+    },
+    {
+      "case_id": "pilot_null_type",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 12,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "8308d9efc726e9ddcd0dd407ed58e3f0e7269a8660953b79dece93f2274c6fb7"
+    },
+    {
+      "case_id": "null_preserve_falsy",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "a860072a5ea8804d24d56ac923c5c8c8e9a0cc45a827e377065fb6ebab031867"
+    },
+    {
+      "case_id": "null_preserve_falsy",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 9,
+      "failed": 10,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "b4cc5d06d8c2a76e106ac662711b2793682b73d9eca510b936647ca131bd3226"
+    },
+    {
+      "case_id": "null_preserve_falsy",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 18,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "360c5cd8a8c575ebd3ca9f7237d76e4e0536c14388751319d02dec4648247716"
+    },
+    {
+      "case_id": "null_strict_count",
+      "input": "reference",
+      "as_expected": true,
+      "passed": 23,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "1b2b9e07034d73ff5de5b4f12b4425bd6acc30d7f32adc94ead4764a8375d093"
+    },
+    {
+      "case_id": "null_strict_count",
+      "input": "defect",
+      "as_expected": true,
+      "passed": 6,
+      "failed": 17,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "96cea6bd7b47d509390f114e9124280831c86262672477c29649c022f93542cd"
+    },
+    {
+      "case_id": "null_strict_count",
+      "input": "wrong_fix",
+      "as_expected": true,
+      "passed": 19,
+      "failed": 4,
+      "errors": 0,
+      "skipped": 0,
+      "snapshot_digest": "6322cded4caf5a6f459b4da2274c5abfd3dad9769af00dd4646069fcf5aea020"
+    }
+  ]
+}

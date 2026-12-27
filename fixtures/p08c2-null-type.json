@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "scope": "controlled-pilot-only",
+  "cases": [
+    {
+      "id": "null_preserve_falsy",
+      "defect_type": "null_type",
+      "requirements": [
+        "choose_limit(value, default) accepts any two Python objects. Return the default object only when value is None. Otherwise return the original value object, including 0, False, empty strings and empty containers. Do not mutate either argument."
+      ],
+      "sources": {
+        "app.py": "def choose_limit(value, default):\n    return value or default\n"
+      },
+      "original_tests": {
+        "tests/test_original.py": "from app import choose_limit\n\n\ndef test_configured_limit():\n    assert choose_limit(12, 50) == 12\n\n\ndef test_unset_limit():\n    assert choose_limit(None, 50) == 50\n"
+      }
+    },
+    {
+      "id": "null_strict_count",
+      "defect_type": "null_type",
+      "requirements": [
+        "require_count(value) returns the original value unchanged if its exact type is the built-in int. Accept all integers, including zero and negative values. Raise TypeError for every other type, including bool, int subclasses, None, floats and numeric strings. Never coerce inputs."
+      ],
+      "sources": {
+        "app.py": "def require_count(value):\n    return value\n"
+      },
+      "original_tests": {
+        "tests/test_original.py": "from app import require_count\n\n\ndef test_positive_count():\n    assert require_count(8) == 8\n"
+      }
+    }
+  ]
+}

@@ -3,6 +3,54 @@
 These are editorial explanations, not model replies or new correctness evidence.
 """
 
+# The same hints are shown before or after a run, including a cancelled run.
+# They describe the public contract, never an inferred outcome of a proposal.
+_CASE_GUIDES = {
+    'age_threshold': (
+        '分别检查 17、18、19 岁。只测 20 岁时，两种比较条件都会判为成年。',
+        '成年判断要包含 18 岁。年龄为负数时，仍应抛出 ValueError。',
+    ),
+    'take_first': (
+        '让三项列表分别取 0 项、2 项和 5 项，核对返回内容和顺序，再检查原列表是否保持不变。',
+        '取请求数量与列表长度中的较小值。循环已经排除了终点，再减 1 就会少取一项。',
+    ),
+    'sum_inclusive': (
+        '求和到 0 和 1 时，结果应分别是 0 和 1。只测 0 就看不出最后一项被漏掉了。',
+        '求和要包含上限 n。Python 的 range 不含终点，所以循环终点要设为 n + 1。',
+    ),
+    'pilot_null_type': (
+        '分别传入 None、文字 "None" 和带空格的文本。前两种输入外观相似，预期结果却不同。',
+        '将 None 转为空字符串，对文本只去掉首尾空白。其他类型的输入应抛出 TypeError。',
+    ),
+    'null_preserve_falsy': (
+        '默认限额设为 50，分别传入 0 和 None。前者表示限额为零，后者才表示没有设置。',
+        '只在值为 None 时采用默认值。用 or 判断会误把 0、False 和空列表也换成默认值。',
+    ),
+    'null_strict_count': (
+        '比较 1 和 True。它们在 Python 中相等，但计数只允许内置整数，布尔值应被拒绝。',
+        '检查值的确切类型。零和负整数应原样返回，布尔值、整数子类和数字文本都应抛出 TypeError。',
+    ),
+    'pilot_exception': (
+        '把 "bad" 交给解析函数，先省略默认值，再指定 7。两次都得到 0 就说明忽略了调用方的设置。',
+        '遇到 ValueError 时返回指定的默认值，未指定时返回 0。非文本输入仍应抛出 TypeError。',
+    ),
+    'exception_propagate': (
+        '让读取函数分别抛出 KeyError 和 ValueError，检查调用方能否区分配置缺失和读取出错。',
+        '只捕获 KeyError 及其子类并返回默认值。其他异常应原样传给调用方，方便定位故障。',
+    ),
+    'exception_translate': (
+        '输入 "bad" 时，检查调用方能否收到 InvalidRecordId，同时能否找到原来的 ValueError。',
+        '把转换时的 ValueError 包装成业务异常，用显式异常链保留原始原因，供调用方通过 __cause__ 查看。',
+    ),
+}
+
+
+def case_guide(case_id):
+    """Return short Chinese reading hints for one independent teaching case."""
+    testing, repair = _CASE_GUIDES[case_id]
+    return {'testing': testing, 'repair': repair}
+
+
 TASK_GUIDES = {
     'dateutil_relativedelta___add': ('日期：午夜0点也算填写了时间', '0点是有效的小时值，不能和None（未指定小时）混为一谈。原先的真假判断可能误把0当成没填。', '原时间是下午13点，指定hour=0后应变成当天午夜0点；不指定小时才应保留13点。'),
     'dateutil_relativedelta___eq': ('日期：默认星期序号的比较', '未填写星期序号时按默认的第1次处理；比较时还要保留0、None和1的既有兼容行为。', 'MO表示默认的星期一，MO(1)表示第1个星期一；不能只因一种写了序号、另一种没写就判为不同。'),

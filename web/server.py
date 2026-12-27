@@ -2,7 +2,6 @@
 import argparse
 from contextlib import contextmanager, ExitStack
 from dataclasses import replace
-from difflib import unified_diff
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -16,7 +15,9 @@ import time
 from urllib.parse import urlsplit, parse_qs
 import uuid
 
-from repair.fixtures import load_cases, PROJECT_ROOT
+from repair.fixtures import PROJECT_ROOT
+from web.cases import (CATALOG_VERSION, demo_example, public_catalog, public_result,
+                       reviewed_tasks, workflow_inputs)
 
 STATIC = Path(__file__).parent / 'static'
 STATIC_ROUTES = {
@@ -76,13 +77,16 @@ class Store:
             ids = [r[0] for r in db.execute('SELECT id FROM tasks ORDER BY created DESC LIMIT 100')]
         return [self.get(i) for i in ids]
 
-    def summaries(self, limit=25, offset=0):
+    def summaries(self, limit=25, offset=0, *, mode=None):
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or offset < 0:
             raise ValueError('invalid pagination')
         with self.connect() as db:
             db.row_factory = sqlite3.Row
-            rows = db.execute('SELECT id,case_id,mode,status,cancel,created,updated FROM tasks ORDER BY created DESC,id DESC LIMIT ? OFFSET ?', (limit, offset)).fetchall()
-            total = db.execute('SELECT COUNT(*) FROM tasks').fetchone()[0]
+            rows = db.execute('SELECT id,case_id,mode,status,cancel,created,updated FROM tasks '
+                              'WHERE (? IS NULL OR mode=?) ORDER BY created DESC,id DESC LIMIT ? OFFSET ?',
+                              (mode, mode, limit, offset)).fetchall()
+            total = db.execute('SELECT COUNT(*) FROM tasks WHERE (? IS NULL OR mode=?)',
+                               (mode, mode)).fetchone()[0]
         return {'tasks': [dict(row) for row in rows], 'total': total, 'limit': limit, 'offset': offset}
 
     def active_count(self):
@@ -99,10 +103,11 @@ class Store:
             db.execute("UPDATE tasks SET cancel=1, status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,updated=? WHERE id=? AND status NOT IN ('succeeded','failed','cancelled','interrupted')", (time.time(), task_id))
         return self.get(task_id)
 
-    def claim(self):
+    def claim(self, *, mode=None):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            row = db.execute("SELECT id FROM tasks WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
+            row = db.execute("SELECT id FROM tasks WHERE status='queued' AND (? IS NULL OR mode=?) "
+                             "ORDER BY created LIMIT 1", (mode, mode)).fetchone()
             if row:
                 db.execute("UPDATE tasks SET status='running',updated=? WHERE id=?", (time.time(), row[0]))
         return self.get(row[0]) if row else None
@@ -132,42 +137,42 @@ class Store:
                        (status, payload, time.time(), task_id))
 
 
-DEMO_EXAMPLES = {
-    'age_threshold': ('age > 18', 'age >= 18',
-                      'is_adult 将刚满 18 岁的人判为未成年，比较条件应当包含 18 岁。'),
-    'take_first': ('min(n, len(items)) - 1', 'min(n, len(items))',
-                   'take_first 多减了 1，取前 3 个元素时只返回 2 个。保留列表长度上限即可。'),
-    'sum_inclusive': ('range(1, n)', 'range(1, n + 1)',
-                      'sum_inclusive 漏加了最后一项。求 1 到 3 的和应得到 6，循环上限需加 1。'),
-}
-
-
 def demo_runner(task, cancelled):
     for _ in range(8):
         if cancelled():
             return {'status': 'cancelled', 'evidence': 'simulated'}
         time.sleep(.1)
-    key = task['case_id']
-    old, new, diagnosis = DEMO_EXAMPLES[key]
-    case = next(case for case in load_cases()[0] if case['id'] == key)
-    source = case['sources']['app.py']
-    if source.count(old) != 1:
-        raise ValueError('demo no longer matches the reviewed source')
-    diff = unified_diff(source.splitlines(), source.replace(old, new).splitlines(),
-                        fromfile='a/app.py', tofile='b/app.py', lineterm='')
-    return {'status': 'verified', 'evidence': 'simulated',
-            'logs': [f'模拟演示 · {key}', '已载入示例测试与补丁。未调用模型或容器。'],
-            'tests': '\n'.join(case['new_tests'].values()),
-            'diagnosis': '模拟演示 · ' + diagnosis,
-            'diff': '\n'.join(diff) + '\n',
-            'coverage': None}
+    return demo_example(task['case_id'])
+
+
+def visible_logs(workflow, base):
+    """Never traverse model JSON or expose tracebacks from oracle and holdout runs."""
+    from execution.proposals import checked_path
+    repair = workflow.get('repair') or {}
+    stages = [workflow.get(k) for k in ('baseline', 'generated_only', 'full_before')]
+    stages.extend(repair.get(k) for k in ('baseline', 'initial_failure', 'reproduction'))
+    for attempt in repair.get('attempts', []):
+        stages.extend(attempt.get(k) for k in ('visible_run', 'original_regression_run', 'refreshed_failure'))
+    for stage in stages:
+        location = (stage or {}).get('artifact_directory')
+        if not isinstance(location, str):
+            continue
+        try:
+            relative = Path(location).relative_to(base)
+            if not relative.parts:
+                continue
+            file = checked_path(base, (relative / 'log.txt').as_posix())
+            with file.open('rb') as stream:
+                text = stream.read(65536).decode('utf-8', errors='replace')
+            yield str(relative) + '\n' + text
+        except (OSError, ValueError):
+            yield '执行日志不可读取'
 
 
 def real_runner(image_id, artifact_root, *, model=None, feedback=False):
     from models.adapter import Config, Budget, ModelClient
     from workflow.orchestrator import run_case, feedback_case
-    cases, validation, _ = load_cases()
-    by_id = {c['id']: c for c in cases}
+    inputs = workflow_inputs()
 
     def run(task, cancelled):
         if cancelled():
@@ -180,8 +185,9 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
                              thinking_mode='disabled')
         if client.config.model not in client.list_models():
             raise ValueError('model not authorized')
-        case = dict(by_id[task['case_id']], require_coverage=feedback)
-        result = run_case(case, validation[task['case_id']], client=client,
+        source, validation = inputs[task['case_id']]
+        case = dict(source, require_coverage=feedback or source.get('defect_type', 'boundary') != 'boundary')
+        result = run_case(case, validation, client=client,
                           image_id=image_id, artifact_root=artifact_root, cancelled=cancelled)
         child = None
         status = result['status']
@@ -191,34 +197,18 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
                 status = 'cancelled'
                 logs.append('父任务已验证。收到停止请求，未启动覆盖率反馈子任务。')
             else:
-                child = run_case(feedback_case(case, result), validation[task['case_id']], client=client,
+                child = run_case(feedback_case(case, result), validation, client=client,
                                  image_id=image_id, artifact_root=artifact_root, cancelled=cancelled)
                 status = child['status']
         base = Path(artifact_root).resolve()
-        def collect(value):
-            if isinstance(value, dict):
-                location = value.get('artifact_directory')
-                if isinstance(location, str) and len(logs) < 30:
-                    directory = Path(location).resolve()
-                    if directory.is_relative_to(base) and directory != base:
-                        from execution.proposals import checked_path
-                        try:
-                            file = checked_path(base, str(directory.relative_to(base) / 'log.txt').replace('\\', '/'))
-                            with file.open('rb') as stream:
-                                text = stream.read(65536).decode('utf-8', errors='replace')
-                            logs.append(str(directory.relative_to(base)) + '\n' + text)
-                        except (OSError, ValueError):
-                            logs.append('执行日志不可读取')
-                for child in value.values():
-                    collect(child)
-            elif isinstance(value, (tuple, list)):
-                for child in value:
-                    collect(child)
-        collect(result)
+        logs.extend(visible_logs(result, base))
         if child:
-            collect(child)
+            logs.extend(visible_logs(child, base))
+        if result.get('reference'):
+            logs.append('参考实现和独立验证仅展示结果，不公开评测日志。')
         output = {'evidence': 'real', 'workflow': result, 'status': status,
                   'coverage': result.get('coverage', {}), 'feedback_child': child, 'logs': logs}
+        output = public_result(output)
         client.ensure_safe(output)
         return output
     return run
@@ -228,9 +218,10 @@ class Application:
     def __init__(self, store, *, mode='demo', runner=None):
         self.store = store
         self.mode = mode
-        self.runner = runner or demo_runner
+        self.runner = runner if runner is not None or mode != 'demo' else demo_runner
         self.token = secrets.token_urlsafe(32)
-        self.cases = [c['id'] for c in load_cases()[0]]
+        self.case_catalog = public_catalog(history=mode == 'evidence')
+        self.cases = [c['case_id'] for c in self.case_catalog]
         self.stop = threading.Event()
         self.thread = None
         self.submit_lock = threading.Lock()
@@ -247,21 +238,30 @@ class Application:
                 raise ValueError('任务队列已满')
             return self.store.create(body['case_id'], self.mode)
 
+    def get(self, task_id):
+        task = self.store.get(task_id)
+        if task['mode'] != self.mode:
+            raise KeyError(task_id)
+        return task
+
     def cancel(self, task_id):
         # An outstanding HTTP request must not mutate the database after the
         # worker has stopped or the data directory has changed hands.
         with self.submit_lock:
             if self.mode == 'evidence' or self.stop.is_set():
                 raise ValueError('task cancellation unavailable')
+            self.get(task_id)
             return self.store.cancel(task_id)
 
     def start(self):
+        if self.mode == 'evidence' or not self.runner:
+            raise ValueError('当前模式没有可用的任务执行器')
         self.thread = threading.Thread(target=self.work, daemon=False)
         self.thread.start()
 
     def work(self):
         while not self.stop.is_set():
-            task = self.store.claim()
+            task = self.store.claim(mode=self.mode)
             if task is None:
                 self.stop.wait(.15)
                 continue
@@ -335,19 +335,22 @@ def handler(app):
             if serve(self):
                 return
             if path == '/api/info':
-                return self.send(200, {'schema': 1, 'mode': app.mode, 'cases': app.cases, 'token': app.token, 'can_submit': app.mode != 'evidence'})
+                return self.send(200, {'schema': 1, 'mode': app.mode, 'cases': app.cases,
+                                       'case_catalog_version': CATALOG_VERSION, 'case_catalog': app.case_catalog,
+                                       'token': app.token, 'can_submit': app.mode != 'evidence'})
             if path == '/api/tasks':
                 try:
                     query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=2)
                     if set(query) - {'limit', 'offset'} or any(len(v) != 1 for v in query.values()):
                         raise ValueError('invalid query')
-                    return self.send(200, app.store.summaries(int(query.get('limit', ['25'])[0]), int(query.get('offset', ['0'])[0])))
+                    return self.send(200, app.store.summaries(int(query.get('limit', ['25'])[0]),
+                                                              int(query.get('offset', ['0'])[0]), mode=app.mode))
                 except ValueError:
                     return self.send(400, {'error': '分页参数无效'})
             match = re.fullmatch(r'/api/tasks/([a-f0-9]{32})(/download)?', path)
             if match:
                 try:
-                    return self.send(200, app.store.get(match[1]), download=bool(match[2]))
+                    return self.send(200, app.get(match[1]), download=bool(match[2]))
                 except KeyError:
                     return self.send(404, {'error': '任务不存在'})
             self.send(404, {'error': '地址不存在'})
@@ -394,39 +397,16 @@ def handler(app):
 
 
 def import_saved_evidence(store):
-    """Import only the reviewed, frozen P06 bundle; never fetch browser paths."""
-    import hashlib
-    data = (PROJECT_ROOT / 'evidence/p06-real-workflow.json').read_bytes()
-    saved = json.loads(data)
-    if saved.get('schema') != 1 or saved['fixture_manifest'] != load_cases()[2]:
-        raise ValueError('saved evidence schema or fixture manifest mismatch')
-    digest = hashlib.sha256(data).hexdigest()
-    child = saved.get('feedback_child')
-    parents = {row['task_id']: row for row in saved['cases']}
-    if len(parents) != len(saved['cases']):
-        raise ValueError('duplicate reviewed evidence identity')
-    if child is not None:
-        parent = parents.get(child.get('parent_task_id'))
-        if (not parent or child['task_id'] in parents
-                or child['case_id'] != parent['case_id'] + '-coverage-child'):
-            raise ValueError('invalid feedback parent')
-    rows = saved['cases'] + ([child] if child is not None else [])
-    # Publish the linked parent and child atomically, including on reimport.
+    """Publish all nine cases and the P06 feedback child in one transaction."""
+    tasks = list(reviewed_tasks())
     with store.connect() as db:
-        for row in rows:
-            if row['status'] != 'verified' or not re.fullmatch(r'[a-f0-9]{32}', row['task_id']):
-                raise ValueError('invalid reviewed evidence identity')
-            output = {'status': row['status'], 'evidence': 'saved-real', 'workflow': row,
-                      'feedback_child': child if child and child['parent_task_id'] == row['task_id'] else None,
-                      'coverage': row.get('coverage', {}), 'bundle_sha256': digest,
-                      'notice': 'P06历史真实运行证据，只读展示，本机未重新执行。',
-                      'logs': ['已载入P06历史真实证据。原执行日志位于原开发机，不将其宿主路径作为可下载文件。']}
+        for task_id, case_id, output in tasks:
             now = time.time()
-            existing = db.execute('SELECT mode FROM tasks WHERE id=?', (row['task_id'],)).fetchone()
+            existing = db.execute('SELECT mode FROM tasks WHERE id=?', (task_id,)).fetchone()
             if existing and existing[0] != 'evidence':
                 raise ValueError('saved evidence ID conflicts with an existing task')
             db.execute('INSERT OR REPLACE INTO tasks VALUES (?,?,?,?,?,?,?,?)',
-                       (row['task_id'], row['case_id'], 'evidence', 'succeeded', 0, now, now, json.dumps(output)))
+                       (task_id, case_id, 'evidence', 'succeeded', 0, now, now, json.dumps(output)))
 
 
 class LocalHTTPServer(ThreadingHTTPServer):
@@ -515,7 +495,7 @@ def main():
     p.add_argument('--image-id')
     p.add_argument('--model', help='explicit authorized model override; does not change .env')
     p.add_argument('--feedback', action='store_true', help='run a coverage child after a verified parent')
-    p.add_argument('--evidence', action='store_true', help='view fixed saved real P06 evidence without executing')
+    p.add_argument('--evidence', action='store_true', help='view nine saved cases and the P06 feedback child without executing')
     args = p.parse_args()
     if args.enable_real and args.evidence:
         p.error('--enable-real and --evidence are mutually exclusive')

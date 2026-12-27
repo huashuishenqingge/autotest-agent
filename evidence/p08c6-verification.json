@@ -1,0 +1,778 @@
+{
+  "schema": "p08c6-v1",
+  "model": "deepseek-flash",
+  "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+  "started": "2026-12-27T09:18:07.334764+00:00",
+  "batch_digest": "07da802518c0f66cc8dee45ae6d73a75ad14aa27b2e93feccc9cefaa15a4d640",
+  "bundles": {
+    "boundary": "f5cbc60a62d40ad874bb298b14e840dc924b43444fb1cfc03fc7b4d057ee3cda",
+    "null_type": "07674331db06a07df5cccda34186aed6d82b4a42312c7a38c86f33dec5ee2001",
+    "exception_handling": "9bef9cc3d499a1bf0121c8fbde57e762e0569366055cfb4921defa8849047c85"
+  },
+  "cases": [
+    {
+      "case_id": "age_threshold",
+      "suite": "boundary",
+      "web_task_id": "7a4710360f824456b059c7c79eefa3da",
+      "task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 6,
+      "failed_before": 1,
+      "visible": 7,
+      "holdout": 122,
+      "final": 129,
+      "known_tokens": 2428,
+      "input_tokens": 1809,
+      "output_tokens": 619,
+      "unknown_usage": 0,
+      "elapsed_seconds": 31.094
+    },
+    {
+      "case_id": "take_first",
+      "suite": "boundary",
+      "web_task_id": "9c60fb9d9bb34c3ebdb855bc42e10b55",
+      "task_id": "09028f6d89774f3aa7f31245f1cabebd",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 6,
+      "failed_before": 3,
+      "visible": 7,
+      "holdout": 49,
+      "final": 56,
+      "known_tokens": 2875,
+      "input_tokens": 2150,
+      "output_tokens": 725,
+      "unknown_usage": 0,
+      "elapsed_seconds": 24.485
+    },
+    {
+      "case_id": "sum_inclusive",
+      "suite": "boundary",
+      "web_task_id": "4e0a030864344c5d9e7684b1227da3ff",
+      "task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 6,
+      "failed_before": 3,
+      "visible": 7,
+      "holdout": 102,
+      "final": 109,
+      "known_tokens": 2437,
+      "input_tokens": 1857,
+      "output_tokens": 580,
+      "unknown_usage": 0,
+      "elapsed_seconds": 25.046
+    },
+    {
+      "case_id": "pilot_null_type",
+      "suite": "null_type",
+      "web_task_id": "0b0f3b8158044de6a31f98b686b6f989",
+      "task_id": "a8ff600a2a884641b164931dd8666547",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 15,
+      "failed_before": 1,
+      "visible": 16,
+      "holdout": 13,
+      "final": 29,
+      "known_tokens": 2950,
+      "input_tokens": 2200,
+      "output_tokens": 750,
+      "unknown_usage": 0,
+      "elapsed_seconds": 29.203
+    },
+    {
+      "case_id": "null_preserve_falsy",
+      "suite": "null_type",
+      "web_task_id": "491e60b786004ff38e90f836d2b68d0f",
+      "task_id": "31a4364232bf49eaafe2f4c87caee841",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 2,
+      "generated": 7,
+      "failed_before": 4,
+      "visible": 9,
+      "holdout": 19,
+      "final": 28,
+      "known_tokens": 3261,
+      "input_tokens": 2474,
+      "output_tokens": 787,
+      "unknown_usage": 0,
+      "elapsed_seconds": 21.032
+    },
+    {
+      "case_id": "null_strict_count",
+      "suite": "null_type",
+      "web_task_id": "c35101474b74462dbd5a2a7f9e06030b",
+      "task_id": "25bac81af92d4249bd3f66373d5dcdf3",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 5,
+      "failed_before": 3,
+      "visible": 6,
+      "holdout": 23,
+      "final": 29,
+      "known_tokens": 2829,
+      "input_tokens": 2186,
+      "output_tokens": 643,
+      "unknown_usage": 0,
+      "elapsed_seconds": 25.219
+    },
+    {
+      "case_id": "pilot_exception",
+      "suite": "exception_handling",
+      "web_task_id": "88baacdb839f47daa036a97165b37a1e",
+      "task_id": "7de022d3047e40e6a04581358ce01c64",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 1,
+      "generated": 5,
+      "failed_before": 2,
+      "visible": 6,
+      "holdout": 15,
+      "final": 21,
+      "known_tokens": 3121,
+      "input_tokens": 2371,
+      "output_tokens": 750,
+      "unknown_usage": 0,
+      "elapsed_seconds": 26.219
+    },
+    {
+      "case_id": "exception_propagate",
+      "suite": "exception_handling",
+      "web_task_id": "9b3bb1114a8a4b4ea823067b49928fc6",
+      "task_id": "8e95bd64fa5845308854d87c895c12b8",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 2,
+      "generated": 6,
+      "failed_before": 1,
+      "visible": 8,
+      "holdout": 24,
+      "final": 32,
+      "known_tokens": 3114,
+      "input_tokens": 2307,
+      "output_tokens": 807,
+      "unknown_usage": 0,
+      "elapsed_seconds": 27.422
+    },
+    {
+      "case_id": "exception_translate",
+      "suite": "exception_handling",
+      "web_task_id": "8309ff58918a4c5ebf69fdf49b809dc0",
+      "task_id": "46081cdfc1ce4e378148738659b694e1",
+      "status": "verified",
+      "calls": 2,
+      "attempts": 1,
+      "original": 2,
+      "generated": 8,
+      "failed_before": 2,
+      "visible": 10,
+      "holdout": 25,
+      "final": 35,
+      "known_tokens": 3655,
+      "input_tokens": 2823,
+      "output_tokens": 832,
+      "unknown_usage": 0,
+      "elapsed_seconds": 21.797
+    }
+  ],
+  "replays": {
+    "age_threshold": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          7,
+          0
+        ],
+        "generated_only": [
+          5,
+          1
+        ],
+        "full_before": [
+          6,
+          1
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          6,
+          1
+        ],
+        "reproduction": [
+          6,
+          1
+        ],
+        "visible": [
+          7,
+          0
+        ],
+        "independent": [
+          129,
+          0
+        ]
+      },
+      "independent_snapshot": "6f6de3ac54c523410c94969ab70b0f02bbecd99ae90bd6ee8c3c03dff0c43b9a",
+      "original_task_id": "8e3fbfccbbae4df7a05d8787978ebcdd",
+      "replay_task_id": "4ed85d72539e442ea1f255cefb3fbe1f",
+      "run_ids": [
+        "c7f85cd17a8048c49becbc15fc02dbe4",
+        "e37c98634cb84040bee4121fff3835c8",
+        "7ebc659e55964765a5aa9c68dcb684b7",
+        "58794ceb2341496cb295b1621271108b",
+        "6f272fef40554f84b63ce3638052de74",
+        "2c35467aad6f4a8ca4e2648e958afe01",
+        "77ce21c21e744f659da741a60cfac80c",
+        "2bc0da9a0be942e980734b52c92630d0",
+        "f7b90aacccb948a2a65d4e82d89ad584"
+      ]
+    },
+    "take_first": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          7,
+          0
+        ],
+        "generated_only": [
+          3,
+          3
+        ],
+        "full_before": [
+          4,
+          3
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          4,
+          3
+        ],
+        "reproduction": [
+          4,
+          3
+        ],
+        "visible": [
+          7,
+          0
+        ],
+        "independent": [
+          56,
+          0
+        ]
+      },
+      "independent_snapshot": "be3313d0cae47234be78000e4677702c548279ec4e72e4e9314ff54022627cd0",
+      "original_task_id": "09028f6d89774f3aa7f31245f1cabebd",
+      "replay_task_id": "b35255d1a23c4b58bbe1944339f674dc",
+      "run_ids": [
+        "48e254374f15447a9f95f6e515899648",
+        "a99860ec411e4997b17e16aa0b0005a7",
+        "b16b87a0058d4d3784ba82bc7f777a8c",
+        "361e2161b9864b09b508f6cf0bdacca4",
+        "aa2e52090a8141ee85cd04fa10b9e006",
+        "b0ed937d54b5491e99522d6ec37d369a",
+        "a8d2138782d8405eb39e9189c5c3d379",
+        "85d6b2a24c4842dc9e440a02f7457395",
+        "43253ec06b5e4c05ac64bb15d127404a"
+      ]
+    },
+    "sum_inclusive": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          7,
+          0
+        ],
+        "generated_only": [
+          3,
+          3
+        ],
+        "full_before": [
+          4,
+          3
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          4,
+          3
+        ],
+        "reproduction": [
+          4,
+          3
+        ],
+        "visible": [
+          7,
+          0
+        ],
+        "independent": [
+          109,
+          0
+        ]
+      },
+      "independent_snapshot": "80111fb371f83d00c2b8cf612a4e575d11669faa7b587a5c14453da24633cb88",
+      "original_task_id": "bf7bbc09e85c4d7d8807576b72f12381",
+      "replay_task_id": "ed2e9e54120f4195936526a6856586a6",
+      "run_ids": [
+        "1d8ad534ebb74222b55621c96c57f373",
+        "4a75b1066f5a4c6c9394c598cbb0c8d5",
+        "d00610c547824bb3a31cf783003da7fb",
+        "5e04d4ab657b4aaaa52cd1f7d9a7cfb1",
+        "1e04499ad789494d95b72e5c0dda4094",
+        "93312989e9de4732a6075a4ae7884882",
+        "798f25ab55b04934a1c04429fcf79026",
+        "6cb87788f3b74c1899129cc8d22620e2",
+        "2b4cbf3eb76843fbbcc84c99cc7f169c"
+      ]
+    },
+    "pilot_null_type": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          16,
+          0
+        ],
+        "generated_only": [
+          14,
+          1
+        ],
+        "full_before": [
+          15,
+          1
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          15,
+          1
+        ],
+        "reproduction": [
+          15,
+          1
+        ],
+        "visible": [
+          16,
+          0
+        ],
+        "independent": [
+          29,
+          0
+        ]
+      },
+      "independent_snapshot": "f41b09623ad5f4b6903575af6a1211ba431e80d661972ccf54c697e411d77a03",
+      "original_task_id": "a8ff600a2a884641b164931dd8666547",
+      "replay_task_id": "ea74cb193d284df0b97bdd59d8808975",
+      "run_ids": [
+        "c8bc225805e842e786ace37cc1c0c8a6",
+        "682a32e01cff440a889822e7fcd28b39",
+        "7fcf8060a69249fb926984bfa23fd035",
+        "9d7da375d3e04aefaae2a4fb6aa22770",
+        "d45c7d34ff2f48e1b0de9326b4a1e891",
+        "31d06129f23b434fa57a3bd136fe4faf",
+        "824d2c774bbe46c3a147341bfd99b25d",
+        "36d46e4906bb49c1b16a23d8de5c9758",
+        "a7777c01496441bf9fb5e3cd4a70b4eb"
+      ]
+    },
+    "null_preserve_falsy": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          9,
+          0
+        ],
+        "generated_only": [
+          3,
+          4
+        ],
+        "full_before": [
+          5,
+          4
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          5,
+          4
+        ],
+        "reproduction": [
+          5,
+          4
+        ],
+        "visible": [
+          9,
+          0
+        ],
+        "independent": [
+          28,
+          0
+        ]
+      },
+      "independent_snapshot": "14c40573b7ba8e321611d5c7b1aedab94618b6911d6e6483a94e2ebb6470790c",
+      "original_task_id": "31a4364232bf49eaafe2f4c87caee841",
+      "replay_task_id": "c7b69b54c1c74b91953cfe9206a94c56",
+      "run_ids": [
+        "c049787f083444dab28ae01c878658ea",
+        "fdd70c5e4f154b9eb7342f9730473fc4",
+        "15a58dd0c7684a13bd1138b4984be260",
+        "23ec8a53273643b595ae9608354281e2",
+        "0c3579d770e8470abc774337015533d7",
+        "425855fb32e247fd94b09ad09e6aa48b",
+        "1bc5f96be66d4e18ad4736fe73ff4f2d",
+        "46cbe86623624e5eb477b9a44bbbb41a",
+        "253d0fbd25804a208cd533a90f42d1ab"
+      ]
+    },
+    "null_strict_count": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          6,
+          0
+        ],
+        "generated_only": [
+          2,
+          3
+        ],
+        "full_before": [
+          3,
+          3
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          3,
+          3
+        ],
+        "reproduction": [
+          3,
+          3
+        ],
+        "visible": [
+          6,
+          0
+        ],
+        "independent": [
+          29,
+          0
+        ]
+      },
+      "independent_snapshot": "d2f411bcd2afa84d74627eb15a56437d866dd3b966144b8e5a5ba43ff6292153",
+      "original_task_id": "25bac81af92d4249bd3f66373d5dcdf3",
+      "replay_task_id": "5abc79fcb462411fbea16551f745bc6f",
+      "run_ids": [
+        "05eea2833be849028e235be21a35a2ae",
+        "e58b34404571486ebdbae42e340c1cb5",
+        "6a90e02131de42c29d49a1236fca9f35",
+        "3418c5a6b37a4f7ab7c51a166e4171d0",
+        "e6ae1d3a9ffd4aa4aa01e31ab4e83126",
+        "240c44c22825493da254b082d794c5ab",
+        "181595aa1c90472ba0e056ae585271cd",
+        "9fd7e5b0298c4f9b9945005c3feab0f9",
+        "6918eb54bc9f435c907fd12fcbda79da"
+      ]
+    },
+    "pilot_exception": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          1,
+          0
+        ],
+        "reference": [
+          6,
+          0
+        ],
+        "generated_only": [
+          3,
+          2
+        ],
+        "full_before": [
+          4,
+          2
+        ],
+        "repair_baseline": [
+          1,
+          0
+        ],
+        "initial_failure": [
+          4,
+          2
+        ],
+        "reproduction": [
+          4,
+          2
+        ],
+        "visible": [
+          6,
+          0
+        ],
+        "independent": [
+          21,
+          0
+        ]
+      },
+      "independent_snapshot": "e92c8d9e7cbfbfe7f63eb91d189cf8350f351323155d2ed5366139693fb854cc",
+      "original_task_id": "7de022d3047e40e6a04581358ce01c64",
+      "replay_task_id": "a710a420e19e461a8b900955b9b19b8e",
+      "run_ids": [
+        "e185c7a5a30b4bb3b4431725d877ea44",
+        "d8154140a7f041a390a9375c2d686ed7",
+        "4b634bf7da314daf8f414112b7e12512",
+        "7eefa90f1e5e40979b7581bfb5afd304",
+        "bdeab4a4b28f4a71b697c517306594c1",
+        "5103cefb19b34120a05a03c9c8211053",
+        "2ce237e1a62e49928d8c94ce9e62235d",
+        "3ae6ae766a274a36bb9a4486b7a9058f",
+        "dd71e43453cb4e27b37d694986038ea1"
+      ]
+    },
+    "exception_propagate": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          8,
+          0
+        ],
+        "generated_only": [
+          5,
+          1
+        ],
+        "full_before": [
+          7,
+          1
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          7,
+          1
+        ],
+        "reproduction": [
+          7,
+          1
+        ],
+        "visible": [
+          8,
+          0
+        ],
+        "independent": [
+          32,
+          0
+        ]
+      },
+      "independent_snapshot": "a2b291de111fed4b587a0dd2232e07c4b7633ca1de02b5b62c497ea20ae9252c",
+      "original_task_id": "8e95bd64fa5845308854d87c895c12b8",
+      "replay_task_id": "4ec7ba639d55410689da9233d3be33a5",
+      "run_ids": [
+        "00e1ba95904c4b3f8fa3c1d74fd17689",
+        "68c9e050957e4d7691b0de387009b90a",
+        "071612a257354fa08d11ce36ed6883bd",
+        "11be8341104f4e9687f3653b9b41a5ae",
+        "da57c60dbad9416f8d374438271a21fd",
+        "dcffd2f67056437089d6ec5c19f06ada",
+        "c9712d92546244ef9f236c9128ea322d",
+        "7403da33ff7143f0941439fe5efcff2e",
+        "4a249c39408f4515a1dfdb692904bdf1"
+      ]
+    },
+    "exception_translate": {
+      "status": "verified",
+      "matched": true,
+      "checks": {
+        "cleanup": true,
+        "stage_results_and_snapshots": true,
+        "same_sources": true,
+        "same_tests": true,
+        "failure_reproduced": true
+      },
+      "passed_failed": {
+        "baseline": [
+          2,
+          0
+        ],
+        "reference": [
+          10,
+          0
+        ],
+        "generated_only": [
+          6,
+          2
+        ],
+        "full_before": [
+          8,
+          2
+        ],
+        "repair_baseline": [
+          2,
+          0
+        ],
+        "initial_failure": [
+          8,
+          2
+        ],
+        "reproduction": [
+          8,
+          2
+        ],
+        "visible": [
+          10,
+          0
+        ],
+        "independent": [
+          35,
+          0
+        ]
+      },
+      "independent_snapshot": "a947e86a3fe91cf944a047e6c41de0472c98c3e77d8b599b6b18dead53a02107",
+      "original_task_id": "46081cdfc1ce4e378148738659b694e1",
+      "replay_task_id": "d6c2c0f25ad34eed875d1e76a41f2e53",
+      "run_ids": [
+        "a76e829e6ede4249bba57cc90a919f44",
+        "8cb862ccbc604afd8413e633e890c210",
+        "ff871dc154d1443bbfcd0420d8956ff2",
+        "3dbb1b9b8e4d423a8494b12ff20bda3f",
+        "8d4b0288265e4a4880b86121a3b14686",
+        "3cd5fcdded274d2da537416218baf50f",
+        "07f5f03a44034d26b8cc96d382bb1dc3",
+        "30e69135e72e4ca9811233b00af73f9e",
+        "271d585649354f9bb5af7796dc8bdc7c"
+      ]
+    }
+  },
+  "totals": {
+    "original": 12,
+    "generated": 64,
+    "failed_before": 20,
+    "visible": 76,
+    "holdout": 392,
+    "final": 468,
+    "calls": 18,
+    "attempts": 9,
+    "known_tokens": 26670,
+    "input_tokens": 20177,
+    "output_tokens": 6493,
+    "unknown_usage": 0,
+    "elapsed_seconds": 231.517
+  }
+}

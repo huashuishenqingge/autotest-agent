@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "scope": "controlled-pilot-only",
+  "cases": [
+    {
+      "id": "exception_propagate",
+      "defect_type": "exception_handling",
+      "requirements": [
+        "read_setting(fetch, default) calls fetch() exactly once without arguments. Return its result unchanged, including falsy values. If it raises KeyError or a subclass, return the supplied default object. Every other exception must propagate unchanged as the same instance."
+      ],
+      "sources": {
+        "app.py": "def read_setting(fetch, default):\n    try:\n        return fetch()\n    except Exception:\n        return default\n"
+      },
+      "original_tests": {
+        "tests/test_original.py": "from app import read_setting\n\n\ndef test_present_setting():\n    assert read_setting(lambda: \"blue\", \"green\") == \"blue\"\n\n\ndef test_absent_setting():\n    def missing():\n        raise KeyError(\"theme\")\n\n    assert read_setting(missing, \"green\") == \"green\"\n"
+      }
+    },
+    {
+      "id": "exception_translate",
+      "defect_type": "exception_handling",
+      "requirements": [
+        "parse_record_id(text) accepts strings including str subclasses. Return Python int(text), preserving its behavior for whitespace, signs and negative values. If int(text) raises ValueError or a subclass, raise InvalidRecordId (the custom exception defined in app.py) explicitly chained from that original exception so __cause__ is the same instance. Do not expose a raw ValueError. Non-string input must raise TypeError. Only ValueError and its subclasses are translated. Any unrelated failure from the conversion must propagate unchanged."
+      ],
+      "sources": {
+        "app.py": "class InvalidRecordId(Exception):\n    pass\n\n\ndef parse_record_id(text):\n    if not isinstance(text, str):\n        raise TypeError(\"text must be a string\")\n    return int(text)\n"
+      },
+      "original_tests": {
+        "tests/test_original.py": "import pytest\nfrom app import parse_record_id\n\n\ndef test_ordinary_id():\n    assert parse_record_id(\"42\") == 42\n\n\ndef test_reject_non_string():\n    with pytest.raises(TypeError):\n        parse_record_id(42)\n"
+      }
+    }
+  ]
+}
