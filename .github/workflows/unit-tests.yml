@@ -19,8 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Use canonical macOS temporary directory
-        if: runner.os == 'macOS'
+      # TemporaryDirectory roots must match resolved paths, including Windows 8.3 aliases.
+      - name: Use canonical temporary directory on Windows and macOS
+        if: runner.os == 'Windows' || runner.os == 'macOS'
         shell: bash
         run: python -c "import os,pathlib,tempfile; open(os.environ['GITHUB_ENV'],'a').write('TMPDIR='+str(pathlib.Path(tempfile.gettempdir()).resolve())+'\n')"
       - name: Run standard-library tests without model credentials
