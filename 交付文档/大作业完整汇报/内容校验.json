@@ -272,10 +272,11 @@
     },
     {
       "number": 29,
-      "title": "生成的测试有多少能稳定运行？",
+      "title": "生成测试是否稳定，告警是否可靠？",
       "sources": [
         "阶段8_生成测试质量与误报复核.md，第 1 至 3 节。",
-        "evidence/p08d5-summary.json，overall、assisted、human。"
+        "evidence/p08d5-member-confirmation.json，双人独立复核的汇总结论。",
+        "evidence/p08d5-summary.json，测试文件与测试组统计。"
       ]
     },
     {
@@ -307,7 +308,7 @@
       "sources": [
         "evidence/p08b-v2-formal-results.json，model_request_attempts。",
         "阶段7B_五项目实验网页接入.md，模型回复导出。",
-        "阶段8_生成测试质量与误报复核.md，第 1 节。"
+        "需求分析与软件设计说明书，第 23 章。"
       ]
     },
     {
@@ -316,7 +317,7 @@
       "sources": [
         "evidence/p08d5-summary.json，project_medians 和 by_method。",
         "阶段8_V2统计与语义复核.md，覆盖率及预算限制。",
-        "项目计划与进度.md，交叉验收记录。"
+        "阶段8_生成测试质量与误报复核.md，样本范围和费用限制。"
       ]
     },
     {
@@ -579,20 +580,22 @@
     "incomplete": 9
   },
   "alerts": {
-    "assisted": {
+    "human": {
       "eligible": 84,
       "judged": 84,
       "false_alarm": 0,
       "false_alarm_rate": 0.0,
       "pending": 0
     },
-    "human": {
-      "eligible": 84,
-      "judged": 0,
-      "false_alarm": 0,
-      "false_alarm_rate": null,
-      "pending": 84
-    }
+    "source": "evidence/p08d5-member-confirmation.json",
+    "reviewers": 2,
+    "signed_reviewers": 2,
+    "judged_per_reviewer": 84,
+    "false_alarms_per_reviewer": [
+      0,
+      0
+    ],
+    "distinct_tasks": 25
   },
   "project_web": {
     "first_runs": {

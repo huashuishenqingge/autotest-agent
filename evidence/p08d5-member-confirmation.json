@@ -1,0 +1,17 @@
+{
+  "source": "项目组提供的双人独立复核与签署结果汇总，不含个人签名或逐条签署表。",
+  "scope": "P08D-5 五项目注入实验的正式告警，按告警计数。50 组参考版拦截和 11 组执行异常另列。",
+  "observations_sha256": "1babcf8ea3bb26fb75ea70806e790a2759f1604a5f4797b12063cdfbe44081a4",
+  "distinct_tasks": 25,
+  "reviewers": 2,
+  "signed_reviewers": 2,
+  "judged_per_reviewer": 84,
+  "false_alarms_per_reviewer": [0, 0],
+  "alert": {
+    "eligible": 84,
+    "judged": 84,
+    "false_alarm": 0,
+    "false_alarm_rate": 0.0,
+    "pending": 0
+  }
+}

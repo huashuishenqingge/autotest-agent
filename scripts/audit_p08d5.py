@@ -68,7 +68,8 @@ def main():
     print('Separate diagnostic matches / interruptions:', c['diagnostic_matches'], c['interrupted_executions'])
     for group, votes in totals['assisted'].items():
         print('Delegated review', group, votes['eligible'], votes['causes'])
-    print('Independent human reviews of alerts:', totals['human']['alert']['judged'])
+    print('Member review rows imported in the original snapshot:', totals['human']['alert']['judged'])
+    print('For the signed member aggregate and report, run python -m scripts.audit_p08d7')
     print('Canonical observation digest:', totals['observations_sha256'])
     print('Canonical summary digest:', fingerprint(totals))
 

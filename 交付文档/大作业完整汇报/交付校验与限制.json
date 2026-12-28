@@ -92,7 +92,7 @@
   "limits": [
     "工程测试数据沿用 P08D-6 两个平台的结果。本次只做材料与历史证据核验。",
     "开源项目正式实验采用可控注入缺陷。定向复测、网页首次运行与后续补测分别统计。",
-    "助手代审与成员审核分列。84 条告警仍待项目成员独立判定，人工误报率无分母。",
+    "两名项目成员已各自独立复核全部 84 条正式告警并签署，均判定误报 0 条。人工误报率为 0%（0/84），仅适用于本批注入样本。",
     "正式实验有 3 次模型请求用量未知，无完整账单。",
     "离线展示读取已有记录。完整交互需工程仓库，付费执行还需要项目副本、模型配置、Docker 和相应镜像。",
     "检查使用本机 Office 和 Chrome。其他设备的字体、兼容性及搭档交叉验收仍需另行确认。"
@@ -109,7 +109,7 @@
     "UML可编辑源码/源码修复细化用例图.puml": "fc83ff73128debd0d1222f120aed2e2c6dccf4c0f20fd04638956c821d464162",
     "UML可编辑源码/状态图.puml": "d744b0eff22b353c1901f5befca3a9b41d7c4192e7e83916a731e4de7a51d8ef",
     "UML可编辑源码/精化类图.puml": "3f1d1543742763d3c543b0dee11a07f0245808e2298ee9adf14a9e0781a13434",
-    "内容校验.json": "2bd3a7061c618d202c392c762445d2dfbc2c5e26adec414e873b1f31668b505d",
+    "内容校验.json": "ea590ec1e270f42c7f3f1b90b1e08aff51b2a06a0ee48f5ac2e5184382b1c69a",
     "图示/01整体用例图.png": "d536578ca6f86959bdd8d0ce9c7826bb39771748537aa62cadf0686e79a6387f",
     "图示/02分析类图.png": "c45fd926b8e3191dd9e4aca4cd2896a80fbd99bed0f5959db3e50e9bf76cbb0b",
     "图示/03体系结构图.png": "88b29d32b9492965d8177979b3cb00ea297744cec22835260e53c0285496b91d",
@@ -119,11 +119,11 @@
     "图示/07状态图.png": "33efe19f291593632fac766f74fdb1a43c58f744fdd331433837f46c5fab0803",
     "图示/08应用数据模型.png": "5bc2e4da96d84c6be7988ba7bed98174eb42517f7ed958f292bf3def71be5e9e",
     "图示/09源码修复细化用例图.png": "dd2781c3ce27c1636e01b95efa30b76694a27348aaa04bb559aef9ac56c2429e",
-    "大作业完整汇报_模板1讲解增强版.pptx": "b28162991605da055532cdc2c3cd5bcadf4cc008e4fdc2a37acd4501bf37e1a0",
-    "材料清单与使用说明.docx": "67a0cb6f53e7646e8aeb4bba6ca09b207f6db84b50af3ea0baa766c0c5be7028",
-    "汇报演示预览.pdf": "f072133590ce5c82c2d3c6540a333cb989ec8caddec18ac6832ae9d12bfe6d47",
-    "离线演示.html": "66408c85d982a6dba0df623ba8a5a314850c1098321ca93bd8c2f771b2d6e69e",
-    "逐页讲稿与演示指南.docx": "e28341ee4878531f2ac5ec0d57bbbbeb4a78ed52ca24e0599bf1a1715c6f4911",
-    "需求分析与软件设计说明书.docx": "94144fef76cb0b8c58683c8f8671b19ab121a217db8026e4c39a25d2bdcffd4e"
+    "大作业完整汇报_模板1讲解增强版.pptx": "28b8e0ad3e1ad466b2f73205f44c9c971f168da9d9281e4df3dc4ab25a3086a9",
+    "材料清单与使用说明.docx": "264f83b77785969bb677b1bcab08a6cceac91ee6ee1798002468bb2056b762ae",
+    "汇报演示预览.pdf": "84d7e318258ed3ac11c11924bb2055308f3107f416968a8d2fccdd82c409fb92",
+    "离线演示.html": "237244e5097ea2d336ff3cb4a27334eefb89ac9dce525ddbdd392bb4f3bd4226",
+    "逐页讲稿与演示指南.docx": "6588bfb5508aa6df03f3d2c07a834ceadd62672f19b4169b0e173a26ccf0b8ae",
+    "需求分析与软件设计说明书.docx": "9e3bf6da9a835efb4d43490fafb6c0c50bc51f450f13c830388fb4f8bf809e5d"
   }
 }

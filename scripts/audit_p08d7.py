@@ -83,10 +83,38 @@ def read_viewer(folder: Path) -> dict:
     return dataset
 
 
+def check_member_summary(folder: Path) -> None:
+    """Compare the member-reported aggregate with the original experiment and handout."""
+    quality = evidence('p08d5-summary')
+    members = evidence('p08d5-member-confirmation')
+    records = [r for r in quality['records'] if r['confirmed_defects']]
+    require(members['observations_sha256'] == quality['observations_sha256']
+            and len({r['slot_id'] for r in records}) == len(records) == quality['overall']['detected'] == 84
+            and len({r['task_id'] for r in records}) == quality['overall']['detected_tasks']
+            == members['distinct_tasks'] == 25, '双人复核汇总与正式告警批次不符')
+    require(members['reviewers'] == members['signed_reviewers'] == 2
+            and members['judged_per_reviewer'] == len(records)
+            and members['false_alarms_per_reviewer'] == [0, 0]
+            and members['alert'] == {'eligible': 84, 'judged': 84, 'false_alarm': 0,
+                                     'false_alarm_rate': 0.0, 'pending': 0},
+            '双人签署汇总有变，请重新核对人工误报率')
+    alerts = json.loads((folder / INDEX).read_text(encoding='utf-8'))['alerts']
+    require(alerts['source'] == 'evidence/p08d5-member-confirmation.json'
+            and alerts['human'] == members['alert']
+            and all(alerts[k] == members[k] for k in ('reviewers', 'signed_reviewers', 'judged_per_reviewer',
+                                                       'false_alarms_per_reviewer', 'distinct_tasks')),
+            '内容校验与双人复核汇总不一致')
+
+
 def check_documents(folder: Path, data: dict) -> tuple[dict, str]:
     with ZipFile(folder / GUIDE) as guide:
         pars = ET.fromstring(guide.read('word/document.xml')).findall('.//{*}p')
     lines = [xml_text(p) for p in pars]
+    with ZipFile(folder / LIST) as checklist:
+        checklist_text = xml_text(ET.fromstring(checklist.read('word/document.xml')))
+    rate = '人工误报率为 0%（0/84）'
+    for label, text in [('讲稿', ''.join(lines)), ('材料清单', checklist_text)]:
+        require(rate in text and '签署' in text, f'{label}缺少签署结论或误报率')
     readme = (ROOT / 'README.md').read_text(encoding='utf-8-sig')
     for prefix in ('python -m web.server --port 8770', 'python -m web.server --port 8765',
                    'python -m web.server --port 8771', 'python -m web.server --port 8766',
@@ -106,6 +134,12 @@ def check_documents(folder: Path, data: dict) -> tuple[dict, str]:
             require(lines[lines.index(header)+1] == material['cue'] and material['cue'] in notes
                     and material['source'] and all(s in notes for s in material['source']),
                     f'第 {i} 页讲稿、备注或资料来源不一致')
+            if i == 29:
+                require(rate in xml_text(slide)
+                        and all(term in xml_text(slide) and term in material['cue']
+                                for term in ('两名项目成员', '独立复核', '84 条正式告警', '签署'))
+                        and any(s.startswith('evidence/p08d5-member-confirmation.json，')
+                                for s in material['source']), '第 29 页人工复核结论或来源不符')
             for ref in material['source']:
                 if ref.startswith(('需求分析与软件设计说明书，', '逐页讲稿与演示指南，')):
                     continue
@@ -187,11 +221,9 @@ def verify_results(tables: dict, data: dict, report: str) -> None:
     later = evidence('p08d4-recheck')['summary']
     require((later['primary_verified'], later['supplement_verified'], later['replayed']) == (7, 4, 11),
             '定向复测发生变化，请复核第 28 页')
-    quality = evidence('p08d5-summary')
-    review = quality['assisted']['alert']
-    require(f"{review['false_alarm']}/{review['judged']}" in report
-            and quality['human']['alert']['false_alarm_rate'] is None and '人工误报率为 N/A' in report,
-            '助手代审与成员复核信息有变，请复核说明书第 21 章')
+    require('人工误报率为 0%（0/84）' in report
+            and '两名项目成员各自独立复核全部 84 条正式告警并签署' in report
+            and '均判定误报 0 条' in report, '说明书第 21 章人工误报率或签署结论不符')
     runs = evidence('p08d6-web-runs')
     records = {r['job']['case_id']: r['job'] for r in runs['records']}
     extra = {r['job']['case_id']: r['job'] for r in runs['rechecks']}
@@ -235,6 +267,7 @@ def verify_results(tables: dict, data: dict, report: str) -> None:
 
 def audit(folder: Path = MATERIALS) -> None:
     inventory(folder)
+    check_member_summary(folder)
     dataset = read_viewer(folder)
     tables, report = check_documents(folder, dataset)
     verify_results(tables, dataset, report)
@@ -247,3 +280,4 @@ if __name__ == '__main__':
         raise SystemExit(f'汇报校验失败。{exc}') from exc
     print('P08D-7 核对通过。26 个文件，39 页主稿、讲稿和离线演示，9 张设计图，20 项课程要求。')
     print('三类九例、V2 四组结果、五项目 30 条首次记录和 3 条补测与交付包一致。')
+    print('双人复核汇总与交付包一致。84 条正式告警，人工误报率为 0%（0/84）。')
