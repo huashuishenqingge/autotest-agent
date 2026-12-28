@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+from socketserver import TCPServer
 import sqlite3
 import subprocess
 import threading
@@ -580,7 +581,10 @@ class LocalHTTPServer(ThreadingHTTPServer):
     def server_bind(self):
         if os.name == 'nt':
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        super().server_bind()
+        # The service only binds a numeric loopback address. HTTPServer's
+        # reverse lookup can block before a competing process checks the lease.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 def _legacy_owner_exited(pid):

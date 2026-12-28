@@ -213,7 +213,10 @@ class WebAuditTests(unittest.TestCase):
         probe = ('from web import server\n'
                  'server.LocalHTTPServer.serve_forever = lambda self: None\n'
                  'server.main()\n')
-        with server.LocalHTTPServer(('127.0.0.1', 0), None) as original, server.data_lease(self.root):
+        with (patch.object(socket, 'getfqdn', side_effect=AssertionError('unexpected reverse DNS')),
+              server.LocalHTTPServer(('127.0.0.1', 0), None) as original,
+              server.data_lease(self.root)):
+            self.assertEqual((original.server_name, original.server_port), original.server_address)
             for port, directory in ((original.server_port, self.root / 'other'), (0, self.root)):
                 with self.subTest(port=port):
                     outcome = subprocess.run(
@@ -221,7 +224,15 @@ class WebAuditTests(unittest.TestCase):
                         capture_output=True, cwd=server.PROJECT_ROOT, timeout=15)
                     self.assertEqual(outcome.returncode, 2, outcome.stderr)
                     self.assertFalse((directory / 'tasks.sqlite3').exists())
-            self.assertEqual(original.socket.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN), 1)
+            # A real exchange also works where getsockopt(SO_ACCEPTCONN) is unavailable.
+            original.socket.settimeout(3)
+            with socket.create_connection(original.server_address, timeout=3) as client:
+                client.sendall(b'x')
+                connection, peer = original.get_request()
+                with connection:
+                    connection.settimeout(3)
+                    self.assertEqual(peer, client.getsockname())
+                    self.assertEqual(connection.recv(1), b'x')
 
     def test_process_exit_allows_restart_without_manual_lock_deletion(self):
         script = (
