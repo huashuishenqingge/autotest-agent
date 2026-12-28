@@ -61,6 +61,8 @@ class ExplanationTests(unittest.TestCase):
         before=copy.deepcopy(detail['saved_model_responses'])
         guide=explain(detail)
         self.assertIn('0点',guide['expected_behavior'])
+        self.assertIn('64 项跳过',guide['conclusion'])
+        self.assertNotIn('完整技术验证',guide['conclusion'])
         self.assertIn('正确参考版本',guide['generation'][0]['validation'])
         self.assertIn('1个',guide['generation'][0]['output'])
         self.assertIn('if value is not None',guide['repair'][0]['change'])

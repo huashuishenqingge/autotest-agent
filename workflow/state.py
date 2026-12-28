@@ -141,8 +141,18 @@ class TestRun:
             raise ValueError("unsuccessful run requires classified failure")
 
     @property
+    def has_unapproved_skips(self) -> bool:
+        # Raw counts alone cannot establish an upstream platform exception.
+        return self.skipped != 0
+
+    @property
     def successful(self) -> bool:
-        return self.exit_code == 0 and self.passed > 0 and not self.failure
+        return self.exit_code == 0 and self.passed > 0 and not self.failure and not self.has_unapproved_skips
+
+    @property
+    def repairable_assertion(self) -> bool:
+        return (not self.has_unapproved_skips and self.failure is not None
+                and self.failure.kind == FailureKind.TEST_ASSERTION)
 
 
 @dataclass(frozen=True)
@@ -204,7 +214,7 @@ def validate_proposal(request: GenerateInput | RepairInput,
     if isinstance(request, RepairInput):
         if not 1 <= request.attempt <= request.policy.max_fix_attempts:
             raise ValueError("repair budget exhausted")
-        if request.failed_run.failure is None or request.failed_run.failure.kind != FailureKind.TEST_ASSERTION:
+        if not request.failed_run.repairable_assertion:
             raise ValueError("repair requires a reproducible assertion failure")
         if not isinstance(output, RepairOutput) or output.based_on_run_id != request.failed_run.run_id:
             raise ValueError("stale repair evidence")
@@ -263,7 +273,7 @@ def advance(state: WorkflowState, target: Phase, *, repository: Repository | Non
     if target == Phase.FIX_PROPOSED:
         if state.attempts >= state.policy.max_fix_attempts:
             raise ValueError("repair budget exhausted")
-        if not state.runs or state.runs[-1].failure is None or state.runs[-1].failure.kind != FailureKind.TEST_ASSERTION:
+        if not state.runs or not state.runs[-1].repairable_assertion:
             raise ValueError("only assertion failures enter repair")
     return replace(state, phase=target, repository=repository or state.repository,
                    attempts=state.attempts + int(target == Phase.FIX_PROPOSED),

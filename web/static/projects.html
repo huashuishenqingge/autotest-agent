@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目测试 · AutoTest Agent</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/projects.css">
+  <script src="/ui.js" defer></script>
+  <script src="/project-runs.js" defer></script>
+  <script src="/projects.js" defer></script>
+</head>
+<body class="project-page">
+<header class="top"><div class="frame navbar">
+  <a class="brand" href="/"><img src="/brand.svg" width="37" height="37" alt="">AutoTest<span>Agent</span></a>
+  <nav aria-label="主导航">
+    <a href="/" data-icon="tasks">任务中心</a>
+    <a href="/projects" data-icon="code" aria-current="page">项目测试</a>
+    <a href="/experiments" data-icon="lab">五项目实验</a>
+  </nav>
+  <div class="tools">
+    <span class="network" id="network">正在连接</span>
+    <button type="button" id="theme" class="square" aria-label="切换外观"></button>
+    <button type="button" class="square" data-open="help-dialog" data-icon="help" title="使用指南" aria-label="使用指南"></button>
+  </div>
+</div></header>
+<main class="frame">
+  <div class="pagehead">
+    <div><h1>项目测试</h1>
+      <p>查看已审核的注入缺陷，或预览自己项目中的 Python 函数。</p>
+    </div>
+    <div class="switcher" role="tablist" aria-label="项目来源" id="source-tabs">
+      <button aria-controls="approved-panel" data-icon="git">开源项目</button>
+      <button aria-controls="zip-panel" data-icon="box">本地 ZIP</button>
+    </div>
+  </div>
+  <p id="message" class="notice" role="status"></p>
+  <section id="approved-panel">
+    <div id="project-workspace" hidden>
+      <section class="panel project-pick">
+        <div class="line">
+          <h2>选择项目</h2><span class="count">5</span>
+          <button id="git-open" class="plain push" data-icon="git" data-open="git-dialog">使用 Git 地址</button>
+        </div>
+        <div id="project-options" role="group" aria-label="已审核的项目"></div>
+        <div class="repository">
+          <span data-icon="git" id="project-url"></span>
+          <button id="copy-url" class="square" data-icon="copy" title="复制 Git 地址" aria-label="复制 Git 地址"></button>
+          <span id="project-commit" class="revision"></span>
+        </div>
+      </section>
+      <div class="project-grid">
+        <section class="panel target-picker">
+          <div class="line">
+            <h2>目标函数</h2><span id="target-count" class="count"></span>
+            <label for="module-filter" class="push">模块</label>
+            <select id="module-filter" aria-label="筛选源码模块"></select>
+          </div>
+          <div id="target-list" role="group" aria-label="选择一个函数"></div>
+        </section>
+        <section class="panel inspect" aria-labelledby="target-title">
+          <div id="target-description" aria-live="polite">
+            <div class="line inspect-tags">
+              <span id="defect" class="tag"></span><span class="tag neutral">注入缺陷</span>
+              <span id="mode-tag" class="push"></span>
+            </div>
+            <h2 id="target-title"></h2>
+            <div id="location"><code id="func"></code><span id="module-line"></span></div>
+            <section class="reading"><h3 data-icon="bug">哪里可能出错</h3><p id="explanation"></p></section>
+            <section class="reading expected"><h3 data-icon="check">用例与预期</h3><p id="example"></p></section>
+          </div>
+          <div class="run-footer">
+            <div class="stages" aria-label="执行流程">
+              <span data-icon="model">生成测试</span><span data-icon="play">隔离执行</span>
+              <span data-icon="code">尝试修复</span><span data-icon="pass">独立验证</span>
+            </div>
+            <div class="line run-line">
+              <div><p id="run-note" class="muted"></p>
+                <button id="enable-help" class="plain" data-open="help-dialog" hidden>如何启用实跑</button>
+              </div>
+              <button id="start-run" class="primary push" data-icon="play" disabled>运行此任务</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section id="run-history" class="panel run-history" hidden>
+      <div class="line"><h2 id="history-title">单次运行记录</h2><span id="history-count" class="count"></span>
+        <button id="history-refresh" class="plain push" data-icon="refresh">刷新</button>
+      </div>
+      <p class="muted" id="history-about">这里只显示本机提交的项目任务。30 条验收记录在回放服务中查看，<a href="/experiments">360 条历史实验</a>单独保存。</p>
+      <p id="history-note" role="status"></p>
+      <div id="history-list"></div>
+      <div class="pager" id="history-pager" hidden>
+        <button id="history-prev">上一页</button><span id="history-page"></span><button id="history-next">下一页</button>
+      </div>
+    </section>
+  </section>
+  <section id="zip-panel" hidden>
+    <section class="panel zip-top">
+      <div class="line"><h2>预览本地代码</h2><span class="tag teal" data-icon="eye">仅读取结构</span></div>
+      <p>文件只在你的电脑上临时解析。不会执行代码、发送给模型或加入任务记录。</p>
+      <div class="drop-zone" id="drop-zone">
+        <span class="drop-icon" data-icon="box"></span>
+        <div>
+          <h3>将 Python 项目 ZIP 拖到这里</h3>
+          <p class="muted">最多 4 MiB，使用标准 ZIP 压缩或存储格式。</p>
+        </div>
+        <input type="file" id="zip-file" accept=".zip,application/zip" hidden>
+        <button id="choose-zip" data-icon="plus" class="primary">选择 ZIP</button>
+      </div>
+      <div class="zip-notes">
+        <details><summary>预览范围和限制</summary>
+          <p>最多 512 项，单项 1 MiB，展开总计 12 MiB，压缩比上限 200 倍。仅解析不超过 256 KiB 的 UTF-8 Python 文件，最多展示 2,000 个函数。不识别加密归档、链接和受保护的目录。</p>
+          <p>跳过配置脚本、隐藏项、虚拟环境、依赖目录和非 Python 文件。语法或编码有误的文件会单列说明。</p>
+        </details>
+        <a id="sample-zip" class="plain" data-icon="export" href="/api/projects/sample.zip" download>下载示例 ZIP</a>
+      </div>
+      <p id="zip-message" role="status"></p>
+    </section>
+    <div id="zip-results" hidden>
+      <div class="line zip-meta">
+        <strong id="zip-name"></strong><span id="zip-count" class="muted"></span>
+        <button class="plain push" id="clear-zip" data-icon="close">清除预览</button>
+      </div>
+      <div class="project-grid">
+        <section class="panel target-picker">
+          <div class="line"><h2>模块列表</h2><input type="search" placeholder="搜索路径或函数名" id="zip-filter" aria-label="搜索路径或函数名"></div>
+          <div id="zip-modules" role="group" aria-label="归档中的模块"></div>
+        </section>
+        <section class="panel inspect zip-detail">
+          <h2 id="zip-path"></h2><p class="muted">静态识别的函数与方法，行号对应归档里的文件。</p>
+          <div id="zip-functions"></div>
+        </section>
+      </div>
+      <div id="zip-issues" class="panel" hidden></div>
+    </div>
+  </section>
+</main>
+<dialog id="git-dialog" class="popup" aria-labelledby="git-title">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2 id="git-title">使用 Git 地址</h2>
+  <p>输入清单内的 GitHub 项目地址，匹配本机核验的版本。不会联网克隆或切换分支。</p>
+  <form id="git-form">
+    <label for="git-address">GitHub 地址</label>
+    <input type="text" id="git-address" maxlength="160" list="git-suggestions" placeholder="https://github.com/pallets/click.git" autocomplete="off" required>
+    <datalist id="git-suggestions"></datalist>
+    <p id="git-error" role="status"></p>
+    <button id="git-match" class="primary" data-icon="check">匹配本机版本</button>
+  </form>
+</dialog>
+<dialog id="confirm-dialog" class="popup" aria-labelledby="submit-title">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2 id="submit-title">确认真实运行</h2>
+  <strong id="confirm-target"></strong>
+  <p>本次只测试这个注入任务。模型读取已审核的项目资料，生成一轮测试，符合修复条件时再提出一次源码补丁。最多两次生成请求，可能产生费用。</p>
+  <p>运行使用临时副本，原仓库和正式实验保持不变。</p>
+  <p id="submit-error" role="status"></p>
+  <button id="confirm-run" class="primary" data-icon="play">确认并提交</button>
+</dialog>
+<dialog id="run-view" class="popup" aria-labelledby="run-title">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2 id="run-title">运行详情</h2>
+  <div class="line view-actions">
+    <span id="run-state" class="tag neutral" role="status"></span>
+    <button id="cancel-run" class="danger" hidden>取消任务</button>
+    <a class="plain push" id="result-download" data-icon="export" download hidden>下载结果</a>
+    <button class="plain" id="patch-download" data-icon="git" hidden>下载补丁</button>
+  </div>
+  <p id="run-context" class="muted"></p>
+  <button class="plain" id="related-run" hidden>查看单独补测</button>
+  <div id="run-result"></div>
+  <p id="view-error" role="status"></p>
+</dialog>
+<dialog id="help-dialog" class="popup" aria-labelledby="help-title">
+  <button class="dismiss square" data-icon="close" aria-label="关闭"></button>
+  <h2 id="help-title">如何测试一个项目</h2>
+  <h3>选择已审核函数</h3>
+  <p>五个项目各含六个注入任务。按 Git 地址或项目名称选择固定版本，再按模块挑选函数。页面上的例子解释应当检查的行为。</p>
+  <h3>启用真实运行</h3>
+  <p>需要五个固定版本、本机镜像和已授权的模型服务。在项目根目录用 PowerShell 启动后，打开新服务的项目测试页。</p>
+  <pre id="start-command">$image = docker image inspect autotest-executor:phase6 --format '{{.Id}}'
+python -m web.server --port 8771 --enable-real --enable-projects --model deepseek-flash --image-id $image --data artifacts/p08d6/interactive</pre>
+  <button class="plain" id="copy-start" data-icon="copy">复制启动命令</button>
+  <p>访问 <a href="http://127.0.0.1:8771/projects">127.0.0.1:8771/projects</a>。只有提交任务才会请求模型。正式实验仍在<a href="/experiments">五项目实验</a>查看。</p>
+  <h3>预览自己的项目</h3>
+  <p>选择“本地 ZIP”即可查看模块和函数。归档内容不会进入模型或运行队列。</p>
+</dialog>
+<div role="status" id="snack"></div>
+</body>
+</html>

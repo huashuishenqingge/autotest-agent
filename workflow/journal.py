@@ -11,10 +11,12 @@ class Journal:
         self.state = WorkflowState(task_id) if policy is None else WorkflowState(task_id, policy=policy)
         self.events = [dict(asdict(self.state), event_type='created')]
         self._accepted_generation = None
+        self._independent_run = None
 
     def _advance(self, phase, **kwargs):
         next_state = advance(self.state, phase, **kwargs)
         self.state = next_state
+        self._independent_run = None
         self.events.append(dict(asdict(next_state), event_type='transition'))
 
     def parsed(self, repository):
@@ -45,10 +47,32 @@ class Journal:
         self._accepted_generation = None
 
     def observed_failure(self, run):
-        if self.state.phase != Phase.TESTED or run.failure is None or run.failure.kind != FailureKind.TEST_ASSERTION:
+        if self.state.phase != Phase.TESTED or not run.repairable_assertion:
             raise ValueError('only refreshed assertion evidence may update tested state')
+        self._independent_run = None
         self.state = replace(self.state, runs=self.state.runs + (run,))
         self.events.append(dict(asdict(self.state), event_type='failure_refresh'))
+
+    def repair_event(self, event, *values):
+        if event == 'current_failure':
+            self.observed_failure(values[0])
+        elif event == 'proposal':
+            self.accept(*values)
+        elif event == 'tested':
+            self.tested(values[0])
+        elif event == 'independent':
+            # Counts alone cannot recover the optional-node checks made by the runner.
+            if (self._independent_run is not None or self.state.phase != Phase.TESTED
+                    or not self.state.runs[-1].successful or not values[0].successful):
+                raise ValueError('unexpected or incomplete independent verification')
+            self._independent_run = values[0]
+        else:
+            raise ValueError('unknown repair event')
+
+    def verify_repair(self, saved_run, *, visible_sources, independent_sources):
+        if self._independent_run is None or asdict(self._independent_run) != saved_run:
+            raise ValueError('independent evidence does not match the checked run')
+        self.verify(self._independent_run, visible_sources=visible_sources, independent_sources=independent_sources)
 
     def verify(self, independent_run, *, visible_sources=None, independent_sources=None):
         if self.state.phase != Phase.TESTED or not self.state.runs or not self.state.runs[-1].successful:

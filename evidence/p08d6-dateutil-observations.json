@@ -1,0 +1,320 @@
+[
+  {
+    "schema": "p08d6-dateutil-diagnostic-v1",
+    "scope": "supplemental observation only",
+    "case_id": "dateutil_relativedelta__fix",
+    "job_id": "6b1e18d4c1b65a35bc59b4f970d0ea6a",
+    "module": "src/dateutil/relativedelta.py",
+    "image": "sha256:1756fbdd32c39afbdc437e6595f5b69e71128c75de260e02aaae73f709506dcf",
+    "test": "\nfrom datetime import datetime, timedelta\nfrom dateutil.relativedelta import relativedelta\nimport pytest\n\ndef observed(sec):\n    value=relativedelta(seconds=sec)\n    label=f\"{sec}|{type(value.minutes).__name__}|{value.minutes}|{value.seconds}\"\n    return pytest.param(sec,id=label)\n\nSAMPLES=[-120,-61,-60.5,-60,-59.999999,-59.5,-59.25,-59,-0.5,0,0.5,59,59.25,59.5,59.999999,60,60.5,61,120]\n@pytest.mark.parametrize('sec',[observed(v) for v in SAMPLES])\ndef test_shift(sec):\n    delta=relativedelta(seconds=sec)\n    expected=timedelta(seconds=sec)\n    for base in (datetime(2024, 1, 31, 23, 59, 58),datetime(2024, 3, 1, 0, 0, 0)):\n        assert base + delta == base + expected\n        assert base + delta.normalized() == base + expected\n",
+    "observations": {
+      "reference": {
+        "source_sha256": "abc031b39e6cf131ae9740be0fd61e2ef7aa0dc56ac17d779a220fd90ef2997e",
+        "junit_sha256": "8c597b403f12200358a464f3fd607d18d010b3fcf8c4db828439977f16b4b5b1",
+        "run_id": "85a7571fdf1d424c9a13b51ebae3ba94",
+        "snapshot": "b954ec251b47a83af09f688a12c686ee43e506e719cb8130c845da2ab1223f5e",
+        "passed": 19,
+        "values": [
+          [
+            "-120",
+            "int",
+            "-2",
+            "0"
+          ],
+          [
+            "-61",
+            "int",
+            "-1",
+            "-1"
+          ],
+          [
+            "-60.5",
+            "float",
+            "-1.0",
+            "-0.5"
+          ],
+          [
+            "-60",
+            "int",
+            "-1",
+            "0"
+          ],
+          [
+            "-59.999999",
+            "float",
+            "0.0",
+            "-59.999999"
+          ],
+          [
+            "-59.5",
+            "float",
+            "0.0",
+            "-59.5"
+          ],
+          [
+            "-59.25",
+            "float",
+            "0.0",
+            "-59.25"
+          ],
+          [
+            "-59",
+            "int",
+            "0",
+            "-59"
+          ],
+          [
+            "-0.5",
+            "int",
+            "0",
+            "-0.5"
+          ],
+          [
+            "0",
+            "int",
+            "0",
+            "0"
+          ],
+          [
+            "0.5",
+            "int",
+            "0",
+            "0.5"
+          ],
+          [
+            "59",
+            "int",
+            "0",
+            "59"
+          ],
+          [
+            "59.25",
+            "float",
+            "0.0",
+            "59.25"
+          ],
+          [
+            "59.5",
+            "float",
+            "0.0",
+            "59.5"
+          ],
+          [
+            "59.999999",
+            "float",
+            "0.0",
+            "59.999999"
+          ],
+          [
+            "60",
+            "int",
+            "1",
+            "0"
+          ],
+          [
+            "60.5",
+            "float",
+            "1.0",
+            "0.5"
+          ],
+          [
+            "61",
+            "int",
+            "1",
+            "1"
+          ],
+          [
+            "120",
+            "int",
+            "2",
+            "0"
+          ]
+        ]
+      },
+      "candidate": {
+        "source_sha256": "f46351435ee52b083dd6039410acfda2e4d46eab295ad7c03946ade3393f937e",
+        "junit_sha256": "afe046651d8cf56929bb499263b7f2e91cde4f38d973025f33077a9a0e7641e6",
+        "run_id": "79e6072ba3444e968681180358e0332c",
+        "snapshot": "7f82ca901a58369df0b2c2f5224f7693dc5f073cc27cf27d8a190bc167e3f8b9",
+        "passed": 19,
+        "values": [
+          [
+            "-120",
+            "int",
+            "-2",
+            "0"
+          ],
+          [
+            "-61",
+            "int",
+            "-1",
+            "-1"
+          ],
+          [
+            "-60.5",
+            "float",
+            "-1.0",
+            "-0.5"
+          ],
+          [
+            "-60",
+            "int",
+            "-1",
+            "0"
+          ],
+          [
+            "-59.999999",
+            "int",
+            "0",
+            "-59.999999"
+          ],
+          [
+            "-59.5",
+            "int",
+            "0",
+            "-59.5"
+          ],
+          [
+            "-59.25",
+            "int",
+            "0",
+            "-59.25"
+          ],
+          [
+            "-59",
+            "int",
+            "0",
+            "-59"
+          ],
+          [
+            "-0.5",
+            "int",
+            "0",
+            "-0.5"
+          ],
+          [
+            "0",
+            "int",
+            "0",
+            "0"
+          ],
+          [
+            "0.5",
+            "int",
+            "0",
+            "0.5"
+          ],
+          [
+            "59",
+            "int",
+            "0",
+            "59"
+          ],
+          [
+            "59.25",
+            "int",
+            "0",
+            "59.25"
+          ],
+          [
+            "59.5",
+            "int",
+            "0",
+            "59.5"
+          ],
+          [
+            "59.999999",
+            "int",
+            "0",
+            "59.999999"
+          ],
+          [
+            "60",
+            "int",
+            "1",
+            "0"
+          ],
+          [
+            "60.5",
+            "float",
+            "1.0",
+            "0.5"
+          ],
+          [
+            "61",
+            "int",
+            "1",
+            "1"
+          ],
+          [
+            "120",
+            "int",
+            "2",
+            "0"
+          ]
+        ]
+      }
+    },
+    "minute_type_changes": [
+      [
+        "-59.999999",
+        "float",
+        "int"
+      ],
+      [
+        "-59.5",
+        "float",
+        "int"
+      ],
+      [
+        "-59.25",
+        "float",
+        "int"
+      ],
+      [
+        "59.25",
+        "float",
+        "int"
+      ],
+      [
+        "59.5",
+        "float",
+        "int"
+      ],
+      [
+        "59.999999",
+        "float",
+        "int"
+      ]
+    ],
+    "note": "两个版本都通过 19 组秒数对照，日期计算结果一致。输入 59.5 秒等 6 个小数时，参考版的 minutes 是浮点数 0.0，补丁版为整数 0。依赖字段类型的调用仍需复核。",
+    "test_file": "tests/generated/test_p08d6_seconds_sample.py"
+  },
+  {
+    "schema": "p08d6-dateutil-diagnostic-v1",
+    "scope": "supplemental observation only",
+    "case_id": "v2_dateutil_rrulebase_xafter",
+    "job_id": "ccb79b44992157ad883bee1ea2e21c7c",
+    "module": "src/dateutil/rrule.py",
+    "image": "sha256:1756fbdd32c39afbdc437e6595f5b69e71128c75de260e02aaae73f709506dcf",
+    "test": "\nfrom datetime import datetime, timedelta\nfrom dateutil.rrule import rrule, DAILY\nimport pytest\n\n@pytest.mark.parametrize(\"limit\", [None, -1, 0, 1, 8])\n@pytest.mark.parametrize(\"offset\", [-1, 2, 6])\n@pytest.mark.parametrize(\"include\", [True,False])\n@pytest.mark.parametrize(\"cache\", [True,False])\ndef test_dates(limit,offset,include,cache):\n    start=datetime(2024,2,27,14,25)\n    r=rrule(DAILY,dtstart=start,count=5,cache=cache)\n    dates=[start+timedelta(days=n) for n in range(5)]\n    mark=start+timedelta(days=offset)\n    expected=[d for d in dates if d>mark or (include and d==mark)]\n    if limit is not None:\n        expected=expected[:max(0,limit)]\n    assert list(r.xafter(mark,count=limit,inc=include))==expected\n    assert list(r.xafter(mark,count=limit,inc=include))==expected\n    assert list(r)==dates\n",
+    "observations": {
+      "reference": {
+        "source_sha256": "b3af688f361febc0766eeba4521e10075c8f9e1e9793d8a0af68cf8c54eda332",
+        "junit_sha256": "316dc082160f5a44bdd31bb0194945df0c55c096b8b694e2df37069c772c054b",
+        "run_id": "ca9d81f731f64401bae5de7766a84756",
+        "snapshot": "d6826ffe4ed7a8fab3a2f8d709ecb2cac1b29ddde501e31e32213a0cdd77cd45",
+        "passed": 60
+      },
+      "candidate": {
+        "source_sha256": "871b775dda3873eae76e86b7ee09e377c0beea2e77b32f33b871ee083de6b8ed",
+        "junit_sha256": "4b5533c10cc4b2371a44a5fc038998794bcea09161dcb514bbd4ab56d2dac010",
+        "run_id": "f37e686756174b97aca6762fd30d016e",
+        "snapshot": "198900cc10698090a016e799c72fe061005977728abe62d23b769fa0f1d81653",
+        "passed": 60
+      }
+    },
+    "note": "补丁对数量上限小于等于 0 的请求提前返回。参考版与补丁版在 60 组对照中返回相同的日期序列，涉及上限、起始位置、包含边界和缓存开关。",
+    "test_file": "tests/generated/test_p08d6_xafter_sample.py"
+  }
+]

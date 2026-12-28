@@ -25,16 +25,22 @@ Never output commands, Markdown, hashes, or hidden reasoning.'''
 class ScopedRepairer:
     prompt_version = 'p08-scoped-repair-v1'
 
-    def __init__(self, client, context, target, *, failure_evidence=()):
+    def __init__(self, client, context, target, *, failure_evidence=(), project_info=(), recheck_attempt=0):
         self.client, self.context, self.target = client, context, target
         self.failure_evidence = failure_evidence
+        self.project_info = project_info
+        self.recheck_attempt = recheck_attempt
+        if recheck_attempt:
+            self.prompt_version = 'p08d4-scoped-repair-v1'
         self.last_completion = self.last_safe_candidate = self.context_audit = None
 
     def repair(self, request):
+        self.last_completion = self.last_safe_candidate = self.context_audit = None
         try:
             _validate_context(request, self.context)
             messages, self.context_audit = build_messages(request, self.context.requirements, self.target,
-                self.context.visible_tests, SYSTEM, failure_evidence=self.failure_evidence, repair=True)
+                self.context.visible_tests, SYSTEM, failure_evidence=self.failure_evidence, repair=True,
+                project_info=self.project_info, recheck_attempt=self.recheck_attempt)
             self.last_completion = self.client.complete(messages)
             data = strict_json(self.last_completion.content)
             safe = getattr(self.client, 'ensure_safe', None)

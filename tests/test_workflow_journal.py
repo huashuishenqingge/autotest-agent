@@ -15,11 +15,40 @@ class JournalTests(unittest.TestCase):
         journal.tested(TestRun('visible', 'digest', 0, 1, 0, 0))
         independent = TestRun('private', 'different', 0, 2, 0, 0)
         with self.assertRaises(ValueError):
+            journal.verify(TestRun('private', 'different', 0, 1, 0, 0, skipped=1),
+                           visible_sources={'app.py': 'a'*64}, independent_sources={'app.py': 'a'*64})
+        self.assertEqual(journal.state.phase, Phase.TESTED)
+        with self.assertRaises(ValueError):
             journal.verify(independent)
         with self.assertRaises(ValueError):
             journal.verify(independent, visible_sources={'app.py': 'a'*64}, independent_sources={'app.py': 'b'*64})
         journal.verify(independent, visible_sources={'app.py': 'a'*64}, independent_sources={'app.py': 'a'*64})
         self.assertEqual(journal.state.phase, Phase.VERIFIED)
+
+    def test_repair_must_bind_independent_event_to_saved_result(self):
+        from dataclasses import asdict
+        journal = Journal('task')
+        journal.parsed(Repository('p', 'fixed', ('app.py',)))
+        request = GenerateInput('task', journal.state.repository, Policy(), ('req',), (('app.py', 'x=1'),))
+        output = GenerateOutput('task', 'fixed', (FileProposal('tests/generated/test_a.py', 'def test_a(): pass'),))
+        journal.accept(request, output)
+        journal.tested(TestRun('visible', 'digest', 0, 1, 0, 0))
+        hashes = {'app.py': 'a'*64}
+        independent = TestRun('private', 'different', 0, 2, 0, 0)
+        with self.assertRaises(ValueError):
+            journal.verify_repair(asdict(independent), visible_sources=hashes, independent_sources=hashes)
+        journal.repair_event('independent', independent)
+        with self.assertRaises(ValueError):
+            journal.repair_event('independent', TestRun('other', 'digest', 0, 2, 0, 0))
+        with self.assertRaises(ValueError):
+            journal.verify_repair(dict(asdict(independent), skipped=1), visible_sources=hashes, independent_sources=hashes)
+        journal.verify_repair(asdict(independent), visible_sources=hashes, independent_sources=hashes)
+        self.assertEqual(journal.state.phase, Phase.VERIFIED)
+
+    def test_early_independent_event_cannot_be_reused_after_visible_run(self):
+        journal = Journal('task')
+        with self.assertRaises(ValueError):
+            journal.repair_event('independent', TestRun('early', 'digest', 0, 2, 0, 0))
 
     def test_independent_validation_is_required(self):
         journal = Journal('task')

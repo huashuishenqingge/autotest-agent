@@ -4,32 +4,39 @@
 
 [九个独立案例](specs/P08C-4-九个独立案例.md) · [项目进度](项目计划与进度.md) · [修复说明](specs/AUDIT-03-修复与网页升级.md) · [实验数据](evidence/p08b-v2-06-summary.csv) · [汇报材料包](交付文档/大作业完整汇报.zip)
 
-|任务中心|五项目实验|
-|---|---|
-|[![三类九例、验证结果和修复对比](docs/screenshots/p08c5-history.png)](docs/screenshots/p08c5-history.png)|[![四种方法对比和项目结果矩阵](docs/screenshots/experiments.png)](docs/screenshots/experiments.png)|
+|任务中心|项目测试|五项目实验|
+|---|---|---|
+|[![三类九例、验证结果和修复对比](docs/screenshots/p08c5-history.png)](docs/screenshots/p08c5-history.png)|[![选择项目、模块和函数并查看首次验收](docs/screenshots/p08d6-projects.png)](docs/screenshots/p08d6-projects.png)|[![四种方法对比和项目结果矩阵](docs/screenshots/experiments.png)](docs/screenshots/experiments.png)|
+
+**本轮网页验收**覆盖五个项目的 30 个注入任务。首次 15 项通过独立验证，12 项被检查拦截，3 项中断。中断后单独补测 3 项，通过 1 项。首次结果与原 V2 实验分别保留。查看[逐项结果和停止原因](specs/P08D-6-网页项目测试.md#全部任务明细)、[原始下载及核对记录](evidence/p08d6-web-runs.json)或[ZIP 检索示例](docs/screenshots/p08d6-zip.png)。
 
 ## 打开网站
 
 在仓库根目录运行。推荐 Python 3.12，历史回放和模拟模式只需标准库。
 
 ```powershell
-python -m web.server --port 8768 --evidence --data artifacts/p08c5/evidence
+python -m web.server --port 8770 --evidence --data artifacts/p08d6/evidence-view
 ```
 
-打开 [历史回放](http://127.0.0.1:8768/) 或 [五项目实验](http://127.0.0.1:8768/experiments)。保持终端运行，结束时按 Ctrl+C。网站仅监听本机，使用 127.0.0.1 访问。
+打开 [任务中心](http://127.0.0.1:8770/)、[项目测试](http://127.0.0.1:8770/projects) 或 [五项目实验](http://127.0.0.1:8770/experiments)。保持终端运行，结束时按 Ctrl+C。网站仅监听本机，使用 127.0.0.1 访问。
 
-1. 在“缺陷案例”中选择“边界条件 → 成年年龄判断”。查看为什么 `age > 18` 漏掉了 18 岁，再看补丁和 130 项独立验证结果。反馈子任务可以跳回父任务。
+搭档拿到完整的 Git 工作副本后，也可以用以上命令回放，没有 Docker 或模型密钥也能查看。运行 `python -m scripts.audit_p08d6` 可以离线核对 30 条首次记录、3 条补测和两个日期函数的补充对照。
+
+1. 在“缺陷案例”中选择“边界条件 → 成年年龄判断”。查看为什么 `age > 18` 漏掉了 18 岁，再看补丁。网页历史任务 `4b045bb0` 通过 130 项（8 项可见、122 项保留）。[统一回归](specs/P08C-6-九例统一真实回归.md)任务 `7a471036` 少生成一条测试，通过 129 项（7 项可见、122 项保留）。反馈子任务可以跳回父任务。
 2. 切换到“空值与类型 → 保留合法零值”。当输入为 0、默认值为 50 时，函数应保留 0。打开“生成测试”和“修复补丁”，对照中文讲解、模型理由和实际修改。
 3. 切换到“异常处理 → 传播无关异常”。只有缺少键时才使用默认值，读取过程抛出的 `ValueError` 应交给调用者处理。打开“原始数据”或“导出结果”核对完整任务记录。
-4. 进入五项目实验，按方法筛选，查看逐次模型回复和人工语义复核结果。该页独立于九个教学案例。
+4. 打开[项目测试](http://127.0.0.1:8770/projects)，选 Click、`_textwrap.py` 和 `TextWrapper._handle_long_word`。先看宽度为 1 的输入，再点“查看本次记录”。对照修复前的两条失败和补丁去掉的 `+ 1`。这批验收记录按原样回放，不请求模型。
+5. 在“本地 ZIP”下载示例，选择刚下载的 ZIP，搜索 `delivery_fee`，查看运费函数和对应测试的行号。也可以用自己的 Python 项目试用。
+6. 进入五项目实验，按方法筛选，查看逐次模型回复和人工语义复核结果。记录详情中的“在项目测试中打开此函数”会定位到对应目标。
 
 ### 运行方式
 
 |方式|用途|会请求模型吗|
 |---|---|---|
-|历史回放 `--evidence`|点选九个历史父任务，另有一个覆盖率反馈子任务。只读，支持下载|不会|
+|历史回放 `--evidence`|查看九例、一个覆盖率反馈子任务和五项目 30 条首次验收记录及单独补测。只读，支持下载|不会|
 |模拟模式，不加模式参数|选择九例中的一例，演示提交、排队、取消和查看示例测试与补丁|不会|
 |真实执行 `--enable-real`|从九例中选择一例，由模型生成测试和补丁，在本机 Docker 中执行与验证|提交后会，可能产生费用|
+|项目实跑 `--enable-real --enable-projects`|保留九例，再从五个固定版本的 30 个注入任务中选择一项|提交后会，每个项目任务最多一轮生成和一次修复|
 
 [网页接入与验证记录](specs/P08C-5-三类九例网页接入.md) · [移动端预览](docs/screenshots/p08c5-mobile.png) · [本轮真实任务](evidence/p08c5-web-real.json)
 
@@ -46,7 +53,26 @@ $image = docker image inspect autotest-executor:phase6 --format '{{.Id}}'
 python -m web.server --port 8766 --enable-real --model deepseek-flash --image-id $image --data artifacts/p08c5/real
 ```
 
-三种服务分别使用独立端口和数据目录。任务列表按模式隔离，五项目实验始终只读。网页只接受已审核的案例编号，不开放任意仓库上传、任意命令执行或批量重跑。服务结束后可保留 `server.lock`，请先确认原服务已关闭再重用同一目录。可选覆盖率反馈见 [阶段 7 交接](阶段7_验证与交接.md)。
+### 在网页上运行一个开源项目任务
+
+仅查看验收结果或预览 ZIP 时，上面的历史服务就够用。实跑还需五个仓库位于 `reference/p08`，已审核资源位于 `artifacts/p08a/image/wheels`，Docker 中有 P06 和五项目的两个固定镜像。仓库地址及提交号见[版本清单](experiments/projects.json)，本机资源未放入 Git。用以下命令检查本机输入并开启同时支持九例和项目测试的服务。
+
+```powershell
+python -m scripts.verify_p08d6
+docker image inspect sha256:1756fbdd32c39afbdc437e6595f5b69e71128c75de260e02aaae73f709506dcf --format '{{.Id}}'
+$image = docker image inspect autotest-executor:phase6 --format '{{.Id}}'
+python -m web.server --port 8771 --enable-real --enable-projects --model deepseek-flash --image-id $image --data artifacts/p08d6/interactive
+```
+
+打开[项目测试](http://127.0.0.1:8771/projects)。选项目，或用“使用 Git 地址”匹配清单中的地址，如 `https://github.com/pallets/click.git`。服务在启动时核对本机提交、标签、工作区和测试清单，不会拉取分支。选择模块和目标函数，核对中文示例，按“运行此任务”并确认。程序只修改临时副本。
+
+在“单次运行记录”查看进度或取消。关闭详情不影响任务，取消会等当前步骤结束。结果可下载为 JSON，有源码差异时可单独下载 `.patch`。补丁对应注入版，应用前须复核。通过独立测试仍需人工核对语义。
+
+首次打开实跑页时记录为空。这里的任务保存在本机 `artifacts/p08d6/interactive`，重启时保持相同的 `--data` 即可继续查看。首次验收的 30 项和单独补测在[只读回放](http://127.0.0.1:8770/projects)中查看。它们与原来的 360 条实验分开统计。
+
+**ZIP 只预览结构。** 归档在本机内存中解析，不执行、不落盘、不发给模型。最多 4 MiB、512 项、展开总计 12 MiB，单项 1 MiB，每个 UTF-8 Python 文件最多 256 KiB，函数与方法合计最多 2,000 个。超限、语法或编码问题会提示。更多约束见[项目测试规格](specs/P08D-6-网页项目测试.md)。
+
+同时运行多个服务请使用不同端口和数据目录。服务结束后可保留 `server.lock`，请先确认原服务已关闭再重用同一目录。九例的可选覆盖率反馈见[阶段 7 交接](阶段7_验证与交接.md)。五项目只读对照实验仍在 `/experiments`，不会从网页批量重跑。
 
 ## 五项目实验的结论与范围
 
@@ -104,6 +130,66 @@ python -m workflow.orchestrator --suite exception_handling
 
 例如，读取设置时只有缺少键才使用默认值。回调本身抛出其他错误时，调用者需要看到原始异常。使用 `--case exception_propagate` 可单独选择这个案例。完整命令、测试和修复证据见 [P08C-3 验收与复验](specs/P08C-3-异常处理错误修复.md)。
 
+## 查看模型能读到哪些仓库资料
+
+在仓库根目录运行下面两条命令。它们只做本地预览，不请求模型，也不执行待测代码。第一条把本仓库作为分析对象，第二条用内置年龄案例演示如何指定可见测试。
+
+```powershell
+python -m examples.inspect_repository . --target evaluation/coverage.py --requirement "Summarize coverage for exactly the approved source files."
+python -m examples.generate_tests --demo --reference-test test_app.py
+```
+
+分析自己的项目时，把路径换成实际项目目录，独立需求写进 UTF-8 文本文件。以下路径仅作示例。
+
+```powershell
+python -m examples.generate_tests .\my-project --target reading.py --requirements-file .\requirements-for-reading.txt --reference-test test_reading.py
+```
+
+在 `context_preview` 中看 `selected` 和 `omitted`，可查源码与测试的取舍。在 `project_info` 中看 README、配置字段和省略原因。比如 `prompt_budget` 表示加上该文件会超过消息长度上限。生成命令默认不发送已有测试正文，需要时逐个指定 `--reference-test`。静态检查命令则会列出自动匹配的相关测试。两种预览都只显示摘要和范围。真实调用前仍需检查原文有无敏感内容。
+
+网页九例继续使用已审核材料。已准备五个指定版本的本地仓库及实验资源时，可运行 `python -m scripts.preview_p08d2` 核对 30 个任务的预览。详见[仓库上下文与验证记录](specs/P08D-2-仓库上下文.md)。
+
+## 怎么判断一个错误真的复现了
+
+例如两次都在同一行发现“空列表被替换成默认对象”。Python 在两次运行中给对象分配的地址可能不同。系统会检查测试名、输入文件、断言、输出和重复引用关系，只有识别出这种显示差异时才允许地址变化。对测试直接生成的随机 UUID 也只处理特定的身份和类型断言。订单号、普通十六进制数、字符串内部空格或异常类型发生变化，都会停止修复。
+
+新任务的 `repair.reproduction_checks` 记录每次比较。看 `stage` 可区分修复前完整测试、首次复跑与回滚后复跑。看 `reason` 可知道内容完全一致、只有允许的动态值变化，还是失败发生了变化。每次提案仍须通过可见测试与独立验证。
+
+```powershell
+python -m unittest tests.test_failure_reproduction tests.test_p08d3 -v
+```
+
+这条命令不需要 Docker、模型密钥或本机原始日志。详见[复现判定规则与实测](specs/P08D-3-失败复现判定.md)及[验证记录](evidence/p08d3-reproduction.json)。五项目正式结果沿用原统计。
+
+## 原实验中没修对的 11 项后来怎么样了
+
+[逐项复测报告](specs/P08D-4-十一项定向复测.md)列出原失败原因、补丁行为和每次中止的处理。11 个注入缺陷中，7 个在定向主测通过，其余 4 个经过 5 次补测通过。公开用法提示经过人工整理，模型也与当时不同。五项目原实验口径不变，30 个任务中有 19 个至少一次得到语义确认。
+
+在项目根目录运行以下命令可核对[共享记录](evidence/p08d4-recheck.json)，不需要模型密钥、Docker 或原机器的运行目录。
+
+```powershell
+python -m scripts.audit_p08d4
+```
+
+已准备固定版本的五个参考仓库、实验资源和 V2 镜像时，可运行下面的例子。程序从日期比较缺陷的原始版本开始，在禁网容器内重新运行已保存的测试和修复提案。省略 `--tasks` 和后面的编号可重放全部 11 个任务。重放不会向模型发送请求。
+
+```powershell
+python -m scripts.recheck_p08d4 --saved --tasks dateutil_relativedelta___eq
+```
+
+## 生成测试质量与告警复核
+
+[五项目统计报告](阶段8_生成测试质量与误报复核.md) · [离线逐条复核](evidence/p08d5-review.html) · [复跑与判定规则](specs/P08D-5-测试质量与误报统计.md)
+
+助手按用户委托复核了原实验进入修复的 84 条告警，均找到对应的源码行为证据。另列参考版拦下的 50 组测试和缺陷版执行异常的 11 组测试。成员独立人工确认另存。下载离线 HTML 后直接在浏览器打开，选取记录即可查看中文理由、触发用例和源码行号。
+
+以下命令使用共享的实验摘要，不发起模型请求或容器执行。
+
+```powershell
+python -m scripts.audit_p08d5
+python -m scripts.review_p08d5
+```
+
 ## 验证与协作
 
 ```powershell
@@ -125,6 +211,12 @@ python -m workflow.orchestrator --replay evidence/p06-real-workflow.json --feedb
 
 ## 课程汇报
 
-[31 页可编辑 PPT](交付文档/大作业完整汇报/大作业完整汇报_模板1讲解增强版.pptx) · [逐页讲稿](交付文档/大作业完整汇报/逐页讲稿与演示指南.docx) · [PDF 预览](交付文档/大作业完整汇报/汇报演示预览.pdf) · [需求与设计说明书](交付文档/大作业完整汇报/需求分析与软件设计说明书.docx)
+[完整材料包](交付文档/大作业完整汇报.zip) · [39 页可编辑 PPT](交付文档/大作业完整汇报/大作业完整汇报_模板1讲解增强版.pptx) · [逐页讲稿与演示指南](交付文档/大作业完整汇报/逐页讲稿与演示指南.docx) · [PDF 预览](交付文档/大作业完整汇报/汇报演示预览.pdf) · [需求与设计说明书](交付文档/大作业完整汇报/需求分析与软件设计说明书.docx)
 
-下载并解压 [完整材料包](交付文档/大作业完整汇报.zip)，可在无网络时打开其中的“离线演示.html”。网页交互需要另行启动本地服务。
+**双人排练。** 建议 A 讲第 1 至 20 页的需求与设计，B 讲第 21 至 35 页的实验和演示。第 36 至 38 页供答疑，第 39 页致谢。讲稿第 8 页给出约两分半钟的现场操作，第 9 页介绍启动方式。说明书第 24 章对应老师提出的需求和设计各 10 项。
+
+**离线放映。** 下载并解压完整材料包，用浏览器打开[离线演示.html](交付文档/大作业完整汇报/离线演示.html)。用方向键翻页，按 `N` 看讲解，按 `C` 查案例，按 `F` 切换全屏。可查看三类九例、五项目 30 条首次记录、3 条补测和 1 个语义反例。回放已有结果无需密钥。要操作完整网页，请按[打开网站](#打开网站)启动 8770 端口的本地服务。
+
+**核对数据。** 第 24 页的 468 项来自九例修复后的验证，第 32 页的 510 项来自 P08D-6 的跨平台工程测试。第 26 页的 19/30 表示正式实验中至少有一次修复获得语义确认的任务数，第 30 页的 15/30 表示网页首次运行通过独立验证的任务数。复测结果另列。
+
+在完整仓库根目录运行 `python -m scripts.audit_p08d7`，可离线核对主稿、讲稿、说明书、案例数据和压缩包。详见[阶段汇报材料核对记录](specs/P08D-7-阶段汇报材料同步.md)。

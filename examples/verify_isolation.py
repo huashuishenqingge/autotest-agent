@@ -21,6 +21,14 @@ CASES = {
     'collection': ({'tests/test_import.py': 'import definitely_missing_autotest_dependency\n'}, 'test_collection', 0),
     'empty': ({'app.py': 'value = 1\n'}, 'environment', 0),
     'skipped': ({'tests/test_skip.py': 'import pytest\n@pytest.mark.skip(reason="fixture")\ndef test_skip(): pass\n'}, 'environment', 0),
+    'mixed_skip': ({
+        'tests/test_original.py': 'def test_original(): assert 1 == 1\n',
+        'tests/generated/test_required.py': 'import pytest\ndef test_required(): pytest.skip("required")\n',
+    }, 'environment', 1),
+    'assertion_and_skip': ({
+        'tests/test_original.py': 'def test_required(): assert 1 == 2\n',
+        'tests/generated/test_missing.py': 'import pytest\ndef test_missing(): pytest.skip("required")\n',
+    }, 'environment', 0),
     'timeout': ({'tests/test_loop.py': 'def test_loop():\n    while True: pass\n'}, 'timeout', 0),
     'long_log': ({'tests/test_log.py': 'def test_log():\n    print("x" * 20000)\n    assert False\n'}, 'test_assertion', 0),
     'continuous_log': ({'tests/test_continuous.py': 'import time\ndef test_continuous():\n    for _ in range(512):\n        print("x" * 1024)\n        time.sleep(0.003)\n    assert False\n'}, 'test_assertion', 0),
@@ -85,6 +93,9 @@ def main():
             kind = run.failure.kind.value if run.failure else None
             assert kind == expected_kind, (name, asdict(result))
             assert run.passed == passed and result.cleanup_ok, (name, asdict(result))
+            if name in {'skipped', 'mixed_skip', 'assertion_and_skip'}:
+                assert run.skipped == 1 and run.exit_code != 0, name
+                assert run.failed == int(name == 'assertion_and_skip') and not run.repairable_assertion, name
             assert run.successful == (expected_kind is None), name
             assert baseline == {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in files}, name
             assert sorted(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()) == sorted(files), name

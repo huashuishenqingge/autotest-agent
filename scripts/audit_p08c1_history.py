@@ -35,12 +35,28 @@ def main():
             for label in ("baseline", "initial_failure", "reproduction", "independent_validation"):
                 if repair[label]:
                     refs[repair[label]["run"]["run_id"]] = (row, label)
+            for attempt in repair["attempts"]:
+                for label in ("visible_run", "original_regression_run", "refreshed_failure"):
+                    if attempt[label]:
+                        refs[attempt[label]["run"]["run_id"]] = (row, label)
+    if refs.keys() != data.runs.keys():
+        raise ValueError("V2 run index does not match the execution and repair records")
     changes = Counter()
     affected = {}
+    skip_runs = approved = 0
     for rid, run in data.runs.items():
         path = Path(run["artifact_directory"]) / "junit.xml"
         raw = checked(path, run["junit_sha256"])
-        new = classify_result(rid, run["snapshot_digest"], run["exit_code"], raw)
+        manifest = json.loads(checked(path.with_name("manifest.json"), run["actual_manifest_sha256"]))
+        last = manifest["command"][-1]
+        targets = json.loads(last) if last.startswith("[") else ()
+        new = classify_result(rid, run["snapshot_digest"], run["exit_code"], raw,
+                              image_id=manifest["image_id"], manifest=manifest["files"], test_targets=targets)
+        if any(getattr(new, field) != run[field] for field in ("passed", "failed", "errors", "skipped")):
+            raise ValueError(f"JUnit counts differ for {rid}")
+        if new.skipped:
+            skip_runs += 1
+            approved += int(not new.has_unapproved_skips)
         kind = new.failure.kind.value if new.failure else None
         if kind == run["failure_kind"]:
             continue
@@ -52,7 +68,8 @@ def main():
             affected[row["index"]] = (row["defect_type"], row["task_id"], row["group"],
                                       data.semantic[row["slot_id"]], errors)
     print("Checked", len(data.runs), "changed", changes.total())
-    for key, count in sorted(changes.items()):
+    print("Runs with skips", skip_runs, "reviewed exceptions", approved, "unapproved", skip_runs - approved)
+    for key, count in sorted(changes.items(), key=lambda item: str(item[0])):
         print(key, count)
     for index in sorted(affected):
         print(index, affected[index])

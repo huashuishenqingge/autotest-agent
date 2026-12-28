@@ -49,6 +49,8 @@ class ContractTests(unittest.TestCase):
         output = RepairOutput("t1", "sha-baseline", "r1",
                               (FileProposal("src/app.py", "fixed", "a" * 64),), "off by one")
         validate_proposal(request, output)
+        with self.assertRaises(ValueError):
+            validate_proposal(replace(request, failed_run=replace(self.bad_run, skipped=1)), output)
         for bad in (replace(output, based_on_run_id="stale"),
                     replace(output, files=(FileProposal("src/app.py", "fixed"),)),
                     replace(output, files=(FileProposal("tests/test_x.py", "fixed", "a" * 64),))):
@@ -91,6 +93,16 @@ class ContractTests(unittest.TestCase):
         for bad in (results[:4], (results[0],) * 5):
             with self.assertRaises(ValueError):
                 validate_five_projects(bad)
+
+    def test_raw_mixed_counts_never_authorize_verification_or_repair(self):
+        state = advance(WorkflowState("t1"), Phase.PARSED, repository=self.repo)
+        state = advance(state, Phase.TESTS_PROPOSED)
+        for run, target in [(TestRun("ok", "snap", 0, 1, 0, 0, skipped=1), Phase.VERIFIED),
+                            (replace(self.bad_run, skipped=1), Phase.FIX_PROPOSED)]:
+            with self.subTest(target=target):
+                self.assertFalse(run.successful)
+                with self.assertRaises(ValueError):
+                    advance(advance(state, Phase.TESTED, run=run), target)
 
 
 if __name__ == "__main__":

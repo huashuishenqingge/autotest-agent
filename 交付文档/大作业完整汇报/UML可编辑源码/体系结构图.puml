@@ -1,0 +1,16 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+component "浏览器\n三类网页入口" as Browser
+component "HTTP 应用\n任务队列与请求校验" as HTTP
+database "SQLite\n任务和状态" as DB
+component "流程调度器\n判断失败与修复条件" as Controller
+component "模型服务\n测试和修复提案" as LLM
+component "Docker\n回归与独立验证" as Docker
+folder "证据文件\n测试、补丁与审查" as Evidence
+Browser -right-> HTTP
+HTTP -right-> DB
+HTTP --> Controller : 领取任务
+Controller --> LLM : 受控请求
+Controller --> Docker : 核验后执行
+Controller --> Evidence : 保存结果
+@enduml

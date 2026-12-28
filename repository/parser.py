@@ -9,6 +9,7 @@ from pathlib import Path
 import stat
 
 from workflow.state import Repository, relative_path
+from repository.project_info import ProjectInfo, read_project_info
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class ParsedRepository:
     files: tuple[SourceFile, ...]
     symbols: tuple[Symbol, ...]
     issues: tuple[ParseIssue, ...]
+    project_info: tuple[ProjectInfo, ...] = ()
 
 
 EXCLUDED_DIRS = frozenset({
@@ -52,6 +54,13 @@ EXCLUDED_DIRS = frozenset({
     'runs', 'reference', 'generated',
 })
 CONFIG_FILES = frozenset({'setup.py', 'conftest.py', 'noxfile.py', 'fabfile.py', 'manage.py'})
+
+
+def python_kind(path: str) -> str:
+    """Share the same source/test convention with the in-memory ZIP preview."""
+    *folders, name = path.split('/')
+    in_tests = any(p.casefold() in {'test', 'tests'} for p in folders)
+    return 'test' if in_tests or name.startswith('test_') or name.endswith('_test.py') else 'source'
 
 
 def _linked(path: Path) -> bool:
@@ -170,7 +179,7 @@ def parse_repository(root: Path, *, project_id: str, max_file_bytes: int = 10000
             except (SyntaxError, ValueError, RecursionError):
                 issues.append(ParseIssue(path, 'syntax_error'))
                 continue
-            kind = 'test' if any(p.casefold() in {'test', 'tests'} for p in Path(path).parts[:-1]) or name.startswith('test_') or name.endswith('_test.py') else 'source'
+            kind = python_kind(path)
             module = _module(path)
             imports, calls = set(), set()
             package = module.split('.') if name == '__init__.py' else module.split('.')[:-1]
@@ -197,4 +206,6 @@ def parse_repository(root: Path, *, project_id: str, max_file_bytes: int = 10000
                       tuple(f.path for f in files if f.kind == 'source'),
                       tuple(f.path for f in files if f.kind == 'test'),
                       tuple(s.name for s in symbols))
-    return ParsedRepository(repo, tuple(files), tuple(symbols), tuple(issues))
+    # Project notes have their own read bounds and audit digest. They never
+    # become a writable file or a member of the executable Python snapshot.
+    return ParsedRepository(repo, tuple(files), tuple(symbols), tuple(issues), read_project_info(root))

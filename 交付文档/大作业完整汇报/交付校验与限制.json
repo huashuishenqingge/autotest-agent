@@ -1,99 +1,129 @@
 {
-  "prepared_date": "2026-12-27",
-  "scope": "AutoTest Agent 软件工程实践课程汇报材料",
-  "documents": {
-    "主稿": "大作业完整汇报_模板1讲解增强版.pptx",
-    "说明书": "24 章，Word 导出 12 页",
-    "讲稿": "覆盖 31 张幻灯片，含问答和现场操作，Word 导出 7 页",
-    "清单": "Word 导出 1 页",
-    "离线文件": "31 页 PowerPoint 导出 PDF 和包含讲稿的独立 HTML"
-  },
+  "schema": "autotest-agent.course-package.p08d7.v1",
+  "prepared_date": "2026-12-28",
+  "scope": "P08D-7 课程阶段汇报。文件名相对于解压目录，编号和引用见内容校验。保留课程主稿、逐页讲稿和说明书，演示采用已保存的记录。",
+  "documents": [
+    {
+      "name": "材料清单与使用说明",
+      "pages": 1,
+      "tables": 1,
+      "figures": 0,
+      "version": "16.0"
+    },
+    {
+      "name": "逐页讲稿与演示指南",
+      "pages": 9,
+      "tables": 0,
+      "figures": 0,
+      "version": "16.0"
+    },
+    {
+      "name": "需求分析与软件设计说明书",
+      "pages": 21,
+      "tables": 23,
+      "figures": 9,
+      "version": "16.0"
+    }
+  ],
   "quality": {
-    "powerpoint": "PowerPoint 16.0 已正常打开 31 页并导出 PDF。第 21 页表格在独立副本中编辑首末单元格、保存并重新打开验证通过。",
-    "pptx_package": "结构和版面校验均无异常，31 页包含演讲者备注。",
-    "word": "本机 Word 打开、导出并检查三份文档的分页。",
-    "offline": "Chrome 离线模式验证 31 页解码、方向键翻页、跳页、讲稿、全屏、桌面及 390 像素布局。"
+    "powerpoint": {
+      "version": "16.0",
+      "slide_count": 39,
+      "editable_tables": [
+        24,
+        26,
+        30
+      ],
+      "editable_diagrams": [
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15,
+        16,
+        17
+      ],
+      "notes_matched": 39,
+      "edit_check": "在检查用副本中试改表格首尾单元格与九张图的标签，重新打开核对。",
+      "package_findings": 0,
+      "layout_findings": 0,
+      "layout_warnings": 94,
+      "review": "边缘提示均为模板无文字装饰。致谢页大号英文在画面内，已核对导出效果。"
+    },
+    "plantuml": {
+      "rendered": 9,
+      "version": "1.2025.2",
+      "note": "图号、文件名和源码的对应关系见内容校验中的 figure_index。"
+    },
+    "offline": {
+      "chrome": "159.0.8154.113",
+      "tested_widths_px": [
+        1440,
+        390,
+        844,
+        1280
+      ],
+      "external_requests": 0,
+      "pages": 39,
+      "matches_pdf_rgb_at_1600x900": 39,
+      "keyboard_and_fullscreen": true,
+      "records": {
+        "independent_cases": 9,
+        "project_first_runs": 30,
+        "separate_rechecks": 3,
+        "semantic_counterexample": 1
+      }
+    },
+    "local_replay": {
+      "port": 8770,
+      "history": [
+        "成年年龄判断",
+        "Click · TextWrapper._handle_long_word",
+        "Jinja · do_indent",
+        "dateutil · af0ef497"
+      ],
+      "sample_zip_function": "delivery_fee"
+    },
+    "verification_from_repository_root": "python -m scripts.audit_p08d7",
+    "digest_scope": "files_sha256 覆盖其余 25 份文件。校验程序另将压缩包中的 26 份文件与同名目录逐字节对照。"
   },
   "limits": [
-    "修复模板遗留的失效动画引用，主稿改用静态放映。",
-    "离线文件展示幻灯片，网页交互需另行启动本机服务。",
-    "第 24 页引用修订前的软件检查快照，V2 结果沿用历史实验记录。",
-    "尚未验证其他电脑的完整配置与原始模型服务。"
+    "工程测试数据沿用 P08D-6 两个平台的结果。本次只做材料与历史证据核验。",
+    "开源项目正式实验采用可控注入缺陷。定向复测、网页首次运行与后续补测分别统计。",
+    "助手代审与成员审核分列。84 条告警仍待项目成员独立判定，人工误报率无分母。",
+    "正式实验有 3 次模型请求用量未知，无完整账单。",
+    "离线展示读取已有记录。完整交互需工程仓库，付费执行还需要项目副本、模型配置、Docker 和相应镜像。",
+    "检查使用本机 Office 和 Chrome。其他设备的字体、兼容性及搭档交叉验收仍需另行确认。"
   ],
   "new_model_calls": 0,
   "original_experiment_data_modified": false,
-  "files": [
-    {
-      "path": "UML可编辑源码/修复活动图.puml",
-      "sha256": "2e93db259bd9b8d2559e830221d9ff15da4958ee92a110d1669795e8264263b8"
-    },
-    {
-      "path": "UML可编辑源码/整体用例图.puml",
-      "sha256": "3080e2f8a973078b31d0e1541b5f39e65ed128885ad56b42045cac978167a730"
-    },
-    {
-      "path": "UML可编辑源码/精化类图.puml",
-      "sha256": "83c753315800a3466b8466a87a4f8bd71aef6cddefa19271bdc9cd3e792117e9"
-    },
-    {
-      "path": "内容校验.json",
-      "sha256": "2ebc102df6ab8b2d7f2a1cc4b54d14f232f29ec2433a97aba660f6930f0d921c"
-    },
-    {
-      "path": "图示/01整体用例图.png",
-      "sha256": "6f21cf587faa3e3ddd772e3c2536fb66907f49ac16f917fcce3df59084837967"
-    },
-    {
-      "path": "图示/02分析类图.png",
-      "sha256": "d025b9654b5f3e47cb687fe9b160535cdfc4c28635647e08f255a7cfe8b1f80e"
-    },
-    {
-      "path": "图示/03体系结构图.png",
-      "sha256": "246ac1adad2fd6babb7b713402e07b3ecde4a3baa5deb9de302dc6b3531cdf0e"
-    },
-    {
-      "path": "图示/04精化类图.png",
-      "sha256": "8d2261115cf303ace6e242d8da505efddfbdb6035989d82bc19efc5f445a01e1"
-    },
-    {
-      "path": "图示/05交互图.png",
-      "sha256": "b1f01fb440a7a3731fd42c42f7fe3b9bed5b574b18c24eda2c971349f6e6ecdd"
-    },
-    {
-      "path": "图示/06活动图.png",
-      "sha256": "21c4adde79616452aa0db0b82c7b2ad1f4b411f8befabbf2aa65ed13c5236c07"
-    },
-    {
-      "path": "图示/07状态图.png",
-      "sha256": "507c65be4e8a09f3eda57abe91bfad73825141699efedc3bd06aec23721e44cc"
-    },
-    {
-      "path": "图示/08应用数据模型.png",
-      "sha256": "c9ec1ba9a115d2eddd5d09349271fafbba0a5d5c379f356ba218cfb49bf48bb4"
-    },
-    {
-      "path": "大作业完整汇报_模板1讲解增强版.pptx",
-      "sha256": "fe26901c379aabf1a1483e65a4af7e520450162f757c802e83378d32346f168e"
-    },
-    {
-      "path": "材料清单与使用说明.docx",
-      "sha256": "8ef83d75737c9a575602e2b4769efe6c5a7a32ce2ae7895fa7f210b2e3b1d0ef"
-    },
-    {
-      "path": "汇报演示预览.pdf",
-      "sha256": "61d727229a178a63d8982bdcc65c7ee419b6c49a53f3993c4bd08b2af6a52f28"
-    },
-    {
-      "path": "离线演示.html",
-      "sha256": "cd6782e39c67a53469a5bad28b1ea7c7a1a735e9406943566aabe8aca3a768bf"
-    },
-    {
-      "path": "逐页讲稿与演示指南.docx",
-      "sha256": "8e63327fdb97f74c316aaa356f3928215dc497c8d8b16fa35974877d6fb7b256"
-    },
-    {
-      "path": "需求分析与软件设计说明书.docx",
-      "sha256": "08f8c7866a42be049fbaadb9c864e9f81419af46481dd1cc9e62ff032f11ec19"
-    }
-  ]
+  "files_sha256": {
+    "UML可编辑源码/交互图.puml": "5b1ea2cb8a5425826ebf1327d3fa3f9e3cce61c322a4fd32c634204ebab0aa1f",
+    "UML可编辑源码/体系结构图.puml": "27c720154a3659ce2a2a35ab49131c39e4bffb7f49bfebe892602f8c1058b6fd",
+    "UML可编辑源码/修复活动图.puml": "227c08ecb445227e9ef9e28197e48c2f8cea952a2ab6870ffc17bf0e219eba58",
+    "UML可编辑源码/分析类图.puml": "b0f58932a8d05f755d76d2e3479beb0298d4b3576be28225a3c3fa84b484569b",
+    "UML可编辑源码/应用数据模型.puml": "e95223fb7b64fdbb9819a17cd348fa8f5b61b43f68772a0ebfe44ce242ac76c5",
+    "UML可编辑源码/整体用例图.puml": "1c0a36701999a68cc06f02ef9faa15b6c62923b4c7f4a25d8c86898b7c572db4",
+    "UML可编辑源码/源码修复细化用例图.puml": "fc83ff73128debd0d1222f120aed2e2c6dccf4c0f20fd04638956c821d464162",
+    "UML可编辑源码/状态图.puml": "d744b0eff22b353c1901f5befca3a9b41d7c4192e7e83916a731e4de7a51d8ef",
+    "UML可编辑源码/精化类图.puml": "3f1d1543742763d3c543b0dee11a07f0245808e2298ee9adf14a9e0781a13434",
+    "内容校验.json": "2bd3a7061c618d202c392c762445d2dfbc2c5e26adec414e873b1f31668b505d",
+    "图示/01整体用例图.png": "d536578ca6f86959bdd8d0ce9c7826bb39771748537aa62cadf0686e79a6387f",
+    "图示/02分析类图.png": "c45fd926b8e3191dd9e4aca4cd2896a80fbd99bed0f5959db3e50e9bf76cbb0b",
+    "图示/03体系结构图.png": "88b29d32b9492965d8177979b3cb00ea297744cec22835260e53c0285496b91d",
+    "图示/04精化类图.png": "0e8f906dc214b227d7798c427da14063591d1072bd5c5e0f43b3dc1575c805e5",
+    "图示/05交互图.png": "e2ae87e553c0f3e3cf71cba651eeb25d82001892e73f2aba246e329930471712",
+    "图示/06活动图.png": "b8fb5c7c990c9db94f56cef3dd86f8b64d92d48991daf48e3e0ada894cbaacc2",
+    "图示/07状态图.png": "33efe19f291593632fac766f74fdb1a43c58f744fdd331433837f46c5fab0803",
+    "图示/08应用数据模型.png": "5bc2e4da96d84c6be7988ba7bed98174eb42517f7ed958f292bf3def71be5e9e",
+    "图示/09源码修复细化用例图.png": "dd2781c3ce27c1636e01b95efa30b76694a27348aaa04bb559aef9ac56c2429e",
+    "大作业完整汇报_模板1讲解增强版.pptx": "b28162991605da055532cdc2c3cd5bcadf4cc008e4fdc2a37acd4501bf37e1a0",
+    "材料清单与使用说明.docx": "67a0cb6f53e7646e8aeb4bba6ca09b207f6db84b50af3ea0baa766c0c5be7028",
+    "汇报演示预览.pdf": "f072133590ce5c82c2d3c6540a333cb989ec8caddec18ac6832ae9d12bfe6d47",
+    "离线演示.html": "66408c85d982a6dba0df623ba8a5a314850c1098321ca93bd8c2f771b2d6e69e",
+    "逐页讲稿与演示指南.docx": "e28341ee4878531f2ac5ec0d57bbbbeb4a78ed52ca24e0599bf1a1715c6f4911",
+    "需求分析与软件设计说明书.docx": "94144fef76cb0b8c58683c8f8671b19ab121a217db8026e4c39a25d2bdcffd4e"
+  }
 }

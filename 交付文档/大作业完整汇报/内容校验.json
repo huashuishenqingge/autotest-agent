@@ -1,23 +1,528 @@
 {
-  "date": "2026-12-27",
+  "schema": "autotest-agent.course-content.p08d7.v1",
+  "date": "2026-12-28",
   "sections": 24,
-  "slides": 31,
-  "figures": 8,
-  "uml_sources": 3,
-  "notes": 31,
-  "guide_entries": 31,
-  "guide_pages": 7,
-  "report_pages": 12,
+  "slides": 39,
+  "figures": 9,
+  "uml_sources": 9,
+  "notes": 39,
+  "guide_entries": 39,
+  "guide_pages": 9,
+  "report_pages": 21,
   "checklist_pages": 1,
-  "html_slides": 31,
-  "pdf_pages": 31,
-  "evidence_base_commit": "41dd622",
+  "html_slides": 39,
+  "pdf_pages": 39,
   "new_model_calls": 0,
+  "segments": {
+    "speaker_A": [
+      1,
+      20
+    ],
+    "speaker_B": [
+      21,
+      35
+    ],
+    "technical_appendix": [
+      36,
+      38
+    ],
+    "closing": 39
+  },
+  "chapters": [
+    {
+      "first_slide": 3,
+      "title": "需求分析"
+    },
+    {
+      "first_slide": 8,
+      "title": "分析建模"
+    },
+    {
+      "first_slide": 14,
+      "title": "系统设计"
+    },
+    {
+      "first_slide": 21,
+      "title": "实现与实验"
+    },
+    {
+      "first_slide": 31,
+      "title": "验证与总结"
+    },
+    {
+      "first_slide": 36,
+      "title": "技术附录"
+    }
+  ],
+  "pages": [
+    {
+      "number": 1,
+      "title": "AutoTest Agent",
+      "sources": [
+        "任务书.md，首期目标与范围。"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "目录",
+      "sources": [
+        "需求分析与软件设计说明书，第 1 至 24 章。"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "需求分析",
+      "sources": [
+        "任务书.md，MVP-01 至 MVP-08。"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "原测试通过后，怎样发现漏测的边界？",
+      "sources": [
+        "fixtures/p05-boundary.json，age_threshold。"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "开发者和评估者需要哪些证据？",
+      "sources": [
+        "需求分析与软件设计说明书，第 2 章。"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "谁可以提交任务、执行测试和复核结果？",
+      "sources": [
+        "需求分析与软件设计说明书，第 3 章，图 01。"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "八个用户故事怎样安排迭代？",
+      "sources": [
+        "需求分析与软件设计说明书，第 4、5、11 章。"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "分析建模",
+      "sources": [
+        "需求分析与软件设计说明书，第 5 至 10 章。"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "修复失败时，系统怎样保护原始代码？",
+      "sources": [
+        "需求分析与软件设计说明书，第 5 至 6 章，UC04、SP04 和图 09。"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "修复任务需要记录哪些对象？",
+      "sources": [
+        "需求分析与软件设计说明书，第 6、7 章，图 02。"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "模型提交建议，程序决定是否执行",
+      "sources": [
+        "需求分析与软件设计说明书，第 8 章，图 05。",
+        "specs/P08D-6-网页项目测试.md，do_round 补测。"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "出现哪些情况时，程序会停止修复？",
+      "sources": [
+        "workflow/state.py，TestRun。",
+        "specs/P08D-1-必测项跳过判定.md。"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "提出补丁后为什么还要回到测试状态？",
+      "sources": [
+        "workflow/state.py，Phase 与 advance。",
+        "workflow/journal.py，独立验证检查。"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "系统设计",
+      "sources": [
+        "需求分析与软件设计说明书，第 12 至 18 章。"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "本机应用怎样隔离模型和待测代码？",
+      "sources": [
+        "specs/接口契约.md，模块边界。",
+        "execution/docker_runner.py，run_tests。"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "怎样防止旧补丁改到新版本？",
+      "sources": [
+        "workflow/state.py，Repository、FileProposal、RepairInput。",
+        "execution/proposals.py，提案校验与回滚。"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "如何从网页任务找到验证证据？",
+      "sources": [
+        "web/server.py，Store 初始化、claim 与 finish。",
+        "需求分析与软件设计说明书，第 15、16 章。"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "三个网页入口分别解决什么问题？",
+      "sources": [
+        "README.md，打开网站。",
+        "specs/接口契约.md，P08D-6 项目测试。"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "项目测试怎样选中一个函数？",
+      "sources": [
+        "docs/screenshots/p08d6-projects.png，Click 历史回放。",
+        "evidence/p08d6-web-runs.json，任务 c11b6ddb。"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "本地 ZIP 可以查看哪些内容？",
+      "sources": [
+        "docs/screenshots/p08d6-zip.png，Click 归档预览。",
+        "specs/P08D-6-网页项目测试.md，ZIP 静态预览。"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "实现与实验",
+      "sources": [
+        "specs/P08C-6-九例统一真实回归.md。",
+        "specs/P08B-V2正式实验方案.md。"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "漏掉的第 18 岁是怎样补回来的？",
+      "sources": [
+        "evidence/p08c6-verification.json，age_threshold，任务 7a471036。",
+        "evidence/p08c4-case-catalog.json，历史任务 4b045bb0。"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "同样是漏测，另外两类错误怎样暴露？",
+      "sources": [
+        "evidence/p08c4-case-catalog.json，null_preserve_falsy、null_strict_count、exception_propagate。",
+        "evidence/p08c6-verification.json，任务 491e60b7、c3510147、9b3bb111。"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "三类九例都在首轮修复后通过验证",
+      "sources": [
+        "evidence/p08c6-verification.json，cases 和 totals。",
+        "specs/P08C-6-九例统一真实回归.md，C6-01 至 C6-05。"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "怎样比较五个开源项目上的四种方法？",
+      "sources": [
+        "experiments/projects.json，五个固定版本。",
+        "specs/P08B-V2正式实验方案.md，样本及重复。",
+        "阶段8_V2方法名称勘误.md。"
+      ]
+    },
+    {
+      "number": 26,
+      "title": "正式实验中，单轮方案获确认的次数最多",
+      "sources": [
+        "evidence/p08b-v2-06-metrics.json，groups 与 tasks。",
+        "阶段8_V2统计与语义复核.md，四组结果。"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "测试已经通过，为什么还要否决补丁？",
+      "sources": [
+        "evidence/p08b-v2-06-semantic-reviews.json，dateutil 的 B2 第 3 次记录 af0ef497。",
+        "specs/P08D-4-十一项定向复测.md，第 01 项。"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "后来怎样复测未修对的 11 个任务？",
+      "sources": [
+        "specs/P08D-2-仓库上下文.md，输入与省略。",
+        "specs/P08D-3-失败复现判定.md，动态值识别。",
+        "evidence/p08d4-recheck.json，summary。"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "生成的测试有多少能稳定运行？",
+      "sources": [
+        "阶段8_生成测试质量与误报复核.md，第 1 至 3 节。",
+        "evidence/p08d5-summary.json，overall、assisted、human。"
+      ]
+    },
+    {
+      "number": 30,
+      "title": "五项目网页首次运行，15 项通过独立验证",
+      "sources": [
+        "evidence/p08d6-web-runs.json，summary 和 recheck_summary。",
+        "specs/P08D-6-网页项目测试.md，首次运行结果与单独补测。"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "验证与总结",
+      "sources": [
+        "项目计划与进度.md，P08C-6 及 P08D-6 验收记录。"
+      ]
+    },
+    {
+      "number": 32,
+      "title": "510 项工程测试验证的是工具本身",
+      "sources": [
+        "项目计划与进度.md，2026-12-28 P08D-6 验收记录。",
+        "specs/P08D-6-网页项目测试.md，工程回归。"
+      ]
+    },
+    {
+      "number": 33,
+      "title": "大模型参与哪些工作？",
+      "sources": [
+        "evidence/p08b-v2-formal-results.json，model_request_attempts。",
+        "阶段7B_五项目实验网页接入.md，模型回复导出。",
+        "阶段8_生成测试质量与误报复核.md，第 1 节。"
+      ]
+    },
+    {
+      "number": 34,
+      "title": "哪些结论仍需要更多证据？",
+      "sources": [
+        "evidence/p08d5-summary.json，project_medians 和 by_method。",
+        "阶段8_V2统计与语义复核.md，覆盖率及预算限制。",
+        "项目计划与进度.md，交叉验收记录。"
+      ]
+    },
+    {
+      "number": 35,
+      "title": "现场演示怎样核对一次修复？",
+      "sources": [
+        "README.md，打开网站。",
+        "逐页讲稿与演示指南，现场操作卡。"
+      ]
+    },
+    {
+      "number": 36,
+      "title": "技术附录",
+      "sources": [
+        "需求分析与软件设计说明书，第 17、18、22 章。"
+      ]
+    },
+    {
+      "number": 37,
+      "title": "重复点击会创建两项收费任务吗？",
+      "sources": [
+        "specs/接口契约.md，P08D-6 项目测试。",
+        "web/server.py，项目任务提交和结果下载。"
+      ]
+    },
+    {
+      "number": 38,
+      "title": "如何从一条需求追到补丁和测试？",
+      "sources": [
+        "需求分析与软件设计说明书，第 11、19、22 章。",
+        "specs/需求规格.md，REQ-05、REQ-06、REQ-07、REQ-13。",
+        "tests/test_execution.py 与 tests/test_repair_session.py。"
+      ]
+    },
+    {
+      "number": 39,
+      "title": "感谢聆听",
+      "sources": [
+        "需求分析与软件设计说明书，第 19 至 23 章。"
+      ]
+    }
+  ],
+  "figure_index": [
+    {
+      "number": 1,
+      "page": 6,
+      "figure": "图示/01整体用例图.png",
+      "source": "UML可编辑源码/整体用例图.puml"
+    },
+    {
+      "number": 2,
+      "page": 10,
+      "figure": "图示/02分析类图.png",
+      "source": "UML可编辑源码/分析类图.puml"
+    },
+    {
+      "number": 3,
+      "page": 15,
+      "figure": "图示/03体系结构图.png",
+      "source": "UML可编辑源码/体系结构图.puml"
+    },
+    {
+      "number": 4,
+      "page": 16,
+      "figure": "图示/04精化类图.png",
+      "source": "UML可编辑源码/精化类图.puml"
+    },
+    {
+      "number": 5,
+      "page": 11,
+      "figure": "图示/05交互图.png",
+      "source": "UML可编辑源码/交互图.puml"
+    },
+    {
+      "number": 6,
+      "page": 12,
+      "figure": "图示/06活动图.png",
+      "source": "UML可编辑源码/修复活动图.puml"
+    },
+    {
+      "number": 7,
+      "page": 13,
+      "figure": "图示/07状态图.png",
+      "source": "UML可编辑源码/状态图.puml"
+    },
+    {
+      "number": 8,
+      "page": 17,
+      "figure": "图示/08应用数据模型.png",
+      "source": "UML可编辑源码/应用数据模型.puml"
+    },
+    {
+      "number": 9,
+      "page": 9,
+      "figure": "图示/09源码修复细化用例图.png",
+      "source": "UML可编辑源码/源码修复细化用例图.puml"
+    }
+  ],
+  "table_slides": [
+    24,
+    26,
+    30
+  ],
+  "course_checklist": {
+    "chapter": 24,
+    "requirements": 10,
+    "design": 10
+  },
   "method_definitions": {
     "B0": "原测试",
     "B1": "单轮生成",
     "B2": "双轮生成且包含覆盖率反馈",
     "A0": "双轮生成且不含覆盖率反馈"
+  },
+  "nine_cases": {
+    "source": "evidence/p08c6-verification.json",
+    "history": "evidence/p08c4-case-catalog.json",
+    "totals": {
+      "original": 12,
+      "generated": 64,
+      "failed_before": 20,
+      "visible": 76,
+      "holdout": 392,
+      "final": 468,
+      "calls": 18,
+      "attempts": 9,
+      "known_tokens": 26670,
+      "input_tokens": 20177,
+      "output_tokens": 6493,
+      "unknown_usage": 0,
+      "elapsed_seconds": 231.517
+    },
+    "cases": [
+      {
+        "case_id": "age_threshold",
+        "name": "成年年龄判断",
+        "batch_id_prefix": "7a471036",
+        "batch_final": 129,
+        "history_id_prefix": "4b045bb0",
+        "history_final": 130
+      },
+      {
+        "case_id": "take_first",
+        "name": "列表取前 N 项",
+        "batch_id_prefix": "9c60fb9d",
+        "batch_final": 56,
+        "history_id_prefix": "af7d73bd",
+        "history_final": 61
+      },
+      {
+        "case_id": "sum_inclusive",
+        "name": "整数区间求和",
+        "batch_id_prefix": "4e0a0308",
+        "batch_final": 109,
+        "history_id_prefix": "22d5a8eb",
+        "history_final": 110
+      },
+      {
+        "case_id": "pilot_null_type",
+        "name": "空文本归一化",
+        "batch_id_prefix": "0b0f3b81",
+        "batch_final": 29,
+        "history_id_prefix": "5eae81ab",
+        "history_final": 28
+      },
+      {
+        "case_id": "null_preserve_falsy",
+        "name": "保留合法零值",
+        "batch_id_prefix": "491e60b7",
+        "batch_final": 28,
+        "history_id_prefix": "8253ebe0",
+        "history_final": 29
+      },
+      {
+        "case_id": "null_strict_count",
+        "name": "严格整数检查",
+        "batch_id_prefix": "c3510147",
+        "batch_final": 29,
+        "history_id_prefix": "945d5cec",
+        "history_final": 32
+      },
+      {
+        "case_id": "pilot_exception",
+        "name": "解析失败时的默认值",
+        "batch_id_prefix": "88baacdb",
+        "batch_final": 21,
+        "history_id_prefix": "2785019d",
+        "history_final": 22
+      },
+      {
+        "case_id": "exception_propagate",
+        "name": "传播无关异常",
+        "batch_id_prefix": "9b3bb111",
+        "batch_final": 32,
+        "history_id_prefix": "bc8d70ae",
+        "history_final": 32
+      },
+      {
+        "case_id": "exception_translate",
+        "name": "转换异常并保留原因",
+        "batch_id_prefix": "8309ff58",
+        "batch_final": 35,
+        "history_id_prefix": "25271792",
+        "history_final": 36
+      }
+    ]
   },
   "v2": {
     "projects": 5,
@@ -25,6 +530,143 @@
     "records": 360,
     "technical_verified": 66,
     "semantic_confirmed": 65,
-    "model_requests": 421
+    "tasks_confirmed_at_least_once": 19,
+    "model_requests": 421,
+    "known_tokens": 1052713,
+    "usage_unresolved": 3,
+    "data_commit": "bb2536d79901b46782a821fcbffeab546f23d101",
+    "groups": {
+      "B0": {
+        "planned": 90,
+        "detected": 0,
+        "technical_verified": 0,
+        "semantic_confirmed": 0
+      },
+      "B1": {
+        "planned": 90,
+        "detected": 41,
+        "technical_verified": 35,
+        "semantic_confirmed": 35
+      },
+      "B2": {
+        "planned": 90,
+        "detected": 21,
+        "technical_verified": 16,
+        "semantic_confirmed": 15
+      },
+      "A0": {
+        "planned": 90,
+        "detected": 22,
+        "technical_verified": 15,
+        "semantic_confirmed": 15
+      }
+    }
+  },
+  "targeted_recheck": {
+    "primary_attempts": 11,
+    "primary_verified": 7,
+    "supplement_attempts": 5,
+    "supplement_verified": 4,
+    "attempts": 16,
+    "replayed": 11,
+    "requests": 28
+  },
+  "generated_tests": {
+    "files": 254,
+    "suites": 228,
+    "stable_pass": 170,
+    "stable_failure": 49,
+    "incomplete": 9
+  },
+  "alerts": {
+    "assisted": {
+      "eligible": 84,
+      "judged": 84,
+      "false_alarm": 0,
+      "false_alarm_rate": 0.0,
+      "pending": 0
+    },
+    "human": {
+      "eligible": 84,
+      "judged": 0,
+      "false_alarm": 0,
+      "false_alarm_rate": null,
+      "pending": 84
+    }
+  },
+  "project_web": {
+    "first_runs": {
+      "tasks": 30,
+      "statuses": {
+        "verified": 15,
+        "invalid_test_oracle": 7,
+        "repair_not_reproducible": 2,
+        "generation_execution_failed": 4,
+        "repair_invalid_output": 1,
+        "reference_environment": 1
+      },
+      "verified": 15,
+      "by_project": {
+        "click": {
+          "tasks": 6,
+          "verified": 5
+        },
+        "dateutil": {
+          "tasks": 6,
+          "verified": 3
+        },
+        "itsdangerous": {
+          "tasks": 6,
+          "verified": 4
+        },
+        "jinja": {
+          "tasks": 6,
+          "verified": 1
+        },
+        "markupsafe": {
+          "tasks": 6,
+          "verified": 2
+        }
+      },
+      "executions": 212,
+      "same_source_bytes": 13,
+      "replies": 45,
+      "known_total_tokens": 118392,
+      "replies_without_usage": 0
+    },
+    "first_runs_by_outcome": {
+      "通过": 15,
+      "拦截": 12,
+      "中断": 3
+    },
+    "separate_rechecks": {
+      "tasks": 3,
+      "statuses": {
+        "repair_independent_validation_failed": 1,
+        "verified": 1,
+        "invalid_test_oracle": 1
+      },
+      "verified": 1,
+      "by_project": {
+        "jinja": {
+          "tasks": 3,
+          "verified": 1
+        }
+      },
+      "executions": 23,
+      "same_source_bytes": 1,
+      "replies": 5,
+      "known_total_tokens": 13258,
+      "replies_without_usage": 0
+    }
+  },
+  "engineering_tests": {
+    "source": "specs/P08D-6-网页项目测试.md",
+    "windows_passed": 503,
+    "windows_skipped": 7,
+    "linux_passed": 509,
+    "linux_skipped": 1,
+    "distinct_passed_across_platforms": 510,
+    "reexecuted_in_p08d7": false
   }
 }

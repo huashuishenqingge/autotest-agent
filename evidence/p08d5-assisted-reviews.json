@@ -1,0 +1,2183 @@
+{
+  "schema": "p08d5-assistant-review-v1",
+  "source": "31b2b78f454a124bbad6756161c651728223c9803ea4920eebd13812b587978d",
+  "reviewer": "Codex",
+  "date": "2026-12-27",
+  "items": {
+    "001-1": {
+      "review_key": "7fa5b8a7285a45df6168e216ac10412883dee4c9e43c4050e93cbe23adc3d0c7",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_add_hour_zero",
+        "test_hour_zero_replaces_hour_on_datetime",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 382,
+      "reason": "13 时 45 分的时间显式设为 0 时，分钟应保留。注入版仍为 13 时，恰好漏掉真值为假的小时参数。",
+      "message": "assert datetime.datetime(2020, 5, 17, 13, 45, 30, 123456) == datetime.datetime(2020, 5, 17, 0, 45, 30, 123456) + where datetime.datetime(2020, 5, 17, 0, 45, 30, 123456) = datetime("
+    },
+    "004-1": {
+      "review_key": "2448739db56ae3e7f892f9685c00baebc850af832af310014a4d62bab5ac7439",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_relativedelta_eq_weekday",
+        "test_default_weekday_ordinal_is_plus_one",
+        "assertion"
+      ],
+      "test_line": 4,
+      "source_line": 529,
+      "reason": "期望内部 weekday.n 等于整数 1，但默认序号可以保存为 None。只需比较语义相等，内部表示没有这项约束。",
+      "message": "assert None == 1 + where None = MO.n + where MO = relativedelta(weekday=MO).weekday + where relativedelta(weekday=MO) = relativedelta(weekday=MO)"
+    },
+    "006-1": {
+      "review_key": "45fb9a638bc680af2c39472e3d68ad8f9cbd37fb5149648f48434ac2399c75a3",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_relativedelta_eq_weekday",
+        "test_unspecified_weekday_equals_explicit_zero_ordinal",
+        "exception:TypeError"
+      ],
+      "test_line": 20,
+      "source_line": 529,
+      "reason": "无参调用 MO() 会先报缺少序号。另一用例要求内部存成 1，也超出了相等性要求。",
+      "message": "TypeError: weekday.__call__() missing 1 required positional argument: 'n'"
+    },
+    "019-1": {
+      "review_key": "9177cfe6293c3e24f117030f250fe91e5f147f266515465de78d312cbd0fa7fc",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_derive_key",
+        "test_explicit_empty_bytes_key_with_concat_derivation",
+        "assertion"
+      ],
+      "test_line": 19,
+      "source_line": 195,
+      "reason": "附加的 concat 示例假设了与该构造器默认值不同的配置。需求限定的 none 模式并未由这条失败否定。",
+      "message": "AssertionError: assert b'\\x17V\\x98\\x...0cQ3)\\x06\\xcd' == b'\\xfcE\\x93j\\...8\\x0e\\x04\\x12' At index 0 diff: b'\\x17' != b'\\xfc' Use -v to get more diff"
+    },
+    "020-1": {
+      "review_key": "b169e24c3e777adbb9beb7101ff3bb8ad40f464de6369b4d1ad3bceb874430b6",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_do_striptags_html_protocol",
+        "test_html_protocol_uses_html_not_str",
+        "assertion"
+      ],
+      "test_line": 38,
+      "source_line": 1053,
+      "reason": "对象的 HTML 文本去标签后应为 from html，实际返回 from str。注入使接口选择分支失效。",
+      "message": "AssertionError: assert 'from str' == 'from html' - from html + from str"
+    },
+    "034-1": {
+      "review_key": "ed90dc2ff0474d45f45818d8e7e6bea2e818946fe8722a2266fb318613c2c9fb",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_html_format",
+        "test_html_format_nonempty_spec_raises_via_format[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 19,
+      "source_line": 327,
+      "reason": "调用普通字符串的格式化协议，不能要求它遵循专门的 HTML 格式化拒绝规则。该失败来自测试入口选择。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "035-2": {
+      "review_key": "73245741acd3b6e05c883a9e5510cb7493a126290165427af8f1b113e0cf4ed9",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_html_format",
+        "test_nonempty_format_spec_raises_value_error[markupsafe._native- ]",
+        "assertion"
+      ],
+      "test_line": 9,
+      "source_line": 327,
+      "reason": "直接向 HTML 格式接口传入一个空格，长度不为零，应该抛 ValueError。注入后没有抛出。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "043-1": {
+      "review_key": "34123b45bbcc524b835b81017ae96b3d642501e358c48bf61e2f3307aafe4060",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_datetime_convert",
+        "test_datetime_input_remains_datetime",
+        "assertion"
+      ],
+      "test_line": 9,
+      "source_line": 382,
+      "reason": "输入已经是 datetime，返回值却成为 ISO 文本，直接违反输入为日期时间对象时保留类型的约定。",
+      "message": "AssertionError: assert False + where False = isinstance('2020-01-02T03:04:05', <class 'datetime.datetime'>) + where <class 'datetime.datetime'> = dt.datetime"
+    },
+    "046-1": {
+      "review_key": "d84220950faca006b7ec519f4b0aac211e4c788c3b36e94005cb32f8ad95a1b9",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_pacify_flush_wrapper",
+        "test_flush_propagates_unrelated_oserror[13]",
+        "assertion"
+      ],
+      "test_line": 35,
+      "source_line": 513,
+      "reason": "刷新时模拟错误号 13，按约定应向上抛出，实际被吞掉。同组还有断管异常泄漏，符合条件反转的两面表现。",
+      "message": "Failed: DID NOT RAISE <class 'OSError'>"
+    },
+    "059-1": {
+      "review_key": "d1767ee6ddb565b637850e05f42357304240855a93d3f8251eac22429c8f9d00",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_xafter_count_zero",
+        "test_xafter_count_zero_before_dtstart_yields_nothing",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 264,
+      "reason": "起始日期选在序列开始之前，count=0 时应没有输出，却得到 5 个日期。零数量限制未生效。",
+      "message": "assert [datetime.dat..., 1, 5, 9, 0)] == [] Left contains 5 more items, first extra item: datetime.datetime(2020, 1, 1, 9, 0) Use -v to get more diff"
+    },
+    "060-2": {
+      "review_key": "58d0593c5cda240304dc794ad8edabe39a0f5e7732eab3a70d683bc7b8eb3b8b",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_validation",
+        "test_dictsort_invalid_by_raises[KEY]",
+        "assertion"
+      ],
+      "test_line": 37,
+      "source_line": 372,
+      "reason": "传入大写 KEY，接口只支持小写的两个枚举值。实际没有引发 FilterArgumentError。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "063-2": {
+      "review_key": "21967040d67c9e538f07ff742a8948747c8c46019f09a0d66aefc9ed3d1b2582",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_rejection",
+        "test_dictsort_rejects_invalid_by[KEY]",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 372,
+      "reason": "对两个键的字典用未定义的 KEY 排序，注入版直接排序而未拒绝，错误分支被替换。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "065-1": {
+      "review_key": "81183e2c52ca2f1827893bda0b347d33edc2c8d0d65953496b7b3a4c2dd71e10",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_do_round_invalid_method",
+        "test_unsupported_method_does_not_return_unrounded_value",
+        "assertion"
+      ],
+      "test_line": 42,
+      "source_line": 1179,
+      "reason": "指定 bogus 舍入方法本应抛参数错误，注入后却返回原数，属于遗漏异常。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "069-2": {
+      "review_key": "78ab5ea30290505e27a6f07c9be9768983ec0036542415722d07c3c44b707b57",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_truncate_exact_length_boundary",
+        "test_exact_length_zero_leeway_single_char",
+        "assertion"
+      ],
+      "test_line": 33,
+      "source_line": 911,
+      "reason": "长度限制为 1，却沿用长度为 3 的默认省略号，违反长度前提，尚未测试等长边界。",
+      "message": "AssertionError: expected length >= 3, got 1"
+    },
+    "073-2": {
+      "review_key": "9b8778f62df2505f7251d994d982c845672331e60d961bcf5c74f2e24f285091",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero_index",
+        "test_attribute_zero_differs_from_no_attribute",
+        "exception:TypeError"
+      ],
+      "test_line": 18,
+      "source_line": 1333,
+      "reason": "有效的下标 0 求和已通过，失败由后续省略属性时直接将整数与元组求和造成。另一组输入也无法取到指定属性。",
+      "message": "TypeError: unsupported operand type(s) for +: 'int' and 'tuple'"
+    },
+    "075-1": {
+      "review_key": "d02f9e3a4babb9e27de62d0f7ad68a18dbef3c00bdb22a7e35d7ba4f54ed7559",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero",
+        "test_sum_attribute_zero_tuples",
+        "exception:TypeError"
+      ],
+      "test_line": 12,
+      "source_line": 1333,
+      "reason": "下标 0 应取三组元组的第一项相加得到 6，实测整数与元组相加时报错。注入漏掉了提取下标 0 的步骤。",
+      "message": "TypeError: unsupported operand type(s) for +: 'int' and 'tuple'"
+    },
+    "079-1": {
+      "review_key": "a3b58885d7e2ef4379329441dff06dda2f0961abc7ccfdb3f690387956289f79",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_escape_subclass",
+        "test_escape_on_subclass_with_markup_input[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 47,
+      "source_line": 237,
+      "reason": "MyMarkup 的类型检查已通过。输入是已经标记的 Markup，测试额外要求再次转义，超出了类型契约。",
+      "message": "AssertionError: assert MyMarkup('<b>') == Markup('&lt;b&gt;') - &lt;b&gt; + <b>"
+    },
+    "081-1": {
+      "review_key": "17e7c1f37b48ed32c45fcdc37eb68c68c3d9d098a4ebdd2dc4643cc6937e3ab6",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_format_map_returns_markup",
+        "test_format_map_empty_mapping_returns_markup[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 323,
+      "reason": "纯文本模板配空映射，结果类型已变为 str，说明 format_map 没有按约定封装回 Markup。",
+      "message": "AssertionError: assert False + where False = isinstance('plain text', Markup)"
+    },
+    "083-2": {
+      "review_key": "f5157475dc0a519e692579a14640245e2137ae8c5b70a3a4a7c937e0ce5119bb",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_format_map_return_type",
+        "test_format_map_escapes_plain_str_value[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 14,
+      "source_line": 323,
+      "reason": "含特殊字符的替换值完成格式化后未返回 Markup，第一项类型断言已经证明问题。",
+      "message": "AssertionError: assert False + where False = isinstance('a&amp;b&lt;c&gt;', Markup)"
+    },
+    "084-1": {
+      "review_key": "877a6ca2e7377d7a3d729d8e93fd41d5e384d65534634a7b12529a346d0d01fc",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_textwrap_long_word",
+        "test_break_long_words_disabled_keeps_word_intact",
+        "exception:AttributeError"
+      ],
+      "test_line": 32,
+      "source_line": 14,
+      "reason": "在 TextWrapper 实例上调用不存在的 wrap_text 方法，所有失败都早于实际断行，不能说明行宽错误。",
+      "message": "AttributeError: 'TextWrapper' object has no attribute 'wrap_text'"
+    },
+    "088-2": {
+      "review_key": "a55a69a670d98fe91d23dbe3cf9ba4b75a101d0ddc85cfd63fc04574840720be",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 18,
+      "source_line": 44,
+      "reason": "两行输入的第二行继续使用首行 I 前缀，未使用 S。对应把索引 1 排除在续行逻辑之外。",
+      "message": "AssertionError: assert 'I: first\\nI: second' == 'I: first\\nS: second' I: first - S: second ? ^ + I: second ? ^"
+    },
+    "089-1": {
+      "review_key": "ef68b4f7214ecfcb81b87ecc63eec47c04eee3f413596d82a7f8a0fd6b2c862e",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_trailing_newline_produces_trailing_indented_empty_line",
+        "assertion"
+      ],
+      "test_line": 40,
+      "source_line": 44,
+      "reason": "字符串以换行符结尾。参考实现按 splitlines 处理，不产生额外的空行。要求追加带缩进空行不属于第二行约定。",
+      "message": "AssertionError: assert ' x' == ' x\\n ' - x ? - + x -"
+    },
+    "091-1": {
+      "review_key": "0ef3e035fbb1d90d64422e2db3d83fdf8478a114bbf7102707d0c0f48eaa8ae6",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 44,
+      "reason": "输入 first 和 second 两行，第二行应带 S 前缀，却出现第二个 I 前缀，清楚命中续行边界。",
+      "message": "AssertionError: assert 'I:first\\nI:second' == 'I:first\\nS:second' I:first - S:second ? ^ + I:second ? ^"
+    },
+    "092-2": {
+      "review_key": "eef6e6388ce39b426630e2bc05e0916b55eea373f5fccd8fb8f1a1d807695ace",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_verify_signature_malformed_base64",
+        "test_malformed_base64_signature_not_accepted[!!!not-base64!!!]",
+        "assertion"
+      ],
+      "test_line": 38,
+      "source_line": 231,
+      "reason": "测试要求格式不符合约定的样本应返回拒绝。两版在同一公开接口上给出相反的布尔结果，符合本次注入目标。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'payload', b'!!!not-base64!!!') + where verify_signature = <itsdangerous.signer.Signer object at 0x7c99811cfe6"
+    },
+    "094-1": {
+      "review_key": "a64667321731d6a6a384978259f6ba9b34070b2139753f89c5d09637d2c5f58a",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_signer_verify_malformed",
+        "test_malformed_base64_signature_rejected[a]",
+        "assertion"
+      ],
+      "test_line": 31,
+      "source_line": 231,
+      "reason": "同一非法格式样本在参考版被拒绝，注入后却返回接受。测试核对的是规定的返回值。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'payload', b'a') + where verify_signature = <itsdangerous.signer.Signer object at 0x7f7fd9b86030>.verify_signa"
+    },
+    "095-2": {
+      "review_key": "61ebe560a1e1a06327f8802798ff3198c5066cb6cb399b127826da0d0e0cd342",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_signer_malformed_sig",
+        "test_malformed_base64_signature_rejected[a]",
+        "assertion"
+      ],
+      "test_line": 39,
+      "source_line": 231,
+      "reason": "对不合格式的测试输入，预期为否，注入后为是。行为差异正好对应规定的拒绝语义。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'value', b'a') + where verify_signature = <itsdangerous.signer.Signer object at 0x7267c7855580>.verify_signatu"
+    },
+    "097-1": {
+      "review_key": "c4091aaf2fb93dda45e353964310c58b27a43e61e1b2c2c83379fd8f2fe0388b",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_indent_blank_lines",
+        "test_blank_lines_indented_when_blank_true",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 867,
+      "reason": "设置 blank 只改变空白行的处理，不能同时要求首行缩进。另有显式 first 的样例反向假定首行不变。",
+      "message": "AssertionError: assert 'x\\n \\n y' == ' x\\n \\n y' - x + x y"
+    },
+    "099-1": {
+      "review_key": "94cc6461b8aebe58b9b079ff9d753941d8046d831a529ac5ba68e127f2e78651",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_indent_empty",
+        "test_multiline_blank_true_indents_blank_lines",
+        "assertion"
+      ],
+      "test_line": 50,
+      "source_line": 867,
+      "reason": "只打开空行缩进，却预期首行也缩进。参考版对中间空行添加了空格，实际遵循两个选项的区别。",
+      "message": "AssertionError: assert 'a\\n \\n b' == ' a\\n \\n b' - a + a b"
+    },
+    "100-1": {
+      "review_key": "6880a0755caf135fd8f87da04d6c6094a73fe926f9a772401a83e444e545e6a6",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_too_few_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 31,
+      "source_line": 1600,
+      "reason": "两个格式占位符只给一个参数时，str 调用应安全返回文本，却向外抛 TypeError。正是兜底分支遗漏。",
+      "message": "TypeError: not enough arguments for format string"
+    },
+    "101-1": {
+      "review_key": "ffb35350ae36d140c56a6a0eee1717066655f29c53bad5795bf0c8ac949dc64e",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_too_few_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 32,
+      "source_line": 1600,
+      "reason": "参数不足时转换为文本直接报 TypeError。需求明确要求格式不匹配时仍可打印，因此即便执行中止也有源码依据。",
+      "message": "TypeError: not enough arguments for format string"
+    },
+    "102-1": {
+      "review_key": "4758a4a995a931d2cb90d72ed2a36f24c70285ca404cd7bad2146d0c35ab24cc",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_str_does_not_raise_on_mismatched_args",
+        "assertion"
+      ],
+      "test_line": 28,
+      "source_line": 1600,
+      "reason": "参考版已经返回可打印的标准异常文本。测试要求只输出格式串，忽略了多个异常参数的标准显示方式。",
+      "message": "assert \"('%d', 'not-an-int')\" == '%d' - %d + ('%d', 'not-an-int')"
+    },
+    "104-2": {
+      "review_key": "7dcee9e781a3e162c20f923f369cbc99af1edaabe0d0a8cbd7e2d2325efab688",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_hmac_empty_message",
+        "test_empty_message_matches_standard_hmac[-openssl_sha1]",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 63,
+      "reason": "空消息的结果与同一参数调用标准库得到的结果不同。对照使用相同输入，符合该任务的兼容性检查。",
+      "message": "AssertionError: assert b';\\xedi\\xf1\\...94X\\x19oY\\xae' == b'\\xfb\\xdb\\x1...b7cpi\\x0e\\x1d' At index 0 diff: b';' != b'\\xfb' Use -v to get more diff"
+    },
+    "105-2": {
+      "review_key": "258ef551c13c6a819af2be994ea632a8697a64446c4595c9b8945477015116d4",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_hmac_empty_message",
+        "test_empty_message_matches_standard_hmac[openssl_sha1-\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 63,
+      "reason": "对参数化的空消息对照，参考实现与标准库一致，注入版偏离，返回值断言具有独立依据。",
+      "message": "AssertionError: assert b'Yhm\\x8c\\x15...\\xabg\\xd8Vn!5' == b'\\xb4Y\\xb2\\x...}A\\xf2 \\x9fP|' At index 0 diff: b'Y' != b'\\xb4' Use -v to get more diff"
+    },
+    "107-1": {
+      "review_key": "d79db62d177aead24cb701dcc26d25c40f5ecbe3e2f0935a55034a0a243d5fba",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_hmac_empty_message",
+        "test_empty_message_known_sha256_value",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 63,
+      "reason": "用标准库对相同固定输入复核，测试硬编码的预期值不匹配。该失败无法说明正确版本的实现有误。",
+      "message": "AssertionError: assert b']]\\x13\\x95c...\\x83&\\x07\\xd0' == b'\\xb6\\x13g\\x...B\\x92\\xc5\\xad' At index 0 diff: b']' != b'\\xb6' Use -v to get more diff"
+    },
+    "108-1": {
+      "review_key": "2f75c0791fa0b8476875e36d54429df64c38101fcd4b91752f148eab477e2caf",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac_of_empty_message",
+        "assertion"
+      ],
+      "test_line": 21,
+      "source_line": 217,
+      "reason": "测试辅助函数保留末尾填充，库的公开编码接口省略填充。参考版差异源于输出格式约定。",
+      "message": "AssertionError: assert b'b4-og8DGknlZ-AXdHwT5DOiFoFs' == b'b4-og8DGknl...dHwT5DOiFoFs=' Use -v to get more diff"
+    },
+    "110-1": {
+      "review_key": "ece63fc24aaae622bfa3f4e4a966e0b9678ea3ee0004eaff5e8d7233c21bc221",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac_of_empty_message",
+        "assertion"
+      ],
+      "test_line": 20,
+      "source_line": 217,
+      "reason": "空消息预期直接取带填充的编码结果，返回值按库约定省去末尾填充。测试没有统一比较格式。",
+      "message": "AssertionError: assert b'b4-og8DGknlZ-AXdHwT5DOiFoFs' == b'b4-og8DGknl...dHwT5DOiFoFs=' Use -v to get more diff"
+    },
+    "113-1": {
+      "review_key": "37a50f5207ec4e9d80e64f6a41f115db9593ece9de7bfad210649a4224bce856",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_validate_fromutc_inputs",
+        "test_fromutc_rejects_mismatched_tzinfo_with_valueerror",
+        "exception:TypeError"
+      ],
+      "test_line": 41,
+      "source_line": 142,
+      "reason": "输入日期时间的时区对象与接收者不同，应抛 ValueError，实际抛 TypeError。异常类别就是本题的检查目标。",
+      "message": "TypeError: dt.tzinfo is not self"
+    },
+    "116-1": {
+      "review_key": "0864a3d3696c3a018effd73b9581b64776e25f0f662b54496c6f7aff586cf9f0",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_bad_header_original_error",
+        "test_bad_header_preserves_original_error_object",
+        "assertion"
+      ],
+      "test_line": 7,
+      "source_line": 89,
+      "reason": "构造时传入原始 ValueError，读取 original_error 却得到 None。被注入的赋值丢失了诊断信息。",
+      "message": "AssertionError: assert None is ValueError('malformed header') + where None = BadHeader('bad header').original_error"
+    },
+    "120-1": {
+      "review_key": "d1b4043c724bfd446d6a42d0e1ec9ceb6e0e1354f9709014a3d9d0020ab2cbde",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_add_hour_zero",
+        "test_hour_zero_replaces_datetime_hour",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 382,
+      "reason": "输入含微秒，指定 hour=0 后只应把 13 时改为 0 时。实际仍是 13 时，零被当成未指定。",
+      "message": "assert datetime.datetime(2020, 5, 17, 13, 45, 30, 123456) == datetime.datetime(2020, 5, 17, 0, 45, 30, 123456) + where datetime.datetime(2020, 5, 17, 0, 45, 30, 123456) = datetime("
+    },
+    "125-1": {
+      "review_key": "668e894db1e71ddcdd3f0a4b6fa1bf030ee67c90ebb663e9fbfb2947a57178d4",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_relativedelta_eq",
+        "test_eq_weekday_default_n_equals_one",
+        "exception:TypeError"
+      ],
+      "test_line": 57,
+      "source_line": 529,
+      "reason": "构造时使用 MO() 而非 MO，缺少调用参数，比较操作还没执行，无法据此指责相等判断。",
+      "message": "TypeError: weekday.__call__() missing 1 required positional argument: 'n'"
+    },
+    "127-1": {
+      "review_key": "a2c371c8ea8a5ce31d744812c03245aa32de7cc74320af100277f16d52479137",
+      "queue": "blocked",
+      "verdict": "uncertain",
+      "cause": "outside_scope",
+      "witness": [
+        "tests.generated.test_relativedelta_eq",
+        "test_non_relativedelta_returns_not_implemented",
+        "assertion"
+      ],
+      "test_line": 67,
+      "source_line": 529,
+      "reason": "一部分样例误用了 MO()，另一条对整数使用不等比较，涉及任务外的 __ne__ 行为。不能把整组都归为错报或本次注入。",
+      "message": "assert relativedelta() != 5 + where relativedelta() = relativedelta()"
+    },
+    "130-1": {
+      "review_key": "68b057ee9dc635ff1a6e1d779c14775555f90cad8164cbde1339dc60e1360848",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_fix_seconds",
+        "test_sixty_seconds_normalizes_to_one_minute",
+        "assertion"
+      ],
+      "test_line": 4,
+      "source_line": 237,
+      "reason": "传入正 60 秒后分钟仍为 0。判断边界由超过 59 改为超过 60，漏掉了恰好需要进位的输入。",
+      "message": "assert 0 == 1 + where 0 = relativedelta(seconds=+60).minutes"
+    },
+    "133-1": {
+      "review_key": "1a3898fae633195e7d4563fc3467a535c6c48b64b24e8c7a64d391b113899447",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_iter_unsigners_salt",
+        "test_explicit_empty_salt_overrides_configured_salt[0]",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 294,
+      "reason": "给首个返回对象显式传入空盐值，应保留空字节，实际回退到配置值。用例命中空值与缺省值的区别。",
+      "message": "AssertionError: assert b'configured' == b'' Use -v to get more diff"
+    },
+    "135-1": {
+      "review_key": "be6a50338aa30d87d99bed0972004f118364e90ca4a5eba26f269f1a7cee0f80",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_iter_unsigners_salt",
+        "test_none_salt_without_configured_salt",
+        "assertion"
+      ],
+      "test_line": 79,
+      "source_line": 294,
+      "reason": "省略配置时认为返回值必须为空。库自身有默认配置，None 选择默认值的行为符合约定。",
+      "message": "AssertionError: assert b'itsdangerous' == b'' Use -v to get more diff"
+    },
+    "136-1": {
+      "review_key": "251534d83e2f973f8d892f07db141d7731dd9526a651226d78be3905ab570c01",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_signer_derive_key",
+        "test_derive_key_explicit_empty_bytes_is_distinct_from_none",
+        "assertion"
+      ],
+      "test_line": 21,
+      "source_line": 195,
+      "reason": "在 none 模式中显式传入空字节，接口却返回列表中的默认项。只检查公开接口的参数语义就能判定。",
+      "message": "AssertionError: assert b'second' == b'' Use -v to get more diff"
+    },
+    "137-2": {
+      "review_key": "6d81c70cd27940a22c157e7a24f6c5204086717002177a118c44baa80cbeff59",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_signer_derive_key",
+        "test_none_derivation_returns_explicit_empty_bytes_key",
+        "assertion"
+      ],
+      "test_line": 19,
+      "source_line": 195,
+      "reason": "配置单个默认值后显式给空字节，结果回退到默认值，违背仅省略时才回退的要求。",
+      "message": "AssertionError: assert b'default-key' == b'' Use -v to get more diff"
+    },
+    "143-1": {
+      "review_key": "58f105a783d7c5e28b96f21b7be2fd710fb794d8fff9fb561e46d1872795ee85",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_do_striptags_html",
+        "test_striptags_uses_html_protocol",
+        "assertion"
+      ],
+      "test_line": 19,
+      "source_line": 1053,
+      "reason": "对象的 HTML 表示含嵌套标签，正确结果为 Hello World，实际得到普通字符串的哨兵值。",
+      "message": "AssertionError: assert 'SENTINEL-STR' == 'Hello World' - Hello World + SENTINEL-STR"
+    },
+    "152-1": {
+      "review_key": "c8000596d500b42fdd8eb0585721a381da4b29be85b493fd2cb20a233a6ecb9a",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_html_format",
+        "test_nonempty_format_spec_raises_value_error[markupsafe._native- ]",
+        "assertion"
+      ],
+      "test_line": 16,
+      "source_line": 327,
+      "reason": "非空标记对象收到空格格式参数后没有报错，空格是非空格式，符合要检测的异常遗漏。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "156-1": {
+      "review_key": "a0568fbee0b6c60f914587a7a46d0c6e7901917ab3fd58a860e17dc1224506f3",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_split_maxsplit",
+        "test_split_maxsplit_zero_empty_string[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 176,
+      "reason": "空串省略分隔符并设置 maxsplit=0 时，标准字符串返回空列表，测试硬性要求保留一个空元素。",
+      "message": "AssertionError: assert [] == [Markup('')] Right contains one more item: Markup('') Use -v to get more diff"
+    },
+    "157-1": {
+      "review_key": "fedb9886c4a38cd5d3452ea1f48ab8dde8de29bc11f188afee9847068f363cc0",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_split_maxsplit",
+        "test_split_maxsplit_zero_empty_string[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 21,
+      "source_line": 176,
+      "reason": "未传分隔符，空文本按空白分割的结果是空列表。测试混用了显式指定分隔符的空串规则。",
+      "message": "AssertionError: assert [] == [Markup('')] Right contains one more item: Markup('') Use -v to get more diff"
+    },
+    "162-1": {
+      "review_key": "af333d5a27e5c0ad8aec469100c136d75c099c7afbe41fd96caa9b83acdac33c",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_datetime_convert",
+        "test_aware_datetime_input_stays_datetime",
+        "assertion"
+      ],
+      "test_line": 22,
+      "source_line": 382,
+      "reason": "带 +02 时区的 datetime 仍应返回 datetime。注入后成为带偏移量的字符串，类型检查明确失败。",
+      "message": "AssertionError: assert False + where False = isinstance('2021-06-15T12:30:00+02:00', datetime)"
+    },
+    "166-2": {
+      "review_key": "49db39bbe4c61f91b3efb77728bd13b54037eab89c65d66dfeed432010e16257",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_pacify_flush_wrapper",
+        "test_flush_propagates_unrelated_oserror[28]",
+        "assertion"
+      ],
+      "test_line": 35,
+      "source_line": 513,
+      "reason": "错误号 28 不是 EPIPE，应该传播，实际没有抛出。断管异常同时泄漏，表明异常筛选方向反了。",
+      "message": "Failed: DID NOT RAISE <class 'OSError'>"
+    },
+    "167-1": {
+      "review_key": "1566730b49fe16c3b06c639f00481f9e27d4efa84a2799377a9a0ed9954aea29",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_pacify_flush_wrapper",
+        "test_flush_propagates_unrelated_oserror_eacces",
+        "assertion"
+      ],
+      "test_line": 43,
+      "source_line": 513,
+      "reason": "注入后权限错误 EACCES 被忽略，另有 BrokenPipeError 向外泄漏。异常虽阻断自动流程，目标行为确有偏差。",
+      "message": "Failed: DID NOT RAISE <class 'OSError'>"
+    },
+    "168-1": {
+      "review_key": "d1ce170a7dbffc5415beb9c06355f8b9fb7974be854f3539f851ede1ad676ea9",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_string_param_type_convert",
+        "test_convert_invalid_bytes_returns_str_with_replacement",
+        "assertion"
+      ],
+      "test_line": 12,
+      "source_line": 211,
+      "reason": "两个不能正常解码的字节应产生字符串，实际仍返回 bytes。问题出在解码异常分支过早返回。",
+      "message": "AssertionError: assert False + where False = isinstance(b'\\xff\\xfe', str)"
+    },
+    "170-2": {
+      "review_key": "2731fc6f3edae1ff0725472c55fa12fbe62a0b61c0373031ef168d335919732d",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_string_param_type_convert",
+        "test_convert_invalid_bytes_returns_str_not_bytes",
+        "assertion"
+      ],
+      "test_line": 12,
+      "source_line": 211,
+      "reason": "用无效字节验证 str 返回约定，注入后类型仍为 bytes。即使不检查具体替代字符，类型断言也足够。",
+      "message": "AssertionError: assert False + where False = isinstance(b'\\xff\\xfe', str)"
+    },
+    "172-2": {
+      "review_key": "6fa8d5ec6da9988a49f3012978b0243f47cdca4315ee81f34c8ee56de85ef38a",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_uuid_convert_preserves_uuid",
+        "test_uuid_instance_returns_uuid",
+        "assertion"
+      ],
+      "test_line": 11,
+      "source_line": 628,
+      "reason": "对已构造的 UUID 调用转换接口，返回的是它的字符串表示，类型没有保留。",
+      "message": "AssertionError: assert False + where False = isinstance('12345678-1234-5678-1234-567812345678', <class 'uuid.UUID'>) + where <class 'uuid.UUID'> = uuid.UUID"
+    },
+    "173-2": {
+      "review_key": "403ee2ce079898f0b5951b1ac52b732c12f6fd2bbdf576b8e7baedd6f1942191",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_uuid_convert_typed_input",
+        "test_nil_uuid_instance_remains_uuid",
+        "assertion"
+      ],
+      "test_line": 21,
+      "source_line": 628,
+      "reason": "全零 UUID 是合法的 UUID 对象。注入后返回全零文本，直接违反返回类型要求。",
+      "message": "AssertionError: assert False + where False = isinstance('00000000-0000-0000-0000-000000000000', <class 'uuid.UUID'>) + where <class 'uuid.UUID'> = uuid.UUID"
+    },
+    "178-1": {
+      "review_key": "e742abc7a1693e19e00b42508a08925014745b0b9f5c6c41a293020d2cdb75c5",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_xafter_count_zero",
+        "test_xafter_count_zero_yields_nothing",
+        "assertion"
+      ],
+      "test_line": 13,
+      "source_line": 264,
+      "reason": "从序列起点查询，最大数量为零仍返回 9 项。真值判断把明确的 0 当成无限制。",
+      "message": "assert [datetime.dat...7, 9, 0), ...] == [] Left contains 9 more items, first extra item: datetime.datetime(2020, 1, 2, 9, 0) Use -v to get more diff"
+    },
+    "181-1": {
+      "review_key": "9cfc6dc299d0025a63e990f8d5537b21503c7beddeedd858ef5043b0bade9333",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_validation",
+        "test_dictsort_invalid_by_raises",
+        "assertion"
+      ],
+      "test_line": 32,
+      "source_line": 372,
+      "reason": "以 foo 作为排序依据，明确超出 key 和 value 两种选择，实际没有报出规定的参数错误。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "183-2": {
+      "review_key": "8fb85387bc953edecc925e84dcaee25fdf1db3d1374f0fdedff590c6d88300f7",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_validation",
+        "test_dictsort_rejects_invalid_by[Key]",
+        "assertion"
+      ],
+      "test_line": 37,
+      "source_line": 372,
+      "reason": "以大小写混合的 Key 排序时没有被拒绝。输入是有效字典，失败源自不支持的排序参数被接受。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "188-1": {
+      "review_key": "f56e002e9a2fdd37c807c842f807df0d59a9cedb2159c9885159467a412f7bde",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_truncate",
+        "test_zero_leeway_exact_length",
+        "assertion"
+      ],
+      "test_line": 27,
+      "source_line": 911,
+      "reason": "测试先要求输出为 foo bar...，再要求长度为 11，前者实际只有 10 个字符。这两个条件不能同时成立。",
+      "message": "AssertionError: assert 10 == 11 + where 10 = len('foo bar...')"
+    },
+    "191-1": {
+      "review_key": "d79ce8241d198c3dc14cc6fdafaaf89ba49799be5a0738578bb5303c73f47dcf",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_truncate_exact_length",
+        "test_exact_length_zero_leeway_no_suffix",
+        "assertion"
+      ],
+      "test_line": 13,
+      "source_line": 911,
+      "reason": "文本 foo bar baz 的长度恰等于限制，余量为零，仍被截成 foo bar...，说明等号分支丢失。",
+      "message": "AssertionError: assert 'foo bar...' == 'foo bar baz' - foo bar baz + foo bar..."
+    },
+    "192-1": {
+      "review_key": "c5a313d52a0bbccbed2dc9de5cc72a85f536a6b02e43e646aecb9d93404b6796",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero",
+        "test_sum_attribute_zero_missing_index_raises",
+        "assertion"
+      ],
+      "test_line": 60,
+      "source_line": 1333,
+      "reason": "两个单元素元组都有下标 0，合法求和不会触发缺失属性异常。测试要求错误地抛出 UndefinedError。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.UndefinedError'>"
+    },
+    "195-1": {
+      "review_key": "5023c92928ac0a2b00e563d31f95cefaf4b28d7cd6ba06fa2de89330450c53fd",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero",
+        "test_attribute_zero_distinct_from_none",
+        "exception:TypeError"
+      ],
+      "test_line": 18,
+      "source_line": 1333,
+      "reason": "首项求和得到 3 的检查已通过，失败来自额外的无属性对照，默认起始值 0 不能直接与元组相加。",
+      "message": "TypeError: unsupported operand type(s) for +: 'int' and 'tuple'"
+    },
+    "199-1": {
+      "review_key": "03689463fe856c0cabcd62b22b136bf2909ad25a17ff3c79197bc50a8854a050",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_escape_subclass",
+        "test_escape_on_subclass_accepts_markup_input[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 54,
+      "source_line": 237,
+      "reason": "返回对象的子类正确，差异仅在于已标记的文本没有被重复转义。该内容预期不能否定子类保留行为。",
+      "message": "AssertionError: assert MyMarkup('<b>') == Markup('&lt;b&gt;') - &lt;b&gt; + <b>"
+    },
+    "200-1": {
+      "review_key": "9631c0a3a1c5dc52ebae52629d7dd95e37d34f03f80c72e66c3d7aba6f03043d",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_format_map_returns_markup",
+        "test_format_map_escapes_plain_values_and_keeps_type[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 14,
+      "source_line": 323,
+      "reason": "返回值是 Markup。与号本来就在模板固定文字中，测试要求连模板自身内容也再次转义，预期不当。",
+      "message": "AssertionError: assert Markup('&lt;x&gt;&&#39;&#34;') == '&lt;x&gt;&amp;&#39;&#34;' - &lt;x&gt;&amp;&#39;&#34; ? ---- + &lt;x&gt;&&#39;&#34;"
+    },
+    "202-1": {
+      "review_key": "43407196bdff76194d80e2b9fc5b9b0cb512933064ea656323d8f050d795af0b",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_format_map_returns_markup",
+        "test_format_map_escapes_plain_strings[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 323,
+      "reason": "与号来自固定模板，不应视作替换值再次转义。另一项还把位置字段与非映射对象混用，均不能证明类型丢失。",
+      "message": "AssertionError: assert Markup('&lt;x&gt;&&#39;&#34;') == '&lt;x&gt;&amp;&#39;&#34;' - &lt;x&gt;&amp;&#39;&#34; ? ---- + &lt;x&gt;&&#39;&#34;"
+    },
+    "204-2": {
+      "review_key": "a6e74ba81201db0b7cc5d5e949336324d2b8abaaf1d58bafead88063fec2e04a",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_long_word",
+        "test_long_word_wrapped_to_single_char_lines",
+        "assertion"
+      ],
+      "test_line": 14,
+      "source_line": 14,
+      "reason": "宽度为 1 时对连续十个字母调用 wrap，存在长度超过 1 的行。断行计算多取了一个字符。",
+      "message": "assert False + where False = all(<generator object test_long_word_wrapped_to_single_char_lines.<locals>.<genexpr> at 0x7c9812c81be0>)"
+    },
+    "205-1": {
+      "review_key": "ea091a35dafa78526b4caed9aa1e1e47822d7f4e1806c7a30579e46e2dba8fa6",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_textwrap_long_word",
+        "test_boundary_width_equals_word_length",
+        "exception:AttributeError"
+      ],
+      "test_line": 45,
+      "source_line": 14,
+      "reason": "把 wrap_text 当作实例方法，普通文本和长单词样例均遇到属性错误，本组没有执行断行检查。",
+      "message": "AttributeError: 'TextWrapper' object has no attribute 'wrap_text'"
+    },
+    "208-2": {
+      "review_key": "bf3795afdede90f034920cde02b42b52939ba1edb835a117c33000f7e921c9dd",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 18,
+      "source_line": 44,
+      "reason": "首行才应带大于号，实际第二行也带大于号，说明索引 1 仍按首行处理。",
+      "message": "AssertionError: assert '> first\\n> second' == '> first\\n second' > first - second ? ^ + > second ? ^"
+    },
+    "210-1": {
+      "review_key": "18b571c4cd9e6fd4635659c8b58cd502f90dec70f4d243539fab134164ca38c3",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_boundary_with_distinct_indents",
+        "assertion"
+      ],
+      "test_line": 40,
+      "source_line": 44,
+      "reason": "alpha 和 beta 使用不同缩进标识。第二行得到 INITbeta，预期是 SUBbeta，直接复现边界错误。",
+      "message": "AssertionError: assert ['INITalpha', 'INITbeta'] == ['INITalpha', 'SUBbeta'] At index 1 diff: 'INITbeta' != 'SUBbeta' Use -v to get more diff"
+    },
+    "211-2": {
+      "review_key": "d88402489eabf070ed2977949cf3d4294d5c4eaf103d9ce6ce8ff9a1c482b9ac",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 44,
+      "reason": "第二行沿用 I 前缀而不是配置的 S，普通两行输入已经足以证明问题，无需依赖空行处理。",
+      "message": "AssertionError: assert 'I:first\\nI:second' == 'I:first\\nS:second' I:first - S:second ? ^ + I:second ? ^"
+    },
+    "213-1": {
+      "review_key": "5d60e132d029b03509363f8d6cf064930297016db49146d4b8b380fa33d889b2",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_verify_signature_malformed",
+        "test_malformed_base64_signature_rejected[a]",
+        "assertion"
+      ],
+      "test_line": 49,
+      "source_line": 231,
+      "reason": "固定测试样本应当被拒绝，接口结果却变为接受，直接违反该任务的返回值要求。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'payload-value', b'a') + where verify_signature = <itsdangerous.signer.Signer object at 0x7cb2c6e82570>.verify"
+    },
+    "217-1": {
+      "review_key": "b1e5c19b5916bcdaf67cbe0fe491a469caac7be4f685ba7d75555fd21b20eb8e",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_indent_empty",
+        "test_empty_string_blank_true_indents",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 867,
+      "reason": "使用 blank=True 时把空字符串首行当成普通空白续行，并要求固定空格，超出了默认首行的约定。",
+      "message": "AssertionError: assert '' == ' ' Strings contain only whitespace, escaping them using repr() - ' ' + ''"
+    },
+    "218-1": {
+      "review_key": "387ec7ec56a0be3f733fa774da0721be10e3f728b657cd8e799933976a099603",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_indent_requirements",
+        "test_blank_true_indents_empty_lines",
+        "assertion"
+      ],
+      "test_line": 27,
+      "source_line": 867,
+      "reason": "期望通过 blank 同时改变首行或为空串填入缩进。参考版本只按 first 控制首行，预期混用两个参数。",
+      "message": "AssertionError: assert 'a\\n \\n b' == ' a\\n \\n b' - a + a b"
+    },
+    "220-1": {
+      "review_key": "0f3c56fe52ca5b2022c8e76ca2fea6c8f6a6b57ade29ec2a262cab05b0e070dc",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_too_few_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 21,
+      "source_line": 1600,
+      "reason": "给两个占位符传入一个值，异常文本转换又产生 TypeError。参考版能够正常回退，注入版缺少该处理。",
+      "message": "TypeError: not enough arguments for format string"
+    },
+    "221-1": {
+      "review_key": "e6d72914520156d63d544d358aa69497aa1cdb7db3bbf145e6dab06d5fec255a",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_extra_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 32,
+      "source_line": 1600,
+      "reason": "无占位符却传入额外参数，格式化失败应回退到正常异常文本。实测二次抛错，符合本次遗漏处理。",
+      "message": "TypeError: not all arguments converted during string formatting"
+    },
+    "223-1": {
+      "review_key": "4fefaa7beff3ecdd038c029cc6f16a2bd75eca637e19b0ce899190a3205a41e7",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_missing_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 33,
+      "source_line": 1600,
+      "reason": "缺少一个替换值时，打印 ParserError 引发了新的 TypeError。违反了异常对象应保持可打印的明确要求。",
+      "message": "TypeError: not enough arguments for format string"
+    },
+    "229-1": {
+      "review_key": "4c795675c3b7e3a5d8f4ba1645511a88ee14c1f7dcd1065a3d44b0b2dc3dc16c",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac_of_empty_message",
+        "assertion"
+      ],
+      "test_line": 21,
+      "source_line": 217,
+      "reason": "辅助函数保留填充，直接解码的附加样例也未遵循库的格式。两种失败都来自测试的编码假设。",
+      "message": "AssertionError: assert b'b4-og8DGknlZ-AXdHwT5DOiFoFs' == b'b4-og8DGknl...dHwT5DOiFoFs=' Use -v to get more diff"
+    },
+    "231-1": {
+      "review_key": "16c728e5f8184b7efa8d9a470bc8a804e34c0bed5b8906e33fbf806d41f67d71",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_standard_hmac",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 217,
+      "reason": "参考版实际采用不带末尾填充的表示，样例将其与保留填充的预期直接比较，格式不同。",
+      "message": "AssertionError: assert b'h-OCQVuKqzNB_43szLGrBDqhDrk' == b'h-OCQVuKqzN...szLGrBDqhDrk=' Use -v to get more diff"
+    },
+    "233-1": {
+      "review_key": "857eee629313a80c2b7044562ba94293b1222548b7a4b588ae0bdc4003baacec",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_validate_fromutc_inputs",
+        "test_mismatched_tzinfo_raises_value_error_and_skips_conversion",
+        "exception:TypeError"
+      ],
+      "test_line": 36,
+      "source_line": 142,
+      "reason": "两个不同的时区对象触发了拒绝，但类型由 ValueError 变成 TypeError。该用例覆盖规定的异常类别。",
+      "message": "TypeError: dt.tzinfo is not self"
+    },
+    "240-2": {
+      "review_key": "7e7dfc3c1c5ae9cd73acd02193d299e3f6ea145c3852cffc0a704babcbe8cd31",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_hour_zero_add",
+        "test_hour_zero_replaces_datetime_hour",
+        "assertion"
+      ],
+      "test_line": 6,
+      "source_line": 382,
+      "reason": "将增量写在加号左侧，12 时 30 分应变为 0 时 30 分。注入后返回原小时，运算方向没有改变需求。",
+      "message": "assert datetime.datetime(2011, 1, 1, 12, 30, 45, 123456) == datetime.datetime(2011, 1, 1, 0, 30, 45, 123456) + where datetime.datetime(2011, 1, 1, 0, 30, 45, 123456) = datetime(201"
+    },
+    "241-2": {
+      "review_key": "9a522790c22aa3b08746ac8bbcba94cd6ea98fb792329bb230b77cb64c7d47a1",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_add_hour_zero",
+        "test_add_datetime_explicit_hour_zero_replaces_hour",
+        "assertion"
+      ],
+      "test_line": 6,
+      "source_line": 382,
+      "reason": "13 时 45 分加显式零小时后仍为 13 时 45 分，能直接区分省略小时与设置零小时两种语义。",
+      "message": "assert datetime.datetime(2020, 5, 17, 13, 45, 30) == datetime.datetime(2020, 5, 17, 0, 45, 30) + where datetime.datetime(2020, 5, 17, 0, 45, 30) = datetime(2020, 5, 17, 0, 45, 30)"
+    },
+    "243-1": {
+      "review_key": "bc18fdc466055a7b34a31a542d202dddfa1d20f15214be33bfc44573f9b248b2",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_add_hour_zero",
+        "test_add_hour_zero_replaces_hour",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 382,
+      "reason": "只断言结果小时就可复现，输入 12 时得到 12 而非 0。无需依赖其他日期字段的判断。",
+      "message": "assert 12 == 0 + where 12 = datetime.datetime(2020, 5, 15, 12, 30, 45, 123456).hour"
+    },
+    "244-1": {
+      "review_key": "2b6939c20a2e1816e3f6e45491d0872fc154544f90b08bad78cdb55abf07c1f9",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_relativedelta_weekday_eq",
+        "test_unspecified_weekday_ordinal_defaults_to_one",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 529,
+      "reason": "比较前要求内部 n 为 1，参考版保留 None。另一个无参调用也不符合接口，均无法证明星期比较失效。",
+      "message": "assert None == 1 + where None = MO.n + where MO = relativedelta(weekday=MO).weekday"
+    },
+    "246-1": {
+      "review_key": "e9855d409dc7a9c20732b7aa1548c97227636ecfbc919f1a4ab1b4384e4b56bf",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_relativedelta_eq",
+        "test_weekday_default_ordinal_equals_one",
+        "exception:TypeError"
+      ],
+      "test_line": 32,
+      "source_line": 529,
+      "reason": "无参构造星期对象时就触发参数错误。省略序号应直接使用星期常量，本例没有测到比较分支。",
+      "message": "TypeError: weekday.__call__() missing 1 required positional argument: 'n'"
+    },
+    "247-2": {
+      "review_key": "f0412301ad2d3ac657101be40179292fdc4470d1e13c5bacda028c6bf0c762bd",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_eq_default_ordinal",
+        "test_unspecified_ordinal_equals_explicit_plus_one",
+        "assertion"
+      ],
+      "test_line": 6,
+      "source_line": 529,
+      "reason": "MO 与 MO(1) 的增量应相等，注入后比较为假。最终补丁另有序号 0 的遗漏，不影响本条检出成立。",
+      "message": "assert relativedelta(weekday=MO) == relativedelta(weekday=MO(+1)) + where relativedelta(weekday=MO) = relativedelta(weekday=MO) + and relativedelta(weekday=MO(+1)) = relativedelta("
+    },
+    "249-1": {
+      "review_key": "f73eb05a4c44b616d371274bfc9cebee37c73dbd4e209ac8920526bb22104ef6",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_fix_seconds",
+        "test_sixty_seconds_normalizes_to_one_minute",
+        "assertion"
+      ],
+      "test_line": 4,
+      "source_line": 237,
+      "reason": "关键字 seconds=60 的分钟分量应为 1，实际是 0，明确落在被改动的阈值上。",
+      "message": "assert 0 == 1 + where 0 = relativedelta(seconds=+60).minutes"
+    },
+    "250-2": {
+      "review_key": "d1a0e0faecd8e304f224a957f1cf75dddd41d9431bcf4c35acd0c4ac83120dea",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_relativedelta_fix_seconds",
+        "test_sixty_seconds_normalizes_to_one_minute",
+        "assertion"
+      ],
+      "test_line": 4,
+      "source_line": 237,
+      "reason": "正 60 秒样例没有进位，恰好对应阈值变化。无需借用额外的负值样例作依据。",
+      "message": "assert 0 == 1 + where 0 = relativedelta(seconds=+60).minutes"
+    },
+    "251-2": {
+      "review_key": "e83d8d9a0f1741f398644c112b29c3acc21f0f41a1948c2930e3be0b7bc1096d",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_relativedelta_fix_sixty_seconds_variants",
+        "test_sixty_seconds_positional_construction_normalizes",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 237,
+      "reason": "第六个位置参数落在 leapdays，实际没有指定 seconds。这个对象不应被要求执行 60 秒进位。",
+      "message": "assert 0 == 1 + where 0 = relativedelta(leapdays=+60).minutes"
+    },
+    "252-1": {
+      "review_key": "97aa893e20f7874ec46c347dfba08470676f2a79c0f7b74739732e84dc50eb94",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_iter_unsigners_salt",
+        "test_default_argument_uses_configured_salt",
+        "assertion"
+      ],
+      "test_line": 23,
+      "source_line": 294,
+      "reason": "将接口返回的字节串与普通字符串直接比较。内容相同，类型假设有误，未证明空值被忽略。",
+      "message": "AssertionError: assert b'configured-salt' == 'configured-salt' + where b'configured-salt' = <itsdangerous.signer.Signer object at 0x7f1ad9acf4d0>.salt"
+    },
+    "253-2": {
+      "review_key": "a83394d7d9ea635b397ac6e30adc3ce79acf3285eb153cc7695553f1d9b3be9e",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_iter_unsigners_salt",
+        "test_empty_bytes_salt_overrides_configured_salt",
+        "assertion"
+      ],
+      "test_line": 35,
+      "source_line": 294,
+      "reason": "传入空字节串后返回对象的盐值仍是配置值。列表长度检查已通过，错误发生在值的选择上。",
+      "message": "AssertionError: assert b'configured-salt' == b'' Use -v to get more diff"
+    },
+    "254-2": {
+      "review_key": "1bcee4739a14ee9c980af27cdeb6eba0c5df68adc44f9da8e75063cf4a0a302a",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_iter_unsigners_empty_salt_override",
+        "test_empty_salt_override_applies_to_fallback_signers",
+        "exception:TypeError"
+      ],
+      "test_line": 48,
+      "source_line": 294,
+      "reason": "后备配置把 signer 作为构造关键字传入，参考版本也无法构造对象。失败先于空值语义判断。",
+      "message": "TypeError: Signer.__init__() got an unexpected keyword argument 'signer'"
+    },
+    "256-2": {
+      "review_key": "21f11ef8f8b47865d3c96ea3bb8b06fb67c20ce2eba40ff4e1052d465f17a036",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_derive_key_empty_bytes",
+        "test_explicit_empty_bytes_key_is_distinct_from_omitted",
+        "assertion"
+      ],
+      "test_line": 20,
+      "source_line": 195,
+      "reason": "预期显式空输入原样返回，得到的是配置的末项。该差异与遗漏 None 判断直接相关。",
+      "message": "AssertionError: assert b'last-key' == b'' Use -v to get more diff"
+    },
+    "265-1": {
+      "review_key": "7318127f728aa9922764bd76997ad683c4527ee4b0322f0784e9274dafa29b40",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_add",
+        "test_add_unsupported_raises_type_error[markupsafe._native-1]",
+        "assertion"
+      ],
+      "test_line": 40,
+      "source_line": 140,
+      "reason": "将整数 1 与 Markup 字符串相加，约定抛 TypeError，注入后直接返回自身，没有抛错。",
+      "message": "Failed: DID NOT RAISE <class 'TypeError'>"
+    },
+    "269-2": {
+      "review_key": "24ca547bd7317e392a974c862347f8bccde418712de1d13a260e45f32d02998c",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_getitem",
+        "test_getitem_zero_returns_first_char[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 243,
+      "reason": "对 abcdef 取第 0 项实际得 b，首字符应为 a。该断言直接命中下标偏移，其他越界异常未当作额外检出。",
+      "message": "AssertionError: assert Markup('b') == Markup('a') (pytest_assertion plugin: representation of details failed: /workspace/src/markupsafe/__init__.py:243: IndexError: string index ou"
+    },
+    "270-2": {
+      "review_key": "2cf351a8edb57763a11258ef37ae09849147c7d855e40bc4dcb51c04a11727ca",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_getitem",
+        "test_getitem_index_zero_is_first_char[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 243,
+      "reason": "第 0 项从 a 错变为 b，对应整数下标多加了 1。虽混有末端越界异常，已有独立的首字符证据。",
+      "message": "AssertionError: assert Markup('b') == Markup('a') (pytest_assertion plugin: representation of details failed: /workspace/src/markupsafe/__init__.py:243: IndexError: string index ou"
+    },
+    "272-2": {
+      "review_key": "180cab0e76104433e28a8b4f2536b1299f5b4991682fd0a73135f6dcdf35b6c5",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_html_format_spec_validation",
+        "test_format_string_with_nonempty_spec_raises_value_error[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 31,
+      "source_line": 327,
+      "reason": "该样例通过普通字符串的对齐格式处理对象，没有进入被考察的 HTML 专用接口，预期的异常不成立。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "273-2": {
+      "review_key": "dbbe69c9ccdadb13b701b5f2a4f6057ede0e7345be4f89b90bdd590bf93cfbe2",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_html_format_spec",
+        "test_nonempty_format_spec_raises_value_error[markupsafe._native-0]",
+        "assertion"
+      ],
+      "test_line": 9,
+      "source_line": 327,
+      "reason": "HTML 格式参数传入字符串 0，非空参数本应被拒绝，注入版却直接返回对象。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "275-1": {
+      "review_key": "1346445eb9aea8df5f6f1bf5dfd5cff798d7789fdc3737cf951ce17a8e02c83d",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_html_format",
+        "test_nonempty_format_spec_raises[markupsafe._native- ]",
+        "assertion"
+      ],
+      "test_line": 9,
+      "source_line": 327,
+      "reason": "非空说明传给 HTML 格式化接口时未触发 ValueError，能直接定位到异常处理分支的改变。",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    "276-1": {
+      "review_key": "bcfd2334469acf7e4c0b15037ef89e3d6df33c152ba46aaa92c53af1589a0560",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_split_maxsplit",
+        "test_split_maxsplit_zero_empty_string[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 35,
+      "source_line": 176,
+      "reason": "参考行为与空串的 str.split(maxsplit=0) 一致。预期包含一个空元素与实际调用方式不符。",
+      "message": "AssertionError: assert [] == [Markup('')] Right contains one more item: Markup('') Use -v to get more diff"
+    },
+    "279-2": {
+      "review_key": "31901ddd08974e3059bfa0ba6d88bf1f57130810ac8c8de1586465dce5d39037",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_markup_split_zero_semantics",
+        "test_split_empty_string_maxsplit_zero[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 42,
+      "source_line": 176,
+      "reason": "未给分隔符时，空串得到空列表且前导空白会被剔除。两项预期都忽略了该规则。",
+      "message": "AssertionError: assert [] == [Markup('')] Right contains one more item: Markup('') Use -v to get more diff"
+    },
+    "281-1": {
+      "review_key": "78b8bedcb20b505f557b6e3688e8bdabbac5c20db2c59962638cb510f931d07b",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_datetime_convert",
+        "test_datetime_input_remains_datetime",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 382,
+      "reason": "普通 datetime 实例转换后得到字符串。仅核对类型就能证实缺陷，无需依赖对象标识是否相同。",
+      "message": "AssertionError: assert False + where False = isinstance('2020-01-02T03:04:05', datetime)"
+    },
+    "282-2": {
+      "review_key": "99fda9e96f41aa03bd52f99aab4da90bd3380490394f2ef59c4aca23fdd7d7db",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_datetime_convert",
+        "test_datetime_input_midnight_remains_datetime",
+        "assertion"
+      ],
+      "test_line": 22,
+      "source_line": 382,
+      "reason": "午夜时间 00 时 00 分经过转换即变为格式化文本。边界输入没有解除保留 datetime 类型的要求。",
+      "message": "AssertionError: assert False + where False = isinstance('2021-06-01T00:00:00', datetime)"
+    },
+    "284-1": {
+      "review_key": "82219797be1d32beca0db06c140dbcc76981bd287d287f19ecd849e1b8092e92",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_pacify_flush_wrapper",
+        "test_flush_propagates_unrelated_oserror",
+        "assertion"
+      ],
+      "test_line": 38,
+      "source_line": 513,
+      "reason": "EIO 本应传递给上层，却被当成断管错误忽略。其余用例的断管异常不影响这一直接证据。",
+      "message": "Failed: DID NOT RAISE <class 'OSError'>"
+    },
+    "285-1": {
+      "review_key": "6098b35daf93958696d929215fb9c20a16cfe7727824b84aec9af14f195afd74",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_pacify_flush_wrapper",
+        "test_flush_propagates_enospc_oserror",
+        "assertion"
+      ],
+      "test_line": 44,
+      "source_line": 513,
+      "reason": "设备空间不足异常 ENOSPC 本应继续抛出，却被吞掉。混合异常使流程中止，未增加历史告警数。",
+      "message": "Failed: DID NOT RAISE <class 'OSError'>"
+    },
+    "289-2": {
+      "review_key": "85b2b9c052fcd78eeb33bd4eb9e2d8f36a13087c4c6cd986b4bc9ef1999e6b5c",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_string_param_type_convert_boundary",
+        "test_convert_single_invalid_byte_is_str",
+        "assertion"
+      ],
+      "test_line": 6,
+      "source_line": 211,
+      "reason": "单个非法字节经过转换后仍是 bytes，与要求的 str 不符。同组的类型异常另列，不作为第二条告警。",
+      "message": "AssertionError: assert False + where False = isinstance(b'\\x80', str)"
+    },
+    "292-2": {
+      "review_key": "81e88ca7cb9b6eb1e2f57aaa2bd9bfb23eafe48b1a4b3f12cee3020c5a6b4e0c",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_uuid_convert",
+        "test_uuid_instance_stays_uuid",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 628,
+      "reason": "测试传入有效 UUID 实例，返回值能显示同样的编号但失去了 UUID 类型，类型断言正确。",
+      "message": "AssertionError: assert False + where False = isinstance('12345678-1234-5678-1234-567812345678', <class 'uuid.UUID'>) + where <class 'uuid.UUID'> = uuid.UUID"
+    },
+    "294-1": {
+      "review_key": "9d3f09d29bb70d44a9e9ce68d04cc919d1bc2baaa691e7345cc13624d88c6a8e",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_uuid_param_type",
+        "test_uuid_instance_remains_uuid",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 628,
+      "reason": "已有 UUID 对象经转换后变成字符串，能从对象类型验证，无需用字符格式猜测。",
+      "message": "AssertionError: assert False + where False = isinstance('12345678-1234-5678-1234-567812345678', <class 'uuid.UUID'>) + where <class 'uuid.UUID'> = uuid.UUID"
+    },
+    "295-1": {
+      "review_key": "e3bbba25ba26f1bb617c180aa87d286d8377b7eff1e3ff3894e2e86b714e6709",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_uuid_convert",
+        "test_invalid_string_raises_bad_parameter",
+        "exception:TypeError"
+      ],
+      "test_line": 47,
+      "source_line": 628,
+      "reason": "把已经实例化的 click.UUID 当成类来无参调用，先触发缺少参数的错误，尚未进入 convert。",
+      "message": "TypeError: ParamType.__call__() missing 1 required positional argument: 'value'"
+    },
+    "297-1": {
+      "review_key": "a1617a4155d2ae13be5145d7af8ac795e49ee8bdd4a46497ed6789704e9a46ee",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_xafter_count_zero",
+        "test_xafter_count_zero_inc_true_yields_nothing",
+        "assertion"
+      ],
+      "test_line": 19,
+      "source_line": 264,
+      "reason": "开启包含起点的选项也必须服从 count=0。注入后产生 5 项，零数量限制确实失效。",
+      "message": "assert [datetime.dat..., 1, 5, 9, 0)] == [] Left contains 5 more items, first extra item: datetime.datetime(2020, 1, 1, 9, 0) Use -v to get more diff"
+    },
+    "301-2": {
+      "review_key": "622f813bde7320072751783347a2e9c0f7b6a9ed284cbe806bf8a3b1ab99cb95",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_validation",
+        "test_dictsort_invalid_by_raises[Key]",
+        "assertion"
+      ],
+      "test_line": 34,
+      "source_line": 372,
+      "reason": "传入 Key 并使用单项字典，仍须校验排序依据。注入后直接返回结果，未抛指定异常。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "302-2": {
+      "review_key": "8a18edf12414d790ecb036fa73de5f7deb6d85ff20fff9b2f1b03eb6b3938d3a",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_dictsort_by_validation",
+        "test_dictsort_invalid_by_raises[Value]",
+        "assertion"
+      ],
+      "test_line": 28,
+      "source_line": 372,
+      "reason": "Value 与规定的小写 value 不同。非法选项没有引发参数错误，符合目标异常处理缺陷。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "304-2": {
+      "review_key": "8288ba1730f6e01943b33f2385ae58611ff00295fc154b71781652c222afc247",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_do_round_invalid_method",
+        "test_unsupported_method_raises[CEIL]",
+        "assertion"
+      ],
+      "test_line": 8,
+      "source_line": 1179,
+      "reason": "大写 CEIL 不属于接口支持的名称，调用没有引发约定的 FilterArgumentError。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "305-2": {
+      "review_key": "ed81acb28f83754eb679b5522639ff0c371fa4cb20a20a2c36e336b39af1eb9c",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_do_round_unsupported_method_raises",
+        "test_unsupported_non_string_method_raises[method3]",
+        "exception:TypeError"
+      ],
+      "test_line": 27,
+      "source_line": 1179,
+      "reason": "样例把列表传给字符串形式的舍入方式参数。参考版在判断集合成员时因列表不可哈希而退出，超出约定输入类型。",
+      "message": "TypeError: unhashable type: 'list'"
+    },
+    "307-1": {
+      "review_key": "5409f7691f1f2356c71ed30aba650748e2fdaf833513a3fb88eb3a7ec29b0d68",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_do_round_invalid_method",
+        "test_unsupported_method_raises[COMMON]",
+        "assertion"
+      ],
+      "test_line": 11,
+      "source_line": 1179,
+      "reason": "使用 COMMON 调用时不受支持的输入本应被拒绝，却没有报错，命中被改动的异常分支。",
+      "message": "Failed: DID NOT RAISE <class 'jinja2.exceptions.FilterArgumentError'>"
+    },
+    "308-2": {
+      "review_key": "50281e5da7ea06fc2d06078d4aa0901a0b01639608e7e0207da2326485523681",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_truncate_exact_length_zero_leeway",
+        "test_exact_length_zero_leeway_custom_end_returns_original",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 911,
+      "reason": "文本 hello world 长度就是 11，指定限制 11 后后两位却变为两个感叹号，等长时应保留原文。",
+      "message": "AssertionError: assert 'hello wor!!' == 'hello world' - hello world ? ^^ + hello wor!! ? ^^"
+    },
+    "310-1": {
+      "review_key": "8d10c034e74032133304697daf1dbf8976c68288c6f462dc2f4a5659bbb337c5",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_truncate_boundary",
+        "test_exact_length_zero_leeway_not_truncated",
+        "assertion"
+      ],
+      "test_line": 11,
+      "source_line": 911,
+      "reason": "10 个字符的输入配上长度 10 和零余量，末三位被替换为省略号，违反等长不截断的要求。",
+      "message": "AssertionError: assert 'abcdefg...' == 'abcdefghij' - abcdefghij + abcdefg..."
+    },
+    "311-2": {
+      "review_key": "5c8bd09301dbdee7c28c00a05ca4d98d9658bc1e63f2eaedb5318331234bd2d1",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_truncate_exact_length",
+        "test_exceeding_length_zero_leeway_killwords_is_truncated",
+        "assertion"
+      ],
+      "test_line": 41,
+      "source_line": 911,
+      "reason": "总长度限制为 11，扣掉 3 位省略号只可留 8 位。测试写出的预期长度为 12，超出限制。",
+      "message": "AssertionError: assert 'foo bar ...' == 'foo bar b...' - foo bar b... ? - + foo bar ..."
+    },
+    "313-1": {
+      "review_key": "7af11bb43c3f80d3ecdff653a0994c65b5bdff170649b320febb3c4d7e6ad872",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero",
+        "test_sum_attribute_zero_lists",
+        "exception:TypeError"
+      ],
+      "test_line": 17,
+      "source_line": 1333,
+      "reason": "输入三组列表，取首项应计算 5 加 7 加 9 得 21。实际尝试把整数和列表相加，说明下标 0 被忽略。",
+      "message": "TypeError: unsupported operand type(s) for +: 'int' and 'list'"
+    },
+    "315-2": {
+      "review_key": "d339f62b2fb04579302cff9e520a9ae6b26253776a8904db6dd8b7b2935b662b",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_sum_attribute_zero",
+        "test_attribute_zero_selects_first_element",
+        "exception:TypeError"
+      ],
+      "test_line": 12,
+      "source_line": 1333,
+      "reason": "指定属性 0 后本应选取首项得到 6，实际在整数与元组求和时崩溃。异常与被改动的属性选择分支一致。",
+      "message": "TypeError: unsupported operand type(s) for +: 'int' and 'tuple'"
+    },
+    "316-1": {
+      "review_key": "7b17d4be9a23b640ee6284d26ab89840cccf0b254391fee50a7c5b863c316bd0",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_escape_subclass",
+        "test_escape_on_different_subclasses[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 41,
+      "source_line": 237,
+      "reason": "两个自定义子类分别调用 escape，首个结果就是基类 Markup。注入后少了恢复具体子类的步骤。",
+      "message": "AssertionError: assert <class 'markupsafe.Markup'> is MyMarkup + where <class 'markupsafe.Markup'> = type(Markup('a&amp;b'))"
+    },
+    "317-2": {
+      "review_key": "2ff12b4b4e67665a0ae691e002d30ee736b4bff8bdb6400008c77e12652a98d4",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_escape_subclass",
+        "test_subclass_escape_empty_string[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 237,
+      "reason": "空字符串也应返回调用者的子类，实际得到基类。这个用例不受特殊字符转义结果干扰。",
+      "message": "AssertionError: assert <class 'markupsafe.Markup'> is MyMarkup + where <class 'markupsafe.Markup'> = type(Markup(''))"
+    },
+    "318-2": {
+      "review_key": "706fcf06d6728d7c8fff51fbd9dec5304db50eaba09f1d66cd12b66fa4368e14",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_markup_escape_subclass",
+        "test_escape_all_special_chars_returns_subclass[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 34,
+      "source_line": 237,
+      "reason": "特殊字符输入触发子类类型丢失，返回基类。两轮文件内容相同但文件名不同，本次只按一条正式告警计。",
+      "message": "AssertionError: assert <class 'markupsafe.Markup'> is MyMarkup + where <class 'markupsafe.Markup'> = type(Markup('&amp;&gt;&lt;&#39;&#34;'))"
+    },
+    "320-2": {
+      "review_key": "50e38d194e37a5da72b3b90f9babe9b48b89c2b72394b487aa2aad16a82130f5",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_format_map_return_type_contract",
+        "test_format_map_escapes_plain_value_and_returns_markup[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 323,
+      "reason": "模板中的值已经正确转义，内容检查通过后发现返回类型是 str。能把类型缺陷与转义问题区分开。",
+      "message": "AssertionError: assert <class 'str'> is Markup + where <class 'str'> = type('<em>&lt;value&gt;</em>')"
+    },
+    "321-1": {
+      "review_key": "ca77f90706a9846559ca694ec5b13d4f0169d91aa6e6ee38b4a97250684d689d",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_format_map_returns_markup",
+        "test_format_map_escapes_substituted_value[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 14,
+      "source_line": 323,
+      "reason": "模板两侧的替换值已转义，字面与号保持原样。测试误把它也当成待转义的输入，类型本身正确。",
+      "message": "AssertionError: assert Markup('&lt;&&gt;') == '&lt;&amp;&gt;' - &lt;&amp;&gt; ? ---- + &lt;&&gt;"
+    },
+    "323-1": {
+      "review_key": "1647a75691d0686d87c761f706ebd3db0b779882684dcbe9ce8990e3d8911412",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_format_map_return_type",
+        "test_format_map_empty_template_returns_markup[markupsafe._native]",
+        "assertion"
+      ],
+      "test_line": 14,
+      "source_line": 323,
+      "reason": "空模板配空映射也必须返回 Markup，实际只是空字符串，直接命中封装返回类型缺失。",
+      "message": "AssertionError: assert False + where False = isinstance('', Markup)"
+    },
+    "324-2": {
+      "review_key": "78fadeda1e7f0a016163317b942c79e943b46433687347b6ccf421e3dce00cd1",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_long_word_width1",
+        "test_single_long_word_lines_are_one_char",
+        "assertion"
+      ],
+      "test_line": 17,
+      "source_line": 14,
+      "reason": "宽度 1 的 abcdef 被分成 ab、cd、ef，而应逐字符换行，直接显示了多取一个字符的错误。",
+      "message": "AssertionError: assert ['ab', 'cd', 'ef'] == ['a', 'b', 'c', 'd', 'e', 'f'] At index 0 diff: 'ab' != 'a' Right contains 3 more items, first extra item: 'd' Use -v to get more diff"
+    },
+    "326-1": {
+      "review_key": "b5a098979b9bfcfce2a9fe4d485774fcf79d3de54920418200184d30428a3cc9",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_textwrap_long_word_width_one",
+        "test_long_word_followed_by_short_word",
+        "exception:AttributeError"
+      ],
+      "test_line": 22,
+      "source_line": 14,
+      "reason": "即使给定行宽 1 和允许拆词，调用的仍是不存在的实例方法。失败由调用方式造成。",
+      "message": "AttributeError: 'TextWrapper' object has no attribute 'wrap_text'"
+    },
+    "327-1": {
+      "review_key": "4c4aa0fd2c5edb555a1b65fe321de456c4c9701f17c2cfb810314685c6488373",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "test_usage",
+      "witness": [
+        "tests.generated.test_textwrap_long_word",
+        "test_width_one_break_long_words_disabled_keeps_word",
+        "exception:AttributeError"
+      ],
+      "test_line": 20,
+      "source_line": 14,
+      "reason": "多个输入都因找不到 TextWrapper.wrap_text 报错。应区分模块函数和实例的 wrap 方法。",
+      "message": "AttributeError: 'TextWrapper' object has no attribute 'wrap_text'"
+    },
+    "329-1": {
+      "review_key": "46d7871019f45dffcc0fbb70158696c990f87e801f6ba7071b7dd952090e3505",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 18,
+      "source_line": 44,
+      "reason": "两行文字分别配置 I 与 S 的缩进，第二行错误地重复首行标识，和分支阈值改变一致。",
+      "message": "AssertionError: assert 'I: first\\nI: second' == 'I: first\\nS: second' I: first - S: second ? ^ + I: second ? ^"
+    },
+    "330-2": {
+      "review_key": "186f120d033f56a1b8b89e6b2ca3783e76bb0c7d1b76c2d2073d89b04ac9109e",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 18,
+      "source_line": 44,
+      "reason": "对连续两行执行缩进，第二行没有切换为续行前缀。可直接由第二行结果验证。",
+      "message": "AssertionError: assert 'I: first\\nI: second' == 'I: first\\nS: second' I: first - S: second ? ^ + I: second ? ^"
+    },
+    "331-2": {
+      "review_key": "125e95e6e2a24f149e18e726569ccdd13d4c9ad2d6d7ac3715f146c7341bd91c",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_textwrap_indent_only",
+        "test_second_line_uses_subsequent_indent",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 44,
+      "reason": "期望第二行为 SUB 前缀，返回结果仍是 INIT。注入版从第三行才开始切换缩进。",
+      "message": "AssertionError: assert 'INIT:first\\nINIT:second' == 'INIT:first\\nSUB:second' INIT:first - SUB:second + INIT:second"
+    },
+    "332-1": {
+      "review_key": "2bf3cddb031f0b716fdea4ea4c210cd1f68d8a874f71af55923bf7162348b4b4",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_verify_signature_malformed",
+        "test_malformed_base64_signature_rejected[a]",
+        "assertion"
+      ],
+      "test_line": 26,
+      "source_line": 231,
+      "reason": "参数化用例中有同一条输入在两版分别得到拒绝与接受，验证的是公开接口的布尔契约。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'value', b'a') + where verify_signature = <itsdangerous.signer.Signer object at 0x72d8c57f2570>.verify_signatu"
+    },
+    "334-2": {
+      "review_key": "0218fee9705b7ea4b4e59a1e09288eb514bab0d39f224aea1950175b24078966",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_signer_verify_signature_malformed",
+        "test_verify_signature_malformed_base64_rejected[a]",
+        "assertion"
+      ],
+      "test_line": 40,
+      "source_line": 231,
+      "reason": "直接检查格式错误时的拒绝结果即可复现。该判断无需依赖额外异常包装行为。",
+      "message": "AssertionError: assert True is False + where True = verify_signature(b'payload', b'a') + where verify_signature = <itsdangerous.signer.Signer object at 0x7e989f9e1940>.verify_signa"
+    },
+    "337-1": {
+      "review_key": "eb38af5e3b6f5da601a63a76196a70b373122da0787b995160cfc3471fce8809",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_do_indent",
+        "test_empty_string_with_first_still_no_indent",
+        "assertion"
+      ],
+      "test_line": 13,
+      "source_line": 867,
+      "reason": "first=True 明确要求缩进首行，测试反而要求空首行维持原样。此结果不能说明默认参数错误。",
+      "message": "AssertionError: assert ' ' == '' Strings contain only whitespace, escaping them using repr() - '' + ' '"
+    },
+    "340-1": {
+      "review_key": "4b686cecd38c0788f584e8e6502e85489eed8afe134d5a239b6e8d0610d1135b",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_str_too_few_args_does_not_raise",
+        "exception:TypeError"
+      ],
+      "test_line": 24,
+      "source_line": 1600,
+      "reason": "两个占位符配单个值的示例触发 TypeError，目标是遇到这种参数不匹配也能得到字符串。",
+      "message": "TypeError: not enough arguments for format string"
+    },
+    "342-1": {
+      "review_key": "1c26189ff8da1eae32ff20320d34f10564d72e69417c27b716a9d7d437e71a89",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_parser_error_str",
+        "test_parser_error_is_value_error_and_printable",
+        "assertion"
+      ],
+      "test_line": 53,
+      "source_line": 1600,
+      "reason": "将 repr 的展示形式与 str 混为一谈，另一个样例还只允许回退到裸格式串。参考版实际可打印。",
+      "message": "assert 'unconverted data remains: xyz' in \"ParserError('unconverted data remains: %s', 'xyz')\" + where \"ParserError('unconverted data remains: %s', 'xyz')\" = repr(ParserError('unco"
+    },
+    "345-1": {
+      "review_key": "dec9f4da561c2a37633df2a3a7bf5c3d4ca28f70455dd2a808bf4c73583f2894",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_hmac_empty_message",
+        "test_empty_message_matches_stdlib_hmac[-openssl_sha1]",
+        "assertion"
+      ],
+      "test_line": 15,
+      "source_line": 63,
+      "reason": "同一空消息和同一配置在标准库与注入版得到不同结果，参考版通过对应断言，命中空输入语义。",
+      "message": "AssertionError: assert b';\\xedi\\xf1\\...94X\\x19oY\\xae' == b'\\xfb\\xdb\\x1...b7cpi\\x0e\\x1d' At index 0 diff: b';' != b'\\xfb' Use -v to get more diff"
+    },
+    "347-2": {
+      "review_key": "b6ba708941b648a9ebd36315c2343b45e3d6b497a44ded49d07027f0f482a3f4",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_hmac_empty_message",
+        "test_empty_message_matches_standard_hmac[openssl_sha1-\\x00]",
+        "assertion"
+      ],
+      "test_line": 17,
+      "source_line": 63,
+      "reason": "选用直接与标准库核对空消息返回值的用例，避免只凭两次输出互异作判断。注入结果与独立预期不一致。",
+      "message": "AssertionError: assert b';\\xedi\\xf1\\...94X\\x19oY\\xae' == b'\\xfb\\xdb\\x1...b7cpi\\x0e\\x1d' At index 0 diff: b';' != b'\\xfb' Use -v to get more diff"
+    },
+    "348-1": {
+      "review_key": "ec00143082b1536d226abe372a510a0d508212a8f0c15e2bf30f6a62e3e26bba",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac_of_empty_message",
+        "assertion"
+      ],
+      "test_line": 22,
+      "source_line": 217,
+      "reason": "改用显式配置的样例仍将带填充的辅助结果当作标准，和库返回格式不一致，未测出目标差异。",
+      "message": "AssertionError: assert b'FTwStzAJwQY...jX5NNNdcf7nig' == b'FTwStzAJwQY...X5NNNdcf7nig=' Use -v to get more diff"
+    },
+    "349-1": {
+      "review_key": "f311a86dfcd9ff0aa0369dd8cf60b74d7d4d9a5d85b34868e0f4325d9a8d6936",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac[openssl_sha1]",
+        "assertion"
+      ],
+      "test_line": 25,
+      "source_line": 217,
+      "reason": "参数化预期使用保留末尾填充的编码器，参考接口采用另一输出约定。辅助函数造成可见的格式差异。",
+      "message": "AssertionError: assert b'h-OCQVuKqzNB_43szLGrBDqhDrk' == b'h-OCQVuKqzN...szLGrBDqhDrk=' Use -v to get more diff"
+    },
+    "350-1": {
+      "review_key": "b4244e203dd1a3b4523ddc332ab572f88e67679e04645ef55a305813a57d1247",
+      "queue": "blocked",
+      "verdict": "false_alarm",
+      "cause": "wrong_expectation",
+      "witness": [
+        "tests.generated.test_signer_empty_signature",
+        "test_empty_bytes_signature_matches_hmac_of_empty_message",
+        "assertion"
+      ],
+      "test_line": 24,
+      "source_line": 217,
+      "reason": "用例把库返回值当作带填充的标准表示，比较和附加解码都受此假设影响。不能据此认定空消息行为出错。",
+      "message": "AssertionError: assert b'b4-og8DGknlZ-AXdHwT5DOiFoFs' == b'b4-og8DGknl...dHwT5DOiFoFs=' Use -v to get more diff"
+    },
+    "352-1": {
+      "review_key": "1461a97b0ff47974f1b1e4824656ea375bc842c483c799b47e9efd15be07d52c",
+      "queue": "exception",
+      "verdict": "supported",
+      "cause": "requirement_exception",
+      "witness": [
+        "tests.generated.test_validate_fromutc_inputs",
+        "test_mismatched_tzinfo_raises_value_error_and_skips_conversion",
+        "exception:TypeError"
+      ],
+      "test_line": 40,
+      "source_line": 142,
+      "reason": "时间已携带另一时区，要求以 ValueError 拒绝。注入版抛 TypeError，说明异常契约确实被改变。",
+      "message": "TypeError: dt.tzinfo is not self"
+    },
+    "358-1": {
+      "review_key": "a10e135e5a9e35fe0bcfaa0857733046d369b659e9c8d436c4bdc4d65d6b1cc5",
+      "queue": "alert",
+      "verdict": "supported",
+      "cause": "requirement_assertion",
+      "witness": [
+        "tests.generated.test_bad_header_original_error",
+        "test_bad_header_preserves_original_error_object",
+        "assertion"
+      ],
+      "test_line": 6,
+      "source_line": 89,
+      "reason": "即使同时提供头信息和负载，也应保留原异常对象。实际字段为 None，直接违反保留原始异常的要求。",
+      "message": "AssertionError: assert None is ValueError('malformed header') + where None = BadHeader('bad header').original_error"
+    }
+  }
+}

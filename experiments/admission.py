@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 import uuid
 
+from execution.proposals import checked_path
 from experiments.project_tasks import load_project_admission
 from experiments.runner import run_experiment
 from models.adapter import Budget, Config, ModelClient
 from repair.fixtures import PROJECT_ROOT
+from repository.project_info import read_project_info
 
 
 def load_case():
@@ -53,10 +55,15 @@ def main():
     args.export.parent.mkdir(parents=True,exist_ok=True)
     with args.export.open('x',encoding='utf-8') as stream:
         json.dump(report,stream,indent=2)
+    project_info = ()
     if args.call and any(g != 'B0' for g in groups) and not cancelled():
         try:
             client=ModelClient(replace(Config.from_env(PROJECT_ROOT/'.env'),model=args.model),
                                Budget(PROJECT_ROOT/'artifacts/model-budget.json',max_attempts=None),thinking_mode='disabled')
+            # load_case has already validated the catalog, checkout and project identity.
+            # Capture the same read-only material for every new generation and repair.
+            root = checked_path(PROJECT_ROOT, 'reference/p08/' + provenance['project']['id'])
+            project_info = read_project_info(root)
             if client.config.model not in client.list_models():
                 raise ValueError('model not authorized')
         except (ValueError,OSError):
@@ -87,7 +94,8 @@ def main():
         else:
             current=client
         result=run_experiment(case,validation,group=group,client=current,image_id=args.image_id,
-                              artifact_root=args.artifacts,cancelled=cancelled)
+                              artifact_root=args.artifacts,cancelled=cancelled,
+                              project_info=project_info if group != 'B0' else ())
         report['groups'].append(result)
         report['status']=result['status']
         if saved and group!='B0' and result['status']=='verified':

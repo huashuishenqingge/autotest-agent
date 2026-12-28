@@ -253,7 +253,8 @@ def run_tests(root: Path, repository: Repository, *, image_id: str,
     artifacts = tuple(f'{run_id}/{name}' for name in ('log.txt', 'junit.xml', 'manifest.json', 'run.json'))
     if (directory / 'coverage.json').is_file():
         artifacts += (f'{run_id}/coverage.json',)
-    run = classify_result(run_id, digest, code, xml, timed_out=timed_out, artifacts=artifacts)
+    run = classify_result(run_id, digest, code, xml, timed_out=timed_out, artifacts=artifacts,
+                          image_id=image_id, manifest=manifest, test_targets=test_targets)
     if not cleanup_ok and run.successful:
         run = classify_result(run_id, digest, 125, b'', artifacts=artifacts)
     (directory / 'manifest.json').write_text(json.dumps({

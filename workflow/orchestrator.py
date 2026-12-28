@@ -20,6 +20,7 @@ from repair.fixtures import PROJECT_ROOT, load_cases, write_files
 from repair.session import run_repair_session
 from repository.context import build_context
 from repository.parser import parse_repository
+from repository.project_info import project_info_from_files
 from workflow.journal import Journal
 from workflow.state import FailureKind, Phase
 from evaluation.coverage import summarize
@@ -152,6 +153,9 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
             write_files(root, case['sources'])
             write_files(root, case['original_tests'])
             snapshot = parse_repository(root, project_id=case['id'])
+            if 'project_files' in case:
+                # No file from validation or the agent's own repository is consulted.
+                snapshot = replace(snapshot, project_info=project_info_from_files(case['project_files']))
             if snapshot.issues:
                 return stop('parse_failed', FailureKind.PARSE_ERROR)
             # Previously generated tests are excluded by the static parser's
@@ -175,16 +179,21 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
                 requirements += ('Coverage hints for the current source (behavior remains governed by independent requirements): '
                                  + json.dumps(record['coverage']['baseline']['files']),)
             bundle = build_context(snapshot, task_id=task_id, requirements=requirements,
-                                   targets=tuple(case['sources']))
+                                   targets=tuple(case.get('generation_targets', case['sources'])))
             request = replace(bundle.request, repository=repo)
             checkpoint()
             generator, repairer = {
                 'null_type': (NullTypeGenerator, NullTypeRepairer),
                 'exception_handling': (ExceptionGenerator, ExceptionRepairer),
             }.get(case.get('defect_type'), (Generator, None))
-            agent = generator(client)
+            # The reviewed fixtures explicitly include the full visible suite,
+            # including inherited feedback tests excluded by parser heuristics.
+            visible_tests = tuple(case['original_tests'].items())
+            bundle = replace(bundle, request=request, related_tests=visible_tests)
+            agent = generator(client, context_bundle=bundle)
             record['generation_prompt_version'] = agent.prompt_version
-            output = agent.generate(request, related_tests=tuple(case['original_tests'].items()))
+            output = agent.generate(request, related_tests=visible_tests)
+            record['generation_context_audit'] = agent.context_audit
             record['generation_transport_metadata'] = getattr(client, 'last_metadata', None)
             record['generation'] = asdict(output)
             record['generation_diagnostic'] = agent.last_diagnostic
@@ -236,28 +245,20 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
             generated_repo = replace(full_repo, test_files=tuple(f.path for f in output.files))
             detected = execute(root, generated_repo, 'generated-only')
             record['generated_only'] = asdict(detected)
-            if not detected.cleanup_ok or not detected.run.failure or detected.run.failure.kind != FailureKind.TEST_ASSERTION:
+            if not detected.cleanup_ok or not detected.run.repairable_assertion:
                 return stop('not_detected' if detected.run.successful else 'generation_execution_failed',
                             FailureKind.TEST_GENERATION)
             full = execute(root, full_repo, 'full-before')
             record['full_before'] = asdict(full)
             journal.tested(full.run)
-            if not full.cleanup_ok or not full.run.failure or full.run.failure.kind != FailureKind.TEST_ASSERTION:
+            if not full.cleanup_ok or not full.run.repairable_assertion:
                 return stop('full_suite_not_repairable', FailureKind.ENVIRONMENT)
-
-            def repair_event(event, *values):
-                if event == 'current_failure':
-                    journal.observed_failure(values[0])
-                elif event == 'proposal':
-                    journal.accept(*values)
-                elif event == 'tested':
-                    journal.tested(values[0])
 
             repair = run_repair_session(root, full_repo, original_tests=repo.test_files,
                 requirements=tuple(case['requirements']), holdout_tests=tuple(validation['holdout_tests'].items()),
                 client=client, image_id=image_id, artifact_root=directory / 'repair',
-                repairer_factory=repairer,
-                task_id=task_id, event_hook=repair_event, cancelled=cancelled)
+                repairer_factory=repairer, project_info=bundle.project_info, prior_failure=full,
+                task_id=task_id, event_hook=journal.repair_event, cancelled=cancelled)
             record['repair'] = repair
             checkpoint()
             if repair['status'] != 'verified':
@@ -267,12 +268,9 @@ def run_case(case, validation, *, client, image_id, artifact_root, cancelled=lam
             record['coverage']['repaired-visible'] = summarize(json.loads(coverage_path.read_text()), repo.source_files) if coverage_path.exists() else None
             if case.get('require_coverage') and (not record['coverage']['full-before'] or not record['coverage']['repaired-visible']):
                 return stop('coverage_unavailable', FailureKind.ENVIRONMENT)
-            from workflow.state import TestRun
-            independent = repair['independent_validation']['run']
-            journal.verify(TestRun(independent['run_id'], independent['snapshot_digest'], 0,
-                                   independent['passed'], 0, 0, independent['skipped']),
-                           visible_sources=_source_hashes(last_visible, repo.source_files),
-                           independent_sources=_source_hashes(repair['independent_validation'], repo.source_files))
+            independent = repair['independent_validation']
+            journal.verify_repair(independent['run'], visible_sources=_source_hashes(last_visible, repo.source_files),
+                                  independent_sources=_source_hashes(independent, repo.source_files))
             record['status'] = 'verified'
             return record
     except Cancelled:

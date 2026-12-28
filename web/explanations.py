@@ -180,11 +180,14 @@ def explain(detail):
             else: semantic='独立语义审查尚不确定，不计入确认修复。'
         repairs.append({'attempt':item['attempt'],'change':change,'semantic':semantic})
     if record['group']=='B0': conclusion='这是原测试基线，没有调用模型，也没有生成或修复提案。'
-    elif record['status']=='verified' and record['semantic']=='confirmed': conclusion='这条记录既通过完整技术验证，也获得最终补丁的独立语义确认。'
+    elif record['status']=='verified' and record['semantic']=='confirmed': conclusion='这条记录通过了当时的技术验证，最终补丁也通过了独立语义复核。'
     elif record['status']=='verified': conclusion='虽然技术测试通过，但最终补丁未获得语义确认，不能算修复成功。'
     elif record['status']=='generation_failed' and generation_issue: conclusion=generation_issue
     elif record['status']=='repair_not_reproducible' and not saved['repair']: conclusion='修复前复现门槛未通过，没有请求模型修复，没有修复补丁；这不等于模型已经尝试修复但失败。'
     else: conclusion='本条未完成经过确认的修复；请结合生成、执行和语义记录看失败发生在哪一步。'
+    final = (activity.get('repair') or {}).get('independent_validation')
+    if final and final.get('skipped'):
+        conclusion += f"最终独立验证有 {final['passed']} 项通过，{final['skipped']} 项跳过。结论仅覆盖实际运行的测试。"
     return {'notice':'以下中文讲解依据冻结需求、实际输出和验证记录编写，不是模型原文，也不是英文回复的逐字翻译；不作为新增正确性证据。',
         'task_title':title,'expected_behavior':expected,'example':example,
         'generation':generations,'repair':repairs,'conclusion':conclusion,

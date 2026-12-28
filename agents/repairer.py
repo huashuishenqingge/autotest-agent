@@ -2,10 +2,11 @@
 import ast
 from dataclasses import asdict, dataclass
 import hashlib
-import json
 import re
 
 from models.adapter import ModelError, strict_json
+from repository.project_info import ProjectInfo
+from repository.prompt_context import prompt_with_audit
 from workflow.state import (Failure, FailureKind, FileProposal, RepairInput,
                             RepairOutput, validate_proposal)
 from workflow.state import relative_path
@@ -31,6 +32,7 @@ class RepairContext:
     source_hashes: tuple[tuple[str, str], ...]
     visible_tests: tuple[tuple[str, str], ...]
     support_hashes: tuple[tuple[str, str], ...] = ()
+    project_info: tuple[ProjectInfo, ...] = ()
 
 
 def context_digest(sources, tests, support_hashes=()):
@@ -48,7 +50,7 @@ def context_digest(sources, tests, support_hashes=()):
 
 def _validate_context(request: RepairInput, context: RepairContext):
     if (type(request.attempt) is not int or not 1 <= request.attempt <= min(3, request.policy.max_fix_attempts)
-            or request.failed_run.failure is None or request.failed_run.failure.kind != FailureKind.TEST_ASSERTION):
+            or not request.failed_run.repairable_assertion):
         raise ValueError('repair requires in-budget confirmed assertion failure')
     if not context.requirements or any(not isinstance(r, str) or not r.strip() for r in context.requirements):
         raise ValueError('independent requirements required')
@@ -66,7 +68,7 @@ def _validate_context(request: RepairInput, context: RepairContext):
         raise ValueError('failure evidence does not match current source and tests')
 
 
-def make_repair_messages(request: RepairInput, context: RepairContext, *, system=SYSTEM):
+def _repair_prompt(request: RepairInput, context: RepairContext, *, system=SYSTEM):
     _validate_context(request, context)
     hashes = dict(context.source_hashes)
     payload = {'task_id': request.task_id, 'base_revision': request.repository.revision,
@@ -76,11 +78,13 @@ def make_repair_messages(request: RepairInput, context: RepairContext, *, system
                     'numbered': '\n'.join(f'{i}: {line}' for i, line in enumerate(t.splitlines(), 1))}
                    for p, t in request.source_texts], 'visible_tests': context.visible_tests,
                'failed_run': asdict(request.failed_run), 'sanitized_log': request.sanitized_log}
-    messages = [{'role': 'system', 'content': system},
-                {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}]
-    if sum(len(m['content']) for m in messages) > 16000:
-        raise ValueError('repair prompt exceeds character budget')
-    return messages
+    selected = [(p, 'source', t) for p, t in request.source_texts]
+    selected.extend((p, 'test', t) for p, t in context.visible_tests)
+    return prompt_with_audit(system, payload, context.project_info, selected=selected)
+
+
+def make_repair_messages(request: RepairInput, context: RepairContext, *, system=SYSTEM):
+    return _repair_prompt(request, context, system=system)[0]
 
 
 def parse_repair(request: RepairInput, context: RepairContext, content: str):
@@ -127,13 +131,14 @@ class Repairer:
 
     def __init__(self, client, context: RepairContext):
         self.client, self.context = client, context
+        self.context_audit = None
         self.last_completion = None
         self.last_safe_candidate = None
 
     def repair(self, request: RepairInput):
-        self.last_completion = self.last_safe_candidate = None
+        self.last_completion = self.last_safe_candidate = self.context_audit = None
         try:
-            messages = make_repair_messages(request, self.context, system=self.system)
+            messages, self.context_audit = _repair_prompt(request, self.context, system=self.system)
             self.last_completion = self.client.complete(messages)
             candidate = strict_json(self.last_completion.content)
             ensure_safe = getattr(self.client, 'ensure_safe', None)

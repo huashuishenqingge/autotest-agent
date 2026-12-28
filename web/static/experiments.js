@@ -94,6 +94,7 @@ function drawSummary(data) {
 const drawer=el('experiment-detail');
 function hideDetail(){
   detailVersion++;if(drawer.open)drawer.close();
+  el('detail-project').hidden=true;
   el('detail-content').hidden=true;el('detail-download').hidden=true;
 }
 drawer.addEventListener('close',()=>{if(!drawer.open)detailVersion++;});
@@ -133,8 +134,10 @@ async function loadRecords() {
 function coverageText(value) { return value && value.total > 0 ? `${value.covered}/${value.total} · ${(100*value.covered/value.total).toFixed(2)}%` : 'N/A'; }
 function runText(value) {
   if (!value) return '未执行或未保存对应记录';
-  const verdict = value.exit_code===0 && value.passed>0 && value.failed===0 && value.errors===0 ? '通过' : value.failure_kind==='test_assertion' ? '断言失败' : '未通过';
-  return `${verdict} · ${value.passed}项通过 / ${value.failed}项失败 / ${value.errors}项错误`;
+  const passed = value.exit_code===0 && value.passed>0 && value.failed===0 && value.errors===0 && value.cleanup_ok;
+  const verdict = passed ? (value.skipped ? '按历史规则通过' : '通过') : value.failure_kind==='test_assertion' ? '断言失败' : '未通过';
+  const skipped = Number.isInteger(value.skipped) ? `${value.skipped} 项跳过` : '跳过数未记录';
+  return `${verdict} · ${value.passed} 项通过 / ${value.failed} 项失败 / ${value.errors} 项错误 / ${skipped}`;
 }
 function drawChineseGuide(data) {
   const guide=data.explanation,host=el('detail-chinese');host.replaceChildren();
@@ -226,6 +229,7 @@ async function showDetail(slot) {
   const version = ++detailVersion;
   if(!drawer.open)drawer.showModal();
   el('detail-title').textContent='记录详情';
+  el('detail-project').hidden = true;
   el('detail-content').hidden = true; el('detail-download').hidden = true;
   el('detail-summary').textContent = '正在读取本条实验…';
   try {
@@ -236,6 +240,8 @@ async function showDetail(slot) {
     drawChineseGuide(data);
     drawSavedResponses(data);
     drawModelActivity(data);
+    el('detail-project').href='/projects?task='+encodeURIComponent(r.task_id);
+    el('detail-project').hidden=false;
     el('detail-summary').textContent = `${r.project_id} · ${r.group} · 第${r.repeat}次 · ${statusNames[r.status]} · ${semanticNames[r.semantic]}\n记录 ${slot}`;
     el('detail-download').href = `/api/experiments/records/${slot}/download`; el('detail-download').hidden = false;
     el('detail-requirements').textContent = `${data.project.id} ${data.project.tag}\n提交 ${data.project.commit}\n${data.target.path} :: ${data.target.qualified_name}\n\n${data.requirements.join('\n')}\n\n需求出处\n${data.requirement_sources.map(s=>`${s.path}:${s.start_line}-${s.end_line}\n${s.excerpt}`).join('\n\n')}`;

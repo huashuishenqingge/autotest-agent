@@ -139,9 +139,11 @@ async function checkRecorded(page) {
   await page.selectOption('#filter-status','generation_failed');await waitText(page,'#record-count','125 条');
   await page.selectOption('#filter-status','verified');await waitText(page,'#record-count','66 条');
   await page.locator('#model-example').click();await waitText(page,'#detail-chinese','0点');
+  await waitText(page,'#detail-chinese','64 项跳过');
   await page.locator('#saved-replies details').filter({hasText:'实际返回的完整 JSON'}).first().locator('summary').click();
   await waitText(page,'#saved-replies','test_hour_zero');
   await page.locator('#tab-activity').click();assert.equal(await page.locator('#model-call-rows tr').count(),2);
+  await waitText(page,'#model-activity','64 项跳过');
   await page.keyboard.press('Escape');
   await page.locator('#reject-example').click();
   await waitText(page,'#detail-summary','不符合语义');

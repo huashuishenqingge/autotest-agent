@@ -1,19 +1,22 @@
 @startuml
+skinparam defaultFontName Microsoft YaHei
 left to right direction
-actor 开发者
-actor 评估者
-actor 模型服务
-actor Docker引擎
-rectangle AutoTestAgent {
- usecase 提交固定任务
- usecase 查询取消下载
- usecase 生成测试和修复提案
- usecase 执行与验证
- usecase 查看历史实验和模型回复
+actor "开发者" as Dev
+actor "评估者" as Auditor
+actor "模型服务" as Model
+actor "Docker" as Engine
+rectangle "AutoTest Agent" {
+ usecase "提交固定任务" as Submit
+ usecase "查询、取消与下载" as Manage
+ usecase "预览本地 ZIP" as Preview
+ usecase "生成提案" as Plan
+ usecase "执行验证" as Run
+ usecase "复核补丁和实验记录" as Check
 }
-开发者 -- 提交固定任务
-开发者 -- 查询取消下载
-评估者 -- 查看历史实验和模型回复
-模型服务 -- 生成测试和修复提案
-Docker引擎 -- 执行与验证
+Dev -- Submit
+Dev -- Manage
+Dev -- Preview
+Auditor -- Check
+Plan -- Model
+Run -- Engine
 @enduml

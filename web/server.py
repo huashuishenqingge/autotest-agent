@@ -10,18 +10,24 @@ import re
 import secrets
 import socket
 import sqlite3
+import subprocess
 import threading
 import time
 from urllib.parse import urlsplit, parse_qs
 import uuid
 
 from repair.fixtures import PROJECT_ROOT
+from web import preview, projects
 from web.cases import (CATALOG_VERSION, demo_example, public_catalog, public_result,
                        reviewed_tasks, workflow_inputs)
 
 STATIC = Path(__file__).parent / 'static'
 STATIC_ROUTES = {
     '/': ('index.html', 'text/html'),
+    '/projects': ('projects.html', 'text/html'),
+    '/projects.js': ('projects.js', 'text/javascript'),
+    '/project-runs.js': ('project-runs.js', 'text/javascript'),
+    '/projects.css': ('projects.css', 'text/css'),
     '/experiments': ('experiments.html', 'text/html'),
     '/app.js': ('app.js', 'text/javascript'),
     '/experiments.js': ('experiments.js', 'text/javascript'),
@@ -54,8 +60,8 @@ class Store:
         finally:
             db.close()
 
-    def create(self, case_id, mode):
-        task_id = uuid.uuid4().hex
+    def create(self, case_id, mode, *, task_id=None):
+        task_id = task_id or uuid.uuid4().hex
         now = time.time()
         with self.connect() as db:
             db.execute('INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?)',
@@ -78,16 +84,26 @@ class Store:
         return [self.get(i) for i in ids]
 
     def summaries(self, limit=25, offset=0, *, mode=None):
-        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or offset < 0:
+        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or not 0 <= offset < 2**63:
             raise ValueError('invalid pagination')
         with self.connect() as db:
             db.row_factory = sqlite3.Row
-            rows = db.execute('SELECT id,case_id,mode,status,cancel,created,updated FROM tasks '
-                              'WHERE (? IS NULL OR mode=?) ORDER BY created DESC,id DESC LIMIT ? OFFSET ?',
-                              (mode, mode, limit, offset)).fetchall()
+            # Inspect only failed project rows, one at a time. Summaries never
+            # expose result bodies, tests or patches.
+            rows = db.execute("SELECT id,case_id,mode,status,cancel,created,updated, "
+                              "CASE WHEN mode='project' AND status='failed' THEN result END AS failed_result "
+                              "FROM tasks WHERE (? IS NULL OR mode=?) ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",
+                              (mode, mode, limit, offset))
+            tasks = []
+            for row in rows:
+                task = dict(row)
+                failed = task.pop('failed_result')
+                if failed and projects.interrupted(dict(task, result=json.loads(failed))):
+                    task['execution_interrupted'] = True
+                tasks.append(task)
             total = db.execute('SELECT COUNT(*) FROM tasks WHERE (? IS NULL OR mode=?)',
                                (mode, mode)).fetchone()[0]
-        return {'tasks': [dict(row) for row in rows], 'total': total, 'limit': limit, 'offset': offset}
+        return {'tasks': tasks, 'total': total, 'limit': limit, 'offset': offset}
 
     def active_count(self):
         with self.connect() as db:
@@ -103,14 +119,20 @@ class Store:
             db.execute("UPDATE tasks SET cancel=1, status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,updated=? WHERE id=? AND status NOT IN ('succeeded','failed','cancelled','interrupted')", (time.time(), task_id))
         return self.get(task_id)
 
-    def claim(self, *, mode=None):
+    def claim(self, *, mode=None, include_projects=False):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            row = db.execute("SELECT id FROM tasks WHERE status='queued' AND (? IS NULL OR mode=?) "
-                             "ORDER BY created LIMIT 1", (mode, mode)).fetchone()
+            row = db.execute("SELECT id FROM tasks WHERE status='queued' AND (? IS NULL OR mode IN (?,?)) "
+                             "ORDER BY created, id LIMIT 1", (mode, mode, 'project' if include_projects else None)).fetchone()
             if row:
                 db.execute("UPDATE tasks SET status='running',updated=? WHERE id=?", (time.time(), row[0]))
         return self.get(row[0]) if row else None
+
+    def project_stage(self, task_id, label):
+        with self.connect() as db:
+            db.execute("UPDATE tasks SET result=?,updated=? WHERE id=? AND mode='project' "
+                       "AND status='running' AND cancel=0",
+                       (json.dumps({'stage': label}), time.time(), task_id))
 
     def finish(self, task_id, result, *, interrupted=False):
         # Serializing a real result can take long enough for cancellation to
@@ -214,8 +236,20 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
     return run
 
 
+class ProjectError(ValueError):
+    def __init__(self, status, message):
+        self.status = status
+        super().__init__(message)
+
+
 class Application:
-    def __init__(self, store, *, mode='demo', runner=None):
+    def __init__(self, store, *, mode='demo', runner=None, project_runner=None, archive=None):
+        if project_runner is not None and mode != 'real':
+            raise ValueError('project runs require real mode')
+        if archive is not None and mode != 'evidence':
+            raise ValueError('project acceptance history is read-only')
+        self.archive = archive
+        self.project_runner = project_runner
         self.store = store
         self.mode = mode
         self.runner = runner if runner is not None or mode != 'demo' else demo_runner
@@ -225,6 +259,8 @@ class Application:
         self.stop = threading.Event()
         self.thread = None
         self.submit_lock = threading.Lock()
+        # Bound memory while receiving archives, before the parser starts.
+        self.upload_slots = threading.BoundedSemaphore(2)
 
     def submit(self, body):
         if self.mode == 'evidence':
@@ -238,19 +274,48 @@ class Application:
                 raise ValueError('任务队列已满')
             return self.store.create(body['case_id'], self.mode)
 
-    def get(self, task_id):
+    def submit_project(self, body):
+        if not self.project_runner:
+            raise ProjectError(403, '当前服务未启用项目实跑。')
+        if (not isinstance(body, dict) or set(body) != {'request_id', 'project_id', 'task_id'}
+                or not all(isinstance(value, str) for value in body.values())
+                or not re.fullmatch('[a-f0-9]{32}', body['request_id'])):
+            raise ProjectError(400, '请提交一个已审核的目标和有效请求编号。')
+        if not any(p['id'] == body['project_id'] and t['id'] == body['task_id']
+                   for p in projects.catalog() for t in p['tasks']):
+            raise ProjectError(400, '项目与任务不匹配，请重新选择。')
+        # The service exclusively leases this database. A single lock protects
+        # look-up, capacity and insert. The primary key survives restarts.
+        identity = uuid.uuid5(uuid.NAMESPACE_URL, projects.VERSION + '/' + body['request_id']).hex
+        with self.submit_lock:
+            if self.stop.is_set():
+                raise ProjectError(503, '服务正在关闭。')
+            try:
+                previous = self.store.get(identity)
+            except KeyError:
+                if self.store.active_count() >= 10:
+                    raise ProjectError(429, '任务队列已满，请稍后再试。')
+                return self.store.create(body['task_id'], 'project', task_id=identity)
+            if previous['mode'] != 'project' or previous['case_id'] != body['task_id']:
+                raise ProjectError(409, '同一请求编号已用于其他目标。')
+            return previous
+
+    def get(self, task_id, *, project=False):
+        if project and self.archive:
+            return self.archive.by_id[task_id]
         task = self.store.get(task_id)
-        if task['mode'] != self.mode:
+        if ((project and not self.project_runner)
+                or task['mode'] != ('project' if project else self.mode)):
             raise KeyError(task_id)
         return task
 
-    def cancel(self, task_id):
+    def cancel(self, task_id, *, project=False):
         # An outstanding HTTP request must not mutate the database after the
         # worker has stopped or the data directory has changed hands.
         with self.submit_lock:
             if self.mode == 'evidence' or self.stop.is_set():
                 raise ValueError('task cancellation unavailable')
-            self.get(task_id)
+            self.get(task_id, project=project)
             return self.store.cancel(task_id)
 
     def start(self):
@@ -261,17 +326,23 @@ class Application:
 
     def work(self):
         while not self.stop.is_set():
-            task = self.store.claim(mode=self.mode)
+            task = self.store.claim(mode=self.mode, include_projects=bool(self.project_runner))
             if task is None:
                 self.stop.wait(.15)
                 continue
             try:
-                result = self.runner(task, lambda: self.stop.is_set() or bool(self.store.get(task['id'])['cancel']))
+                def cancelled():
+                    return self.stop.is_set() or bool(self.store.get(task['id'])['cancel'])
+                if task['mode'] == 'project':
+                    result = self.project_runner(task, cancelled,
+                                                 progress=lambda label: self.store.project_stage(task['id'], label))
+                else:
+                    result = self.runner(task, cancelled)
                 # Output bound applies before database persistence and download.
                 if len(json.dumps(result).encode()) > 4_000_000:
                     raise ValueError('result too large')
             except Exception:
-                result = {'status': 'failed', 'evidence': self.mode,
+                result = {'status': 'failed', 'evidence': 'real-project' if task['mode'] == 'project' else self.mode,
                           'error': '任务执行失败，请检查本机模型配置、镜像和执行产物。异常原文未公开。'}
             self.store.finish(task['id'], result, interrupted=self.stop.is_set())
 
@@ -302,20 +373,50 @@ def handler(app):
             self.send_header('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
             if download:
                 self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ConnectionError, TimeoutError):
+                # Closing a tab can race a poll or a persisted submission.
+                # Never turn a failed delivery into a second, misleading 400.
+                self.close_connection = True
+                return
+            if status >= 400 and getattr(self, 'unread_body', 0):
+                self.discard_after_error()
+
+        def discard_after_error(self):
+            # The rejection is final. Deliver it before discarding any bytes.
+            # Closing a socket with pending inbound data can reset it on Windows.
+            self.close_connection = True
+            remaining = min(self.unread_body, preview.MAX_UPLOAD + 1)
+            deadline = time.monotonic() + .5
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                while remaining:
+                    budget = deadline - time.monotonic()
+                    if budget <= 0:
+                        break
+                    self.connection.settimeout(budget)
+                    block = self.rfile.read1(min(65536, remaining))
+                    if not block:
+                        break
+                    remaining -= len(block)
+            except OSError:
+                pass  # The client may have already closed its side.
 
         def boundary(self, write=False):
             expected = f'127.0.0.1:{self.server.server_port}'
-            if self.headers.get('Host') != expected:
+            if self.headers.get_all('Host', []) != [expected]:
                 self.send(403, {'error': '仅允许本机地址'})
                 return False
-            origin = self.headers.get('Origin')
-            if origin is not None and origin != 'http://' + expected:
+            origins = self.headers.get_all('Origin', [])
+            if origins and origins != ['http://' + expected]:
                 self.send(403, {'error': '拒绝跨站请求'})
                 return False
             token = self.headers.get('X-Task-Token', '')
-            if write and (not token.isascii() or len(token) > 256 or not secrets.compare_digest(token, app.token)):
+            if write and (len(self.headers.get_all('X-Task-Token', [])) != 1 or not token.isascii()
+                          or len(token) > 256 or not secrets.compare_digest(token, app.token)):
                 self.send(403, {'error': '无效的任务令牌'})
                 return False
             return True
@@ -338,59 +439,120 @@ def handler(app):
                 return self.send(200, {'schema': 1, 'mode': app.mode, 'cases': app.cases,
                                        'case_catalog_version': CATALOG_VERSION, 'case_catalog': app.case_catalog,
                                        'token': app.token, 'can_submit': app.mode != 'evidence'})
-            if path == '/api/tasks':
+            if path == '/api/projects/sample.zip':
+                return self.send(200, preview.sample_zip(), 'application/zip', True, 'delivery-demo.zip')
+            if path == '/api/projects':
+                if urlsplit(self.path).query:
+                    return self.send(400, {'error': '项目清单不接受额外参数'})
+                try:
+                    catalog = projects.catalog()
+                except (KeyError, ValueError, OSError):
+                    return self.send(503, {'error': '清单核验失败，请检查五项目的固定版本记录。'})
+                page = {'schema': projects.VERSION, 'projects': catalog, 'enabled': bool(app.project_runner)}
+                if app.archive:
+                    page['archive'] = app.archive.index
+                return self.send(200, page)
+            project = path.startswith('/api/projects/runs')
+            if project and not (app.project_runner or app.archive):
+                return self.send(403, {'error': '当前服务未启用项目实跑。'})
+            if path in ('/api/tasks', '/api/projects/runs'):
                 try:
                     query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=2)
                     if set(query) - {'limit', 'offset'} or any(len(v) != 1 for v in query.values()):
                         raise ValueError('invalid query')
-                    return self.send(200, app.store.summaries(int(query.get('limit', ['25'])[0]),
-                                                              int(query.get('offset', ['0'])[0]), mode=app.mode))
+                    limit, offset = int(query.get('limit', ['25'])[0]), int(query.get('offset', ['0'])[0])
+                    if project and app.archive:
+                        return self.send(200, app.archive.summaries(limit, offset))
+                    return self.send(200, app.store.summaries(limit, offset, mode='project' if project else app.mode))
                 except ValueError:
                     return self.send(400, {'error': '分页参数无效'})
-            match = re.fullmatch(r'/api/tasks/([a-f0-9]{32})(/download)?', path)
+            match = re.fullmatch(r'/api/(?:tasks|projects/runs)/([a-f0-9]{32})(/download)?', path)
             if match:
+                if project and urlsplit(self.path).query:
+                    return self.send(400, {'error': '记录不接受额外参数'})
                 try:
-                    return self.send(200, app.get(match[1]), download=bool(match[2]))
+                    return self.send(200, app.get(match[1], project=project), download=bool(match[2]),
+                                     filename='project-' + match[1] + '.json' if project else 'task-result.json')
                 except KeyError:
                     return self.send(404, {'error': '任务不存在'})
             self.send(404, {'error': '地址不存在'})
 
-        def do_POST(self):
-            # Consume only a bounded body before returning an HTTP error. Closing
-            # with unread request bytes can reset the connection on Windows.
+        def read_body(self, size):
+            payload = bytearray()
+            deadline = time.monotonic() + 5
             try:
-                size = int(self.headers.get('Content-Length', '0'))
-                payload = b''
-                if 0 < size <= 4096:
-                    deadline = time.monotonic() + 5
-                    while len(payload) < size:
-                        remaining = deadline - time.monotonic()
-                        if remaining <= 0:
-                            raise TimeoutError('request body deadline exceeded')
-                        self.connection.settimeout(remaining)
-                        chunk = self.rfile.read1(size - len(payload))
-                        if not chunk:
-                            break
-                        payload += chunk
-            except (ValueError, OSError):
-                size, payload = 0, b''
+                while len(payload) < size:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return b''
+                    self.connection.settimeout(remaining)
+                    chunk = self.rfile.read1(min(65536, size - len(payload)))
+                    if not chunk:
+                        return b''
+                    self.unread_body -= len(chunk)
+                    payload += chunk
+            except OSError:
+                return b''
+            return bytes(payload)
+
+        def do_POST(self):
+            url = urlsplit(getattr(self, 'path', ''))
+            path = url.path
+            is_preview = path == '/api/projects/preview'
+            length = self.headers.get('Content-Length', '')
+            size = int(length) if re.fullmatch('[0-9]{1,16}', length) else 0
+            self.unread_body = size
+            # Drain small JSON requests to avoid a Windows reset on rejection.
+            # A ZIP can be much larger. Check access and capacity before reading it.
+            payload = self.read_body(size) if not is_preview and 0 < size <= 4096 else b''
             if not self.boundary(True):
                 return
             try:
-                if not 0 < size <= 4096 or self.headers.get('Content-Type') != 'application/json':
+                if path.startswith('/api/projects/'):
+                    if self.headers.get('Origin') != f'http://127.0.0.1:{self.server.server_port}':
+                        return self.send(403, {'error': '项目操作要求本机页面来源。'})
+                    if url.query or url.fragment:
+                        raise ValueError()
+                if (not size or 'Transfer-Encoding' in self.headers
+                        or len(self.headers.get_all('Content-Length', [])) != 1
+                        or len(self.headers.get_all('Content-Type', [])) != 1):
+                    raise ValueError()
+                if is_preview:
+                    if size > preview.MAX_UPLOAD:
+                        return self.send(413, {'error': '请选择不超过 4 MiB 的 ZIP。'})
+                    if self.headers.get('Content-Type') != 'application/zip':
+                        return self.send(400, {'error': '请以 ZIP 格式上传本地归档。'})
+                    if not app.upload_slots.acquire(blocking=False):
+                        return self.send(429, {'error': '当前预览较多，请稍后再试。'})
+                    try:
+                        payload = self.read_body(size)
+                        if len(payload) != size:
+                            return self.send(400, {'error': 'ZIP 未完整接收，请重新选择文件。'})
+                        result = preview.preview_zip(payload)
+                    except ValueError as exc:
+                        return self.send(400, {'error': str(exc)})
+                    finally:
+                        app.upload_slots.release()
+                    return self.send(200, result)
+                if self.headers.get('Content-Type') != 'application/json' or len(payload) != size:
                     raise ValueError()
                 from models.adapter import strict_json
                 body = strict_json(payload.decode('utf-8'))
-                path = urlsplit(self.path).path
                 if path == '/api/tasks':
                     return self.send(202, app.submit(body))
-                match = re.fullmatch(r'/api/tasks/([a-f0-9]{32})/cancel', path)
+                if path == '/api/projects/runs':
+                    return self.send(202, app.submit_project(body))
+                match = re.fullmatch(r'/api/(?:tasks|projects/runs)/([a-f0-9]{32})/cancel', path)
                 if match and body == {}:
-                    return self.send(200, app.cancel(match[1]))
+                    if path.startswith('/api/projects/') and not app.project_runner:
+                        return self.send(403, {'error': '当前服务未启用项目实跑。'})
+                    return self.send(200, app.cancel(match[1], project=path.startswith('/api/projects/')))
                 self.send(404, {'error': '地址不存在'})
+            except ProjectError as exc:
+                self.send(exc.status, {'error': str(exc)})
             except KeyError:
                 self.send(404, {'error': '任务不存在'})
-            except (ValueError, TypeError, UnicodeError):
+            except (ValueError, TypeError, UnicodeError, RecursionError, OSError):
                 self.send(400, {'error': '请求格式无效，请选择已审核任务'})
     return Handler
 
@@ -492,6 +654,8 @@ def main():
     p.add_argument('--port', type=int, default=8765)
     p.add_argument('--data', type=Path, default=PROJECT_ROOT / 'artifacts/web')
     p.add_argument('--enable-real', action='store_true')
+    p.add_argument('--enable-projects', action='store_true',
+                   help='also allow single runs from five locally verified project snapshots')
     p.add_argument('--image-id')
     p.add_argument('--model', help='explicit authorized model override; does not change .env')
     p.add_argument('--feedback', action='store_true', help='run a coverage child after a verified parent')
@@ -499,6 +663,8 @@ def main():
     args = p.parse_args()
     if args.enable_real and args.evidence:
         p.error('--enable-real and --evidence are mutually exclusive')
+    if args.enable_projects and not args.enable_real:
+        p.error('--enable-projects requires --enable-real')
     if args.feedback and not args.enable_real:
         p.error('--feedback requires --enable-real')
     if args.enable_real and not re.fullmatch(r'sha256:[0-9a-f]{64}', args.image_id or ''):
@@ -522,7 +688,24 @@ def main():
         runner = None
         if args.enable_real:
             runner = real_runner(args.image_id, args.data / 'runs', model=args.model, feedback=args.feedback)
-        app = Application(Store(args.data / 'tasks.sqlite3'), mode=mode, runner=runner)
+        project_runner = None
+        if args.enable_projects:
+            try:
+                projects.verify_image(args.image_id)
+                project_runner = projects.project_runner(args.data / 'project-runs', model=args.model)
+            except projects.ImageUnavailable as exc:
+                p.error(str(exc))
+            except (ValueError, OSError, subprocess.SubprocessError):
+                p.error('项目版本或资源核验失败。请检查五个本地仓库、Git 标签和已审核依赖。')
+        archive = None
+        if args.evidence:
+            from web.project_archive import load_archive
+            try:
+                archive = load_archive()
+            except (ValueError, OSError, KeyError, TypeError):
+                print('项目测试回执校验失败，未加载该批记录。九例与五项目实验独立校验。', flush=True)
+        app = Application(Store(args.data / 'tasks.sqlite3'), mode=mode, runner=runner,
+                          project_runner=project_runner, archive=archive)
         resources.callback(app.close)
         server.RequestHandlerClass = handler(app)
         if args.evidence:
@@ -530,6 +713,8 @@ def main():
         else:
             app.start()
         print(f'http://127.0.0.1:{server.server_port}  mode={app.mode}', flush=True)
+        if project_runner:
+            print(f'http://127.0.0.1:{server.server_port}/projects  enabled', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

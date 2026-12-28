@@ -8,10 +8,17 @@ import json
 from agents.generator import (SYSTEM as GENERATION_SYSTEM, GenerationProposalError,
                               decode_generation, validate_generation)
 from experiments.functions import locate_function
+from experiments import recheck_prompts
 from models.adapter import ModelError
+from repository.prompt_context import attach_project_info
 from workflow.state import Failure, FailureKind, GenerateOutput
 
 VERSION = 'p08-context-v2'
+PROJECT_INFO_VERSION = 'p08-context-v3'
+_PRE_HINT_LIMIT = 16000 - 1700
+SCOPED_GENERATION_SYSTEM = (GENERATION_SYSTEM + '\nThe target_definition is an excerpt from its original '
+                            'path/class; never treat it as a new standalone module. Related symbols are '
+                            'signatures, not implementations.')
 
 
 def encoded(value):
@@ -62,7 +69,7 @@ def _hint(value, target):
 
 
 def build_messages(request, requirements, target, tests, system, *, failure_evidence=(),
-                   coverage_hint=None, generated_paths=(), repair=False):
+                   coverage_hint=None, generated_paths=(), repair=False, project_info=(), recheck_attempt=0):
     sources = dict(request.source_texts)
     path, name = target
     if path not in request.repository.source_files or path not in sources:
@@ -76,8 +83,9 @@ def build_messages(request, requirements, target, tests, system, *, failure_evid
         raise ValueError('independent requirements required')
     if len(encoded(requirements)) > 2000 or len(encoded(scope['code'])) > 6000 or len(encoded(mapping)) > 1500:
         raise ModelError('budget', 'context_budget: mandatory target or requirements exceed cap')
+    version = recheck_prompts.VERSION if recheck_attempt else PROJECT_INFO_VERSION if project_info else VERSION
     payload = {'task_id': request.task_id, 'base_revision': request.repository.revision,
-               'requirements': requirements, 'context_version': VERSION, 'target': mapping,
+               'requirements': requirements, 'context_version': version, 'target': mapping,
                'target_definition': scope['code'], 'source_sha256': hashlib.sha256(sources[path].encode()).hexdigest(),
                'imports': [], 'related_symbols': [], 'related_tests': []}
     if repair:
@@ -90,18 +98,20 @@ def build_messages(request, requirements, target, tests, system, *, failure_evid
     else:
         payload.update(test_prefix=request.policy.test_prefix,
                        existing_generated_paths=[p for p in request.repository.test_files if p.startswith(request.policy.test_prefix)])
-    audit = {'version': VERSION, 'selected': [dict(mapping, kind='target')], 'omitted': [],
+    if recheck_attempt:
+        system = recheck_prompts.add_guidance(request, payload, system, repair, recheck_attempt)
+    audit = {'version': version, 'selected': [dict(mapping, kind='target')], 'omitted': [],
              'source_sha256': payload['source_sha256']}
     def messages(data):
         return [{'role': 'system', 'content': system}, {'role': 'user', 'content': encoded(data)}]
     def length(data):
         return sum(len(m['content']) for m in messages(data))
-    if length(payload) + 1700 > 16000:
+    if length(payload) > _PRE_HINT_LIMIT:
         raise ModelError('budget', 'context_budget: mandatory prompt exceeds cap')
     def add(field, fragment, cap):
         size = len(encoded(payload[field] + [fragment]))
         payload[field].append(fragment)
-        if size > cap or length(payload) + 1700 > 16000:
+        if size > cap or length(payload) > _PRE_HINT_LIMIT:
             payload[field].pop()
             audit['omitted'].append({'path': fragment['path'], 'line': fragment['line'], 'kind': field, 'reason': 'budget'})
         else:
@@ -138,6 +148,10 @@ def build_messages(request, requirements, target, tests, system, *, failure_evid
         add('related_tests', fragment, 2500)
     for p in sorted(sources):
         audit['omitted'].append({'path': p, 'kind': 'remaining_module_body', 'reason': 'scope_only'})
+    if project_info:
+        # Keep the same reserve for A0 and B2, even when no coverage is available.
+        system, payload, audit['project_info'] = attach_project_info(
+            system, payload, project_info, encode=encoded, limit=_PRE_HINT_LIMIT)
     hint = _hint(coverage_hint, mapping)
     if hint is not None:
         payload['coverage_hint'] = hint
@@ -149,17 +163,20 @@ def build_messages(request, requirements, target, tests, system, *, failure_evid
 
 
 class ScopedGenerator:
-    def __init__(self, client, target, tests, *, coverage_hint=None, generated_paths=()):
+    def __init__(self, client, target, tests, *, coverage_hint=None, generated_paths=(), project_info=(), recheck_attempt=0):
         self.client, self.target, self.tests = client, target, tests
         self.coverage_hint, self.generated_paths = coverage_hint, generated_paths
+        self.project_info = project_info
+        self.recheck_attempt = recheck_attempt
         self.last_completion = self.last_safe_candidate = self.context_audit = None
 
     def generate(self, request):
         self.last_completion = self.last_safe_candidate = self.context_audit = None
         try:
             messages, self.context_audit = build_messages(request, request.requirements, self.target, self.tests,
-                GENERATION_SYSTEM + '\nThe target_definition is an excerpt from its original path/class; never treat it as a new standalone module. Related symbols are signatures, not implementations.',
-                coverage_hint=self.coverage_hint, generated_paths=self.generated_paths)
+                SCOPED_GENERATION_SYSTEM,
+                coverage_hint=self.coverage_hint, generated_paths=self.generated_paths, project_info=self.project_info,
+                recheck_attempt=self.recheck_attempt)
             self.last_completion = self.client.complete(messages)
             candidate = decode_generation(self.last_completion.content)
             safe = getattr(self.client, 'ensure_safe', None)

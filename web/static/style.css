@@ -379,6 +379,20 @@ pre,#summary{font-variant-ligatures:none}
  #pipeline>div{font-size:10px}
  .tabs{gap:14px}
 }
+/* Keep three navigation destinations reachable on narrow screens. */
+.navbar nav a{white-space:nowrap}
+#detail-project{display:inline-flex;align-items:center;gap:6px;margin-top:8px}
+@media(min-width:641px) and (max-width:1020px){
+ .navbar{gap:22px}.navbar nav{gap:13px}
+}
+@media(min-width:641px) and (max-width:895px){.navbar .network{display:none}}
+@media(min-width:641px) and (max-width:755px){
+ .navbar{gap:15px}.navbar nav{gap:9px}.navbar nav a{padding:0 4px;gap:5px;font-size:13px}
+}
+@media(max-width:640px){
+ .navbar nav{gap:4px}.navbar nav a{padding:0 1px;font-size:13px;gap:5px}
+}
+@media(max-width:359px){.navbar nav a .icon{display:none}}
 /* Controlled examples share one selector in history, demo and real modes. */
 #catalog{margin-bottom:20px;padding:16px 20px 19px}
 .catalog-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

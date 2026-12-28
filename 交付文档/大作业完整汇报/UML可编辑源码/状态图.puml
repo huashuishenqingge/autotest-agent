@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+[*] --> CREATED
+CREATED --> PARSED : 固定仓库
+PARSED --> TESTS_PROPOSED : 测试提案
+TESTS_PROPOSED --> TESTED : 执行测试
+TESTED --> FIX_PROPOSED : 复现失败，有修复预算
+FIX_PROPOSED --> TESTED : 应用后重测
+TESTED --> VERIFIED : 验证通过
+TESTED --> FAILED : 不满足条件
+FIX_PROPOSED --> FAILED : 无法继续
+CREATED --> FAILED : 准备失败
+PARSED --> FAILED : 生成失败
+TESTS_PROPOSED --> FAILED : 提案校验或执行失败
+VERIFIED --> [*]
+FAILED --> [*]
+@enduml

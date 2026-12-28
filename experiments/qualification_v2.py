@@ -65,7 +65,7 @@ def _evidence(result, expected_files, digest, primary_sources, holdout_paths, st
             or manifest['files'] != [list(p) for p in expected_files] or run.snapshot_digest != digest):
         raise ValueError('qualification snapshot, image or cleanup mismatch')
     raw = (directory/'junit.xml').read_bytes()
-    observed = classify_result(run.run_id, digest, run.exit_code, raw)
+    observed = classify_result(run.run_id, digest, run.exit_code, raw, image_id=IMAGE, manifest=expected_files)
     fields = ('exit_code', 'passed', 'failed', 'errors', 'skipped')
     if any(getattr(run, k) != getattr(observed, k) for k in fields):
         raise ValueError('qualification JUnit counts mismatch')

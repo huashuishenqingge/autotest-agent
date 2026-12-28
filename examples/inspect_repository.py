@@ -6,6 +6,9 @@ from pathlib import Path
 
 from repository.context import build_context
 from repository.parser import parse_repository
+from agents.generator import generation_prompt
+from models.adapter import ModelError
+from repository.prompt_context import PROMPT_LIMIT
 
 
 def main():
@@ -20,6 +23,9 @@ def main():
         'repository': asdict(snapshot.repository),
         'symbols': [asdict(s) for s in snapshot.symbols],
         'issues': [asdict(i) for i in snapshot.issues],
+        'project_info': [{'path': item.path, 'kind': item.kind, 'fields': item.fields,
+                          'bytes': len(item.text.encode('utf-8')), 'reason': item.reason}
+                         for item in snapshot.project_info],
         'files': [{k: v for k, v in asdict(f).items() if k != 'text'} for f in snapshot.files],
     }
     if args.target:
@@ -30,6 +36,13 @@ def main():
             'spans': context.spans,
             'omitted_paths': context.omitted_paths,
         }
+        try:
+            _, result['context_preview'] = generation_prompt(context.request, context.related_tests, context_bundle=context)
+        except ModelError as error:
+            if error.kind != 'budget':
+                raise
+            result['context_preview'] = {'status': 'budget', 'character_limit': PROMPT_LIMIT,
+                                         'byte_limit': context.max_context_bytes}
     print(json.dumps(result, ensure_ascii=True, indent=2))
 
 

@@ -17,12 +17,15 @@ from evaluation.coverage import summarize
 from execution.docker_runner import run_tests
 from execution.proposals import apply_proposal, checked_path
 from experiments.context import ScopedGenerator
+from experiments.recheck_prompts import GUIDANCE, SCOPE as RECHECK_SCOPE
 from experiments.scoped import ScopedRepairer, locate_function
 from repair.fixtures import write_files
 from repair.session import run_repair_session
 from workflow.journal import Journal
 from workflow.orchestrator import Cancelled, _source_hashes
-from workflow.state import FailureKind, GenerateInput, Policy, Repository, TestRun, Phase
+from workflow.state import FailureKind, GenerateInput, Policy, Repository, Phase
+
+WEB_SCOPE = 'P08D-6 single project run'
 
 
 def _write_support(root, files):
@@ -35,12 +38,26 @@ def _write_support(root, files):
 
 
 def run_experiment(case, validation, *, group, client, image_id, artifact_root,
-                   cancelled=lambda: False, run_id=None, scope='P08A nonformal admission only'):
+                   cancelled=lambda: False, run_id=None, scope='P08A nonformal admission only', project_info=(),
+                   recheck_attempt=1, progress=None):
     if group not in ('B0', 'B1', 'B2', 'A0'):
         raise ValueError('unknown method')
     if scope not in ('P08A nonformal admission only', 'P08B frozen formal experiment',
-                     'P08B scheduler synthetic validation only', 'P08B v2 nonformal validity replay'):
+                     'P08B scheduler synthetic validation only', 'P08B v2 nonformal validity replay',
+                     RECHECK_SCOPE, WEB_SCOPE):
         raise ValueError('unknown experiment scope')
+    directed = scope == RECHECK_SCOPE
+    if recheck_attempt not in ((1, 2, 3) if directed else (1,)):
+        raise ValueError('invalid targeted recheck attempt')
+    if directed and (group != 'B1' or not project_info or case['id'] not in GUIDANCE):
+        raise ValueError('directed rechecks need a selected task, project notes and B1')
+    if scope == WEB_SCOPE and (group != 'B1' or not project_info):
+        raise ValueError('web project runs need a single generation round and reviewed notes')
+    if progress is not None and scope != WEB_SCOPE:
+        raise ValueError('stage reporting is limited to web project runs')
+    frozen = scope not in (RECHECK_SCOPE, WEB_SCOPE, 'P08A nonformal admission only')
+    if project_info and frozen:
+        raise ValueError('project documentation is limited to new nonformal requests')
     run_id = run_id or uuid.uuid4().hex
     if not isinstance(run_id, str) or not re.fullmatch('[A-Za-z0-9_-]{1,64}', run_id):
         raise ValueError('invalid immutable experiment identity')
@@ -58,6 +75,17 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
     def checkpoint():
         if cancelled():
             raise Cancelled()
+    def entered(label):
+        if progress:
+            progress(label)  # Only public stage identifiers cross into the web store.
+    def repair_event(event, *values):
+        journal.repair_event(event, *values)
+        if event == 'current_failure':
+            entered('repair')
+        elif event == 'proposal':
+            entered('visible')
+        elif event == 'tested':
+            entered('post-patch' if values[0].successful else 'regression')
     def stop(status, kind=FailureKind.INTERNAL):
         report['status'] = status
         if journal and journal.state.phase not in (Phase.VERIFIED, Phase.FAILED):
@@ -66,6 +94,7 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
     def execute(root, repo, label, *, test_targets=()):
         checkpoint()
         report['stage'] = label
+        entered(label)
         secret = getattr(getattr(client, 'config', None), 'api_key', '')
         result = run_tests(root, repo, image_id=image_id, artifact_root=directory / label,
                            support_files=support_paths, test_targets=test_targets, policy=policy, secrets=(secret,) if secret else ())
@@ -114,7 +143,7 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
                 return stop('baseline_environment', FailureKind.ENVIRONMENT)
             if group == 'B0':
                 report['status'] = ('baseline_survives' if baseline.run.successful else 'baseline_detected'
-                                    if baseline.run.failure and baseline.run.failure.kind == FailureKind.TEST_ASSERTION else 'baseline_environment')
+                                    if baseline.run.repairable_assertion else 'baseline_environment')
                 return report
             if not baseline.run.successful or 'baseline' not in report['coverage']:
                 return stop('baseline_environment', FailureKind.ENVIRONMENT)
@@ -145,7 +174,9 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
                 hint = report['coverage'].get('round-1') if group == 'B2' and round_index == 2 else None
                 request = GenerateInput(task_id, repo, policy, tuple(case['requirements']), tuple(sources.items()))
                 agent = ScopedGenerator(client, case['target'], tuple(all_tests.items()), coverage_hint=hint,
-                                        generated_paths=tuple(generated))
+                                        generated_paths=tuple(generated), project_info=project_info,
+                                        recheck_attempt=recheck_attempt if directed else 0)
+                entered('generate')
                 output = agent.generate(request)
                 entry.update(generation=asdict(output), context_audit=agent.context_audit,
                              model_candidate=agent.last_safe_candidate,
@@ -169,28 +200,26 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
                 full = execute(root, repo, f'round-{round_index}')
                 entry['full_run'] = asdict(full)
                 journal.tested(full.run)
-                if not full.cleanup_ok or (not full.run.successful and (not full.run.failure or full.run.failure.kind != FailureKind.TEST_ASSERTION)):
+                if not full.cleanup_ok or (not full.run.successful and not full.run.repairable_assertion):
                     return stop('generation_execution_failed', FailureKind.ENVIRONMENT)
                 if f'round-{round_index}' not in report['coverage']:
                     return stop('coverage_unavailable', FailureKind.ENVIRONMENT)
                 previous_run, parent = full.run, task_id
             detected = execute(root, repo, 'generated-only', test_targets=tuple(generated))
             report['generated_only'] = asdict(detected)
-            if (not detected.cleanup_ok or not detected.run.failure or detected.run.failure.kind != FailureKind.TEST_ASSERTION):
+            if not detected.cleanup_ok or not detected.run.repairable_assertion:
                 return stop('not_detected' if detected.run.successful else 'generated_execution_failed', FailureKind.TEST_GENERATION)
-            if not previous_run.failure or previous_run.failure.kind != FailureKind.TEST_ASSERTION:
+            if not previous_run.repairable_assertion:
                 return stop('full_suite_not_repairable')
-            def repair_event(event, *values):
-                if event == 'current_failure':
-                    journal.observed_failure(values[0])
-                elif event == 'proposal':
-                    journal.accept(*values)
-                elif event == 'tested':
-                    journal.tested(values[0])
-            factory = lambda model, context, **kwargs: ScopedRepairer(model, context, case['target'], **kwargs)
+            factory = lambda model, context, **kwargs: ScopedRepairer(
+                model, context, case['target'], project_info=project_info,
+                recheck_attempt=recheck_attempt if directed else 0, **kwargs)
+            entered('reproduce')
             repair = run_repair_session(root, repo, original_tests=tuple(original), requirements=tuple(case['requirements']),
+                prior_failure=None if frozen else full, frozen_reproduction=frozen,
                 holdout_tests=tuple(validation['holdout_tests'].items()), client=client, image_id=image_id,
-                artifact_root=directory / 'repair', policy=policy, task_id=parent, event_hook=repair_event,
+                artifact_root=directory / 'repair', policy=policy, task_id=parent,
+                event_hook=repair_event if progress else journal.repair_event,
                 support_files=support_paths, repairer_factory=factory, cancelled=cancelled)
             report['repair'] = repair
             checkpoint()
@@ -202,8 +231,8 @@ def run_experiment(case, validation, *, group, client, image_id, artifact_root,
             if not coverage.is_file():
                 raise ValueError('final coverage unavailable')
             report['coverage']['repaired-visible'] = summarize(json.loads(coverage.read_text()), case.get('coverage_sources', repo.source_files))
-            journal.verify(TestRun(run['run_id'], run['snapshot_digest'], run['exit_code'], run['passed'], run['failed'], run['errors'], run['skipped']),
-                           visible_sources=_source_hashes(visible, repo.source_files), independent_sources=_source_hashes(independent, repo.source_files))
+            journal.verify_repair(run, visible_sources=_source_hashes(visible, repo.source_files),
+                                  independent_sources=_source_hashes(independent, repo.source_files))
             report['rounds'][-1]['status'] = 'verified'
             report['status'] = 'verified'
             return report

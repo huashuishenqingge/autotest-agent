@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam defaultFontName Microsoft YaHei
+actor "开发者" as Developer
+actor "模型服务" as LLM
+actor Docker
+rectangle "AutoTest Agent    UC04" {
+ usecase "执行并验证源码修复" as UC04
+ usecase "复现同一断言" as Replay
+ usecase "申请并校验源码补丁" as Patch
+ usecase "回归与独立验证" as Verify
+ usecase "回滚本次补丁" as Undo
+}
+Developer -- UC04
+UC04 ..> Replay : <<include>>
+UC04 ..> Patch : <<include>>
+UC04 ..> Verify : <<include>>
+Undo ..> UC04 : <<extend>>\n[验证失败]
+Patch -- LLM
+Verify -- Docker
+@enduml

@@ -4,6 +4,7 @@ from dataclasses import asdict
 import json
 
 from models.adapter import Completion, ModelError, strict_json
+from repository.prompt_context import PROMPT_LIMIT, encode_json, prompt_with_audit
 from workflow.state import (Failure, FailureKind, FileProposal, GenerateInput,
                             GenerateOutput, validate_proposal)
 
@@ -29,7 +30,7 @@ specified invalid inputs, with concrete expected values explained by requirement
 ''' + GENERATION_CONTRACT
 
 
-def make_messages(request: GenerateInput, related_tests=(), *, system=SYSTEM):
+def generation_prompt(request: GenerateInput, related_tests=(), *, system=SYSTEM, context_bundle=None):
     if not request.requirements or any(not isinstance(r, str) or not r.strip() for r in request.requirements):
         raise ValueError('independent requirements required')
     if not request.source_texts or any(p not in request.repository.source_files or not isinstance(t, str)
@@ -42,8 +43,43 @@ def make_messages(request: GenerateInput, related_tests=(), *, system=SYSTEM):
             'requirements': request.requirements, 'source_texts': request.source_texts,
             'related_tests': related_tests, 'test_prefix': request.policy.test_prefix,
             'existing_paths': request.repository.source_files + request.repository.test_files}
-    return [{'role': 'system', 'content': system},
-            {'role': 'user', 'content': json.dumps(data, ensure_ascii=False)}]
+    targets = {p for p, _ in request.source_texts}
+    notes, reasons, byte_limit = (), {}, None
+    if context_bundle is not None:
+        if context_bundle.request != request or not context_bundle.targets:
+            raise ValueError('Context snapshot does not match the generation request')
+        visible = dict(context_bundle.related_tests)
+        if any(visible.get(p) != t for p, t in related_tests):
+            raise ValueError('Reference test differs from the approved snapshot')
+        targets = set(context_bundle.targets)
+        notes, reasons = context_bundle.project_info, dict(context_bundle.omissions)
+        byte_limit = context_bundle.max_context_bytes
+        # Never slice a target or an explicitly selected test. Compare JSON
+        # characters after escaping, including the actual task-specific system.
+        sources = [(p, t) for p, t in request.source_texts if p in targets]
+        if {p for p, _ in sources} != targets:
+            raise ValueError('Target missing from generation request')
+        data['source_texts'] = sources
+        remaining = PROMPT_LIMIT - len(system) - len(encode_json(data))
+        for path, text in request.source_texts:
+            if path in targets:
+                continue
+            cost = len(encode_json((path, text))) + 2  # JSON list separator
+            if cost <= remaining:
+                sources.append((path, text))
+                remaining -= cost
+            else:
+                reasons[path] = 'prompt_budget'
+    selected = [(p, 'target' if p in targets else 'dependency', t) for p, t in data['source_texts']]
+    selected.extend((p, 'test', t) for p, t in related_tests)
+    used = {p for p, _, _ in selected}
+    omitted = [{'path': p, 'reason': reasons.get(p, 'not_authorized')}
+               for p in data['existing_paths'] if p not in used]
+    return prompt_with_audit(system, data, notes, selected=selected, omitted=omitted, byte_limit=byte_limit)
+
+
+def make_messages(request: GenerateInput, related_tests=(), *, system=SYSTEM, context_bundle=None):
+    return generation_prompt(request, related_tests, system=system, context_bundle=context_bundle)[0]
 
 
 def describe_generation(content: str) -> dict:
@@ -169,18 +205,22 @@ class Generator:
     system = SYSTEM
     prompt_version = PROMPT_VERSION
 
-    def __init__(self, client):
+    def __init__(self, client, *, context_bundle=None):
         self.client = client
+        self.context_bundle = context_bundle
+        self.context_audit = None
         self.last_completion: Completion | None = None
         self.last_diagnostic: dict | None = None
         self.last_safe_candidate: dict | None = None
 
     def generate(self, request: GenerateInput, *, related_tests=()) -> GenerateOutput:
+        self.context_audit = None
         self.last_completion = None
         self.last_diagnostic = None
         self.last_safe_candidate = None
         try:
-            messages = make_messages(request, related_tests, system=self.system)
+            messages, self.context_audit = generation_prompt(
+                request, related_tests, system=self.system, context_bundle=self.context_bundle)
             self.last_completion = self.client.complete(messages)
             self.last_diagnostic = describe_generation(self.last_completion.content)
             # Keep only decoded JSON after the second credential boundary. A

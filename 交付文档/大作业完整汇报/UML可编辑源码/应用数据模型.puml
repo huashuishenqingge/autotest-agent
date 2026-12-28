@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+left to right direction
+package "网页单次任务" {
+ object "任务记录" as Job {
+  tasks.id
+  case_id
+  mode
+  status
+ }
+ object "结果对象" as Result {
+  result
+  JSON
+ }
+ object "运行证据" as Proof {
+  run_id
+  清单与测试计数
+ }
+ Job --> Result : 存入
+ Result --> Proof : 关联
+}
+package "正式实验归档" {
+ object "正式实验" as Experiment {
+  task_id
+  project_id
+  group
+  repeat
+ }
+ object "实验记录" as Slot {
+  slot_id
+  运行状态与摘要
+ }
+ object "补丁审查" as Review {
+  slot_id
+  attempt
+  源码差异与结论
+ }
+ Experiment --> Slot : 定位
+ Slot --> Review : 核对
+}
+@enduml

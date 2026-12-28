@@ -36,8 +36,13 @@ class SessionTests(unittest.TestCase):
         directory = Path(artifact_root) / run.run_id
         directory.mkdir(parents=True)
         (directory / 'log.txt').write_text('visible assertion')
-        (directory / 'junit.xml').write_text('<testsuite><testcase classname="test_new" name="test_new">'
-            '<failure message="assert False">AssertionError: assert False</failure></testcase></testsuite>')
+        cases = []
+        for path in repo.test_files:
+            name = Path(path).stem
+            body = ('<failure message="assert False">AssertionError: assert False</failure>'
+                    if name == 'test_new' and not passing else '')
+            cases.append(f'<testcase classname="{name}" name="{name}">{body}</testcase>')
+        (directory / 'junit.xml').write_text('<testsuite>' + ''.join(cases) + '</testsuite>')
         return ExecutionResult(run, str(directory), True)
 
     def client(self, *, wrong=False):
@@ -53,11 +58,35 @@ class SessionTests(unittest.TestCase):
                     'files': [{'path': 'app.py', 'content': content, 'expected_sha256': source['sha256']}]}), 'fake', None)
         return Client()
 
-    def run_session(self, client):
+    def run_session(self, client, **options):
         return run_repair_session(self.root, self.repo, original_tests=('test_old.py',),
             requirements=('f returns true for x >= 1',), holdout_tests=(('validation/test_private.py',
             'from app import f\ndef test_private(): assert not f(0)\n'),), client=client,
-            image_id='sha256:' + '0'*64, artifact_root=Path(self.temp.name) / 'artifacts')
+            image_id='sha256:' + '0'*64, artifact_root=Path(self.temp.name) / 'artifacts', **options)
+
+    def test_cancel_during_visible_run_prevents_independent_validation(self):
+        from repair.session import stage_snapshot
+        before = (self.root / 'app.py').read_bytes()
+        with patch('repair.session.run_tests', side_effect=self.runner), \
+                patch('repair.session.stage_snapshot', wraps=stage_snapshot) as staged:
+            result = self.run_session(self.client(), cancelled=lambda: self.sequence >= 4)
+        self.assertEqual(result['status'], 'cancelled')
+        self.assertEqual(self.sequence, 4)
+        self.assertEqual(staged.call_count, 1)
+        self.assertIsNotNone(result['attempts'][0]['visible_run'])
+        self.assertIsNone(result['independent_validation'])
+        self.assertIsNone(result['final_sources'])
+        self.assertEqual((self.root / 'app.py').read_bytes(), before)
+
+    def test_cancel_during_validation_setup_does_not_launch_another_suite(self):
+        from repair.session import stage_snapshot
+        with patch('repair.session.run_tests', side_effect=self.runner), \
+                patch('repair.session.stage_snapshot', wraps=stage_snapshot) as staged:
+            result = self.run_session(self.client(), cancelled=lambda: staged.call_count >= 2)
+        self.assertEqual(result['status'], 'cancelled')
+        self.assertEqual(staged.call_count, 2)
+        self.assertEqual(self.sequence, 4)
+        self.assertIsNone(result['independent_validation'])
 
     def test_success_and_no_holdout_in_model_context(self):
         before = (self.root / 'app.py').read_bytes()
@@ -76,6 +105,31 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(len({c['based_on_run_id'] for c in self.calls}), 3)
         self.assertTrue(all(a['rollback_ok'] for a in result['attempts']))
         self.assertEqual(len({c['sources'][0]['sha256'] for c in self.calls}), 1)
+
+    def test_unreviewed_partial_assertion_cannot_start_model_repair(self):
+        def execute(root, repo, **kwargs):
+            result = self.runner(root, repo, **kwargs)
+            if result.run.failed:
+                return replace(result, run=replace(result.run, skipped=1))
+            return result
+        with patch('repair.session.run_tests', side_effect=execute):
+            result = self.run_session(self.client())
+        self.assertEqual(result['status'], 'not_a_repairable_assertion')
+        self.assertFalse(self.calls)
+
+    def test_mixed_holdout_rolls_back_and_never_retries_with_private_data(self):
+        def execute(root, repo, **kwargs):
+            result = self.runner(root, repo, **kwargs)
+            if 'validation/test_private.py' in repo.test_files:
+                return replace(result, run=replace(result.run, passed=2, skipped=1))
+            return result
+        with patch('repair.session.run_tests', side_effect=execute):
+            result = self.run_session(self.client())
+        self.assertEqual(result['status'], 'independent_validation_failed')
+        self.assertEqual(result['independent_validation']['run']['skipped'], 1)
+        self.assertTrue(result['attempts'][0]['rollback_ok'])
+        self.assertEqual(len(self.calls), 1)
+        self.assertNotIn('test_private', json.dumps(self.calls))
 
     def test_holdout_failure_stops_without_model_feedback(self):
         def execute(root, repo, **kwargs):
@@ -122,7 +176,8 @@ class SessionTests(unittest.TestCase):
             result = self.runner(root, repo, **kwargs)
             if self.sequence == 3:
                 path = Path(result.artifact_directory) / 'junit.xml'
-                path.write_text('<testsuite><testcase classname="test_other" name="test_other">'
+                path.write_text('<testsuite><testcase classname="test_old" name="test_old"/>'
+                    '<testcase classname="test_other" name="test_other">'
                     '<failure message="assert False">AssertionError: assert False</failure></testcase></testsuite>')
             return result
         with patch('repair.session.run_tests', side_effect=execute):

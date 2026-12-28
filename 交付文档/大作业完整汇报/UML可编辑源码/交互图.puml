@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+autonumber
+actor "开发者" as Developer
+control "调度器" as Controller
+participant "生成模型" as Generator
+participant "执行器" as Runner
+participant "修复模型" as Repairer
+Developer -> Controller : 提交任务
+Controller -> Runner : 核对原测试基线
+Controller -> Generator : 申请测试
+Generator --> Controller : 文件提案
+Controller -> Runner : 检查参考版与注入版
+Runner --> Controller : 返回可复现的失败
+Controller -> Repairer : 请求源码修改
+Repairer --> Controller : 返回补丁与诊断
+Controller -> Runner : 回归与独立验证
+Controller --> Developer : 返回结果
+@enduml

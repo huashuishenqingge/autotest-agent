@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+hide methods
+class "仓库" as Repo {
+  版本
+  代码与测试清单
+}
+class "修复任务" as Task {
+  目标函数
+  需求和当前状态
+}
+class "执行记录" as Run {
+  运行编号
+  输入摘要与计数
+}
+class "测试提案" as Tests {
+  测试文件
+  断言依据
+}
+class "修复提案" as Fix {
+  修改内容
+  失败诊断
+}
+class "补丁审查" as Review {
+  语义结论
+  行为对照
+}
+Repo "1" <-- Task : 引用
+Task --> "0..*" Run : 记录
+Task --> "0..*" Tests : 生成
+Task --> "0..*" Fix : 申请
+Run --> Fix : 依据最近失败
+Fix --> Review : 复核
+@enduml

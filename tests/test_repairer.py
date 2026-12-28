@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 import tempfile
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agents.repairer import RepairContext, Repairer, make_repair_messages, parse_repair, context_digest
 from models.adapter import Budget, Completion, Config, ModelClient
@@ -43,6 +43,26 @@ class RepairerTests(unittest.TestCase):
         output = self.parse(dict(self.valid, files=[file]))
         self.assertEqual(output.files[0].expected_sha256, self.hashed)
 
+    def test_project_notes_are_reference_only_and_never_reusable_after_rejection(self):
+        from repository.project_info import project_info_from_files
+        notes = project_info_from_files({'README.md': 'Adult age comparison utility.',
+                                         'pytest.ini': '[pytest]\ntestpaths = tests\n'})
+        client = Mock()
+        client.complete.return_value = Completion(json.dumps(self.valid), 'offline', None)
+        agent = Repairer(client, replace(self.context, project_info=notes))
+        self.assertIsNone(agent.repair(self.request).failure)
+        messages = client.complete.call_args.args[0]
+        data = json.loads(messages[1]['content'])
+        self.assertIn('Adult age comparison', str(data['project_context']))
+        self.assertIn('testpaths', str(data['project_context']))
+        self.assertEqual(data['sources'][0]['content'], self.source)
+        self.assertEqual(data['visible_tests'][0][1], self.context.visible_tests[0][1])
+        self.assertNotIn('Adult age comparison', str(agent.context_audit))
+        self.assertEqual(agent.context_audit['characters'], sum(len(m['content']) for m in messages))
+        self.assertEqual(agent.repair(replace(self.request, sanitized_log='x'*16000)).failure.kind, FailureKind.BUDGET)
+        self.assertIsNone(agent.context_audit)
+        self.assertEqual(client.complete.call_count, 1)
+
     def test_stale_run_hash_paths_and_syntax_are_rejected(self):
         for key in ('task_id', 'base_revision', 'based_on_run_id'):
             with self.assertRaises(ValueError):
@@ -64,6 +84,7 @@ class RepairerTests(unittest.TestCase):
                 self.calls += 1
                 return Completion('{}', 'fake', None)
         for request in (replace(self.request, attempt=4),
+                        replace(self.request, failed_run=replace(self.request.failed_run, skipped=1)),
                         replace(self.request, source_texts=(('app.py', self.source + '# changed'),)),
                         replace(self.request, failed_run=replace(self.request.failed_run,
                             failure=Failure(FailureKind.TEST_COLLECTION, 'collection')))):

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>告警逐条复核 · AutoTest Agent</title>
+<style>
+:root{color-scheme:light;--ink:#152d40;--sub:#516980;--line:#dce4ec;--blue:#1452b8;--paper:#fff;--muted:#edf2f7;--green:#086b59;--orange:#99461b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f5f9;font:14px/1.6 'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif}
+h1,h2,h3,p,pre{margin:0}h1{font-size:19px;letter-spacing:.25px}h2{font-size:18px;line-height:1.48}
+h3,summary{font-weight:650;font-size:14px}small,.muted{color:var(--sub);font-size:12px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #cdd9e4;border-radius:7px;background:#fff;padding:8px 11px;max-width:100%}
+button,summary,select{cursor:pointer}button:hover{background:#f2f7ff;color:var(--blue)}
+button:disabled{opacity:.56;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #87c2ff;outline-offset:2px}
+.mono,code,pre{font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+header{padding:14px max(22px,calc((100vw - 1576px) / 2));display:flex;align-items:center;gap:14px;background:#0e263d;color:white}
+.brand{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:10px;background:#275bb7;color:#fff;font-weight:750;font-size:17px}
+header p{font-size:12px;color:#b8cbde}header button{padding:7px 14px;font-size:13px;color:#edf5ff;background:#1b3957;border-color:#44617d}
+header button:hover{color:white;background:#27506f}button.primary{color:white;background:var(--blue);border-color:var(--blue);font-weight:600}
+button.primary:hover{background:#073f96}header #export{background:#e3f1ff;color:#133552;border-color:#e3f1ff}
+.push{margin-left:auto}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#container{max-width:1620px;margin:0 auto;padding:19px 22px 50px;display:grid;grid-template-columns:255px minmax(0,1fr) 300px;gap:18px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 6px #1c446309;min-width:0}
+#tools{padding:15px;display:grid;gap:9px}
+.filter{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.filter select,#search,#queue{width:100%;font-size:13px}#list{height:calc(100vh - 327px);min-height:223px;overflow:auto;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding:6px;scrollbar-width:thin}
+#list button{border:0;border-radius:7px;text-align:left;display:block;width:100%;padding:10px;font-size:13px;margin-bottom:3px}
+#list button[aria-current=true]{background:#eaf1ff;color:#0c499f;box-shadow:inset 3px 0 var(--blue)}
+#list button small{display:block;overflow-wrap:anywhere;line-height:1.5;margin-top:3px}
+#list button em{font-style:normal;font-weight:600;float:right;font-size:11px;color:var(--green)}
+#list button em.attn{color:var(--orange)}
+#main{padding:22px;overflow-wrap:anywhere}
+#bucket,.tag{font-weight:600;color:var(--blue);background:#ebf3ff;padding:3px 8px;border-radius:5px;font-size:12px}
+#main h2{margin:11px 0 3px;font-size:21px}
+#goal{margin:13px 0 4px;font-size:16px;font-weight:600}
+#requirement{color:#435c73;font-size:13px}
+#note{padding:11px 14px;background:#f2f6fb;border-radius:7px;border-left:3px solid #487bc8;margin-top:14px}
+#note strong{display:block;font-size:12px;color:var(--blue);margin-bottom:2px}
+#stats{margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.state{padding:11px 12px;border-radius:8px;background:#f1f5f8;color:var(--sub);font-size:13px}
+.state strong{font-size:15px;display:block;margin:2px 0}
+.pass{background:#e8f6f1;color:#086453}.fail{background:#fcf1e9;color:#863f18}
+.excerpt{margin:9px 0 7px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.excerpt span{color:var(--orange);font-size:12px;font-weight:600}.excerpt pre{margin-top:6px}
+pre{font-size:12.6px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{color:#1f426a}details p{margin-top:9px}#examples{margin:10px 0 18px}
+#files h3{color:#284e76;font-size:13px;padding:13px 0 5px}#files pre{background:#142c42;color:#e5f2fc;padding:15px;border-radius:8px;max-height:500px;overflow:auto}
+aside{padding:17px;position:sticky;top:14px}aside hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+aside label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}aside input,aside textarea,aside select{width:100%;font-size:13px}
+aside textarea{resize:vertical;min-height:82px}aside .primary{width:100%;margin-top:10px}
+aside .row button{padding:4px 11px;font-size:13px}aside .row button#undo{background:none;color:#596f81;border:0;padding:4px 0}
+progress{accent-color:var(--blue);width:100%;height:8px;display:block;margin:9px 0 6px}
+#nav{margin-top:10px}#message{color:#095a50;font-weight:600;font-size:13px;overflow-wrap:anywhere}#message.error{color:#aa2a17}
+#message:not(:empty){margin-top:8px;padding:7px 9px;background:var(--muted);border-radius:6px}
+.guide{font-size:12px;color:var(--sub);margin-top:12px}
+#subset{font-weight:400}
+#empty{padding:42px 0;text-align:center}#active[hidden],#empty[hidden],[hidden]{display:none!important}
+@media(min-width:1060px){#rail{position:sticky;top:14px}}
+@media(max-width:1190px){#container{grid-template-columns:217px minmax(0,1fr) 264px;gap:11px;padding:14px}#main{padding:17px}}
+@media(max-width:1059px){#container{grid-template-columns:minmax(0,1fr) 276px}#rail{grid-column:1/-1}#tools{grid-template-columns:1fr 2fr 1fr 1fr;align-items:center;padding:11px}#tools .row{grid-column:1/-1}#list{display:flex;gap:4px;height:auto;min-height:0;overflow-x:auto}#list button{flex:0 0 180px;margin:0}#list button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:735px){header{padding:12px;gap:9px;flex-wrap:wrap}header .push{margin-left:0}header button{font-size:12px;padding:6px 9px}.brand{width:32px;height:32px}h1{font-size:17px}header p{font-size:11px}#container{display:block;padding:9px}#rail,main{margin-bottom:10px}#tools{grid-template-columns:1fr 1fr}#tools .filter{grid-column:1/-1;grid-row:2}#main{padding:14px}#stats{gap:7px}.state{padding:8px;font-size:12px}.state strong{font-size:13px}#main h2{font-size:18px}#goal{font-size:15px}aside{position:static}}
+@media(max-width:535px){header{display:grid;grid-template-columns:32px minmax(0,1fr)}header div:nth-child(2){min-width:0}header #import{grid-column:1/3;grid-row:2;width:calc(50% - 4px)}header #export{grid-column:1/3;grid-row:2;width:calc(50% - 4px);justify-self:end}#tools .filter select{padding:7px 5px}}
+#overview{max-width:1620px;padding:18px 22px 0;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#overview button{padding:11px 16px;text-align:left;border-radius:10px;background:white;border-color:var(--line)}
+#overview button:hover,#overview button[aria-pressed=true]{background:#f7fbff;border-color:#7498d7}
+#overview span{display:block;font-size:12px;color:var(--sub)}#overview strong{display:block;font-size:17px;color:#113e74}
+#witness{margin-top:7px;font-size:12px;color:#3b5672}
+#note[data-kind=uncertain]{background:#fff4e1;border-color:#d08a2a}
+#note[data-kind=uncertain] strong{color:#88451d}
+#note[data-kind=supported]{background:#edf6f4;border-color:#238672}
+#note[data-kind=supported] strong{color:#095b4c}
+#filter{min-width:0}
+@media(max-width:1190px){#overview{padding:14px 14px 0;gap:10px}#overview button{padding:9px 11px}#overview strong{font-size:15px}}
+@media(max-width:735px){#overview{display:block;padding:8px 9px 0}#overview button{width:100%;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:4px;border-radius:6px}#overview strong{font-size:12px;text-align:right}#overview span{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" aria-hidden="true">A✓</div>
+<div><h1>告警逐条复核</h1><p>AutoTest Agent　/　V2 注入实验　·　离线版</p></div>
+<button id="import" class="push">导入进度</button><input type="file" id="upload" multiple accept=".json" hidden>
+<button id="export">导出复核记录</button>
+</header>
+<nav id="overview" aria-label="助手代审结果，点击切换范围">
+<button data-group="alert"><span>助手代审 · 正式告警</span><strong id="alertTotal"></strong></button>
+<button data-group="blocked"><span>参考版拦截</span><strong id="blockedTotal"></strong></button>
+<button data-group="exception"><span>缺陷版执行异常</span><strong id="exceptionTotal"></strong></button>
+</nav>
+<div id="container">
+<section id="rail" class="panel" aria-label="选择复核记录">
+<div id="tools">
+<select id="queue" aria-label="复核范围"><option value="alert">正式告警</option><option value="blocked">参考版拦截</option><option value="exception">缺陷版异常</option><option value="">全部记录</option></select>
+<div class="filter">
+<select id="project" aria-label="项目"><option value="">全部项目</option></select>
+<select id="filter" aria-label="复核状态"><option value="">全部状态</option><option value="todo">待人工确认</option><option value="done">已人工记录</option><option value="risk">含异常</option><option value="uncertain">代审存疑</option></select>
+</div>
+<input id="search" aria-label="搜索" type="search" placeholder="编号或函数">
+<div class="row"><small id="subset"></small><small class="push">含异常者优先</small></div>
+</div>
+<nav id="list" aria-label="复核列表"></nav>
+</section>
+<main id="main" class="panel">
+<div id="empty" hidden>没有符合筛选条件的记录。请更改筛选项。</div>
+<article id="active">
+<div class="row"><span id="bucket"></span><strong class="mono" id="number"></strong><small id="method" class="push"></small></div>
+<h2 id="title" class="mono"></h2>
+<p id="file" class="mono muted"></p>
+<p id="goal"></p><p id="requirement" lang="en"></p>
+<div id="stats"><div id="ref" class="state"></div><div id="mut" class="state"></div></div>
+<h3>失败用例与报错</h3><div id="examples"></div>
+<div id="note"><strong id="decisionTitle"></strong><span id="explain"></span><div id="witness" class="mono"></div></div>
+<p id="scope" class="muted" style="margin:12px 0"></p>
+<details id="failed"><summary></summary><pre id="nodes"></pre></details>
+<details id="testSource"><summary>查看生成测试</summary><div id="files"></div></details>
+<details><summary>追溯到原始实验</summary><pre id="ids"></pre></details>
+</article>
+</main>
+<aside class="panel">
+<div class="row"><h3 id="summaryTitle">正式告警进度</h3><span id="count" class="tag push"></span></div>
+<progress id="bar" aria-label="已记录比例"></progress>
+<p id="rate" class="muted"></p>
+<hr>
+<h2>独立人工确认</h2>
+<p class="muted">上方统计来自 Codex 逐条代审。这里仅记录项目成员的判断。</p>
+<label for="who">复核人</label><input id="who" maxlength="80" autocomplete="off" placeholder="姓名或组内代号">
+<label for="decision">这条告警有依据吗？</label>
+<select id="decision"><option value="">请选择判定</option><option value="supported">是，符合源码缺陷表现</option><option value="false_alarm">误报，没有对应源码缺陷</option><option value="uncertain">存疑，需要进一步核对</option><option value="excluded">运行环境等原因，无法判定</option></select>
+<label for="why">判断依据</label>
+<textarea id="why" rows="3" maxlength="1200" placeholder="写出哪个输入、预期和现象支持这一判断"></textarea>
+<button class="primary" id="save">记录并继续</button>
+<div id="nav" class="row"><button id="prev">上一条</button><button id="next">下一条</button><button class="push" id="undo">撤销记录</button></div>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="guide">按记录判定。核对原始需求与失败用例，不能仅凭补丁通过、参考版失败或模型说明认定误报。</p>
+<p class="guide"><strong>关闭前请导出。</strong>本页不联网，记录只保存在当前页面内。重新打开可导入 JSON。两人请分项目复核，重复记录会被拦截。</p>
+</aside>
+</div>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {schema, source, queue} = JSON.parse($('payload').textContent);
+const byKey = new Map(queue.map(x => [x.review_key,x]));
+const names = {alert:'正式告警', blocked:'参考版拦截', exception:'缺陷版异常'};
+const reasons = {requirement_assertion:'有依据 · 需求断言失败',requirement_exception:'有依据 · 异常行为违反需求',
+  wrong_expectation:'测试预期有误',test_usage:'测试用法有误',outside_scope:'存疑 · 涉及任务外行为'};
+const summarize = group => {
+  const records=queue.filter(x=>x.queue===group);
+  const count=v=>records.filter(x=>x.assessment.verdict===v).length;
+  return {n:records.length, yes:count('supported'), fp:count('false_alarm'), unsure:count('uncertain')};
+};
+const formal=summarize('alert'), blocked=summarize('blocked'), other=summarize('exception');
+const definite=formal.yes+formal.fp;
+$('alertTotal').textContent='误报 '+formal.fp+' / '+definite+(definite?'（'+(100*formal.fp/definite).toFixed(2)+'%）':'（待审）');
+$('blockedTotal').textContent='测试问题 '+blocked.fp+' 条 · 存疑 '+blocked.unsure+' 条';
+$('exceptionTotal').textContent='有源码依据 '+other.yes+' / '+other.n+' 条';
+const method = {B1:'单轮', B2:'两轮，有反馈', A0:'两轮，无反馈'};
+const labels = {supported:'有依据', false_alarm:'误报', uncertain:'存疑', excluded:'排除'};
+let shown=[], selected=null, votes=new Map(), dirty=false, editing=false, lastReviewer='';
+function put(tag, value, parent) {
+  const e = document.createElement(tag);
+  e.textContent=value;
+  parent.append(e);
+  return e;
+}
+function message(value,bad=false){ $('message').textContent=value; $('message').classList.toggle('error',bad); }
+function warn(){ return !editing || confirm('这条判断尚未记录。确定要放弃当前编辑吗？'); }
+function resetForm(){
+  const vote = selected && votes.get(selected.review_key);
+  $('who').value=vote?.reviewer || lastReviewer;
+  $('why').value=vote?.reason || '';
+  $('decision').value=vote?.verdict || '';
+  $('undo').disabled=!vote;
+  for(const id of ['who','why','decision']) $(id).disabled=!selected;
+  $('save').disabled=!selected;
+  editing=false;
+}
+function move(target){
+  if(!target || !warn()) return;
+  selected=target;
+  message('');
+  render();
+  if($('main').getBoundingClientRect().top<0) $('main').scrollIntoView({block:'start'});
+}
+function state(id, title, counts) {
+  const section=$(id); section.replaceChildren();
+  const failed = (counts?.assertion||0)+(counts?.exception||0);
+  section.className='state '+(counts?(failed?'fail':'pass'):'');
+  put('div',title,section);
+  put('strong',!counts?'未执行':failed?'断言失败 '+(counts.assertion||0)+' · 异常 '+(counts.exception||0):'通过 '+(counts.pass||0)+' 项',section);
+  put('div',!counts?'参考验证已拦截':(failed?'通过 '+(counts.pass||0)+' · ':'')+'跳过 '+(counts.skipped||0),section);
+}
+function detail(x){
+  $('bucket').textContent=names[x.queue];
+  $('number').textContent='#'+x.id;
+  $('method').textContent=x.group+' · '+method[x.group]+' · 第 '+x.repeat+' 次实验';
+  $('title').textContent=x.project_id+' / '+x.target.qualified_name;
+  $('file').textContent=x.target.path+'　L'+x.target.line+'–'+x.target.end_line;
+  $('goal').textContent=x.goal;
+  $('requirement').textContent=x.requirement;
+  state('ref','参考版本 · 生成用例',x.ref_counts);
+  state('mut','注入缺陷后 · 生成用例',x.mutant_id?x.counts:null);
+  $('examples').replaceChildren();
+  const primary=x.assessment.witness[2];
+  const examples=Object.entries(x.examples).sort(([a],[b])=>Number(b===primary)-Number(a===primary));
+  for(const [kind,[cls,name,msg]] of examples){
+    const e=put('div','',$('examples'));e.className='excerpt';
+    put('span',(kind===primary?'代审依据 · ':'其他失败 · ')+(kind==='assertion'?'断言失败':'意外异常 · '+kind.split(':').pop()),e);
+    put('pre',name+'\n'+msg,e);
+  }
+  const a=x.assessment;
+  $('note').dataset.kind=a.verdict;
+  $('decisionTitle').textContent='助手代审 · '+reasons[a.cause];
+  $('explain').textContent=a.reason;
+  $('witness').textContent='源码 L'+a.source_line+'　·　'+a.witness[0].split('.').pop()+'.py L'+a.test_line+'　·　'+a.witness[1];
+  $('scope').textContent=(x.mutant_id?'参考版通过且在缺陷版触发断言的同名用例有 '+x.hits+' 项。':'')+
+      (x.queue==='alert'?'本条进入过历史修复流程。':'这条仅作补充复核，不并入 84 条正式告警。');
+  $('failed').querySelector('summary').textContent='全部失败用例（'+x.failures.length+'）';
+  $('nodes').textContent=x.failures.map(([m,n,k])=>m+' · '+n+'  ['+k+']').join('\n');
+  $('testSource').querySelector('summary').textContent='生成测试源码（'+x.tests.length+' 份）';
+  $('files').replaceChildren();
+  x.tests.forEach(t=>{
+    put('h3','第 '+t.round+' 轮 · '+t.path,$('files'));
+    put('pre',t.content,$('files'));
+  });
+  $('ids').textContent=['任务  '+x.task_id,'版本  '+x.revision,'实验  '+x.slot_id,
+    '参考运行  '+x.ref_id,'缺陷运行  '+(x.mutant_id||'未执行'),'仅生成测试  '+(x.isolated_id||'未执行'),'复核标识  '+x.review_key].join('\n');
+}
+function render(){
+  const group=$('queue').value, project=$('project').value, status=$('filter').value;
+  const keyword=$('search').value.trim().toLowerCase();
+  shown=queue.filter(x=>(!group||x.queue===group)&&(!project||x.project_id===project)&&
+     (!status||(status==='uncertain'?x.assessment.verdict==='uncertain':status==='risk'?x.counts.exception:status==='done'?votes.has(x.review_key):!votes.has(x.review_key)))&&
+     (!keyword||[x.id,x.project_id,x.group,x.target.qualified_name,x.goal,x.task_id,...x.failures.map(n=>n[1])].join(' ').toLowerCase().includes(keyword)));
+  if(!shown.includes(selected)) selected=shown[0]||null;
+  $('list').replaceChildren();
+  for(const x of shown){
+    const button=put('button','',$('list')), vote=votes.get(x.review_key);
+    button.setAttribute('aria-current',String(x===selected));
+    const tag=put('em',vote?'已录':x.assessment.verdict==='uncertain'?'存疑':x.counts.exception?'含异常':'',button);
+    if(!vote) tag.className='attn';
+    put('strong',x.id+' · '+x.project_id,button);
+    put('small',x.group+'　'+x.target.qualified_name,button);
+    button.onclick=()=>move(x);
+  }
+  $('subset').textContent='当前 '+shown.length+' 条';
+  for(const b of $('overview').children)b.setAttribute('aria-pressed',String(group===b.dataset.group));
+  $('empty').hidden=!!selected;$('active').hidden=!selected;
+  const index=shown.indexOf(selected);
+  $('prev').disabled=index<=0;$('next').disabled=index<0||index===shown.length-1;
+  const current=$('list').querySelector('[aria-current=true]');
+  if(current){
+    const list=$('list'), b=current.getBoundingClientRect(), l=list.getBoundingClientRect();
+    if(b.bottom>l.bottom || b.top<l.top) list.scrollTop+=b.top-l.top-4;
+    if(b.right>l.right || b.left<l.left) list.scrollLeft+=b.left-l.left-4;
+  }
+  if(selected) detail(selected);
+  const scope=selected?.queue || group || 'alert';
+  const applicable=queue.filter(x=>x.queue===scope);
+  const done=applicable.map(x=>votes.get(x.review_key)?.verdict).filter(Boolean);
+  const fp=done.filter(v=>v==='false_alarm').length, judged=fp+done.filter(v=>v==='supported').length;
+  $('summaryTitle').textContent=names[scope]+' · 人工确认';
+  $('count').textContent=done.length+' / '+applicable.length;
+  $('bar').max=applicable.length;$('bar').value=done.length;
+  $('rate').textContent='明确判定 '+judged+' 条，'+(scope==='alert'?'误报率':'已审误报占比')+
+      (judged?' '+fp+'/'+judged+'（'+(100*fp/judged).toFixed(1)+'%）':'待审');
+  $('export').disabled=!votes.size;
+  resetForm();
+}
+const prior = {};
+for(const id of ['queue','project','filter','search']){
+  const input=$(id);prior[id]=input.value;
+  input.addEventListener(id==='search'?'input':'change',()=>{
+    if(!warn()){input.value=prior[id];return}
+    prior[id]=input.value;message('');selected=null;render();
+  });
+}
+for(const button of $('overview').children)button.onclick=()=>{
+  if(!warn())return;
+  for(const id of Object.keys(prior))prior[id]=$(id).value=id==='queue'?button.dataset.group:'';
+  selected=null;message('');render();
+};
+for(const project of [...new Set(queue.map(x=>x.project_id))].sort()) $('project').add(new Option(project,project));
+for(const opt of $('queue').options) opt.textContent+='（'+queue.filter(x=>!opt.value||x.queue===opt.value).length+'）';
+for(const id of ['decision','why','who']) $(id).oninput=()=>{editing=!!($('why').value||$('decision').value)};
+$('next').onclick=()=>move(shown[shown.indexOf(selected)+1]);
+$('prev').onclick=()=>move(shown[shown.indexOf(selected)-1]);
+function valid(v){
+  return v && byKey.has(v.review_key) && typeof v.verdict==='string' && Object.hasOwn(labels,v.verdict) &&
+   typeof v.reviewer==='string' && v.reviewer.trim() && v.reviewer.length<=80 &&
+   typeof v.reason==='string' && v.reason.trim() && v.reason.length<=1200;
+}
+$('save').onclick=()=>{
+  if(!selected) return;
+  const vote={review_key:selected.review_key, reviewer:$('who').value.trim(),
+              verdict:$('decision').value, reason:$('why').value.trim()};
+  if(!valid(vote)){message('请填写复核人、判定和判断依据。',true);return}
+  const id=selected.id;
+  if(!votes.has(vote.review_key) || votes.get(vote.review_key).reviewer!==vote.reviewer)lastReviewer=vote.reviewer;
+  votes.set(vote.review_key,vote);dirty=true;editing=false;
+  const index=shown.indexOf(selected);
+  selected=[...shown.slice(index+1),...shown.slice(0,index)].find(x=>!votes.has(x.review_key))||selected;
+  render(); message('已记录 '+id+'。共 '+votes.size+' 条，关闭前请导出。');
+  if($('main').getBoundingClientRect().top<0) $('main').scrollIntoView({block:'start'});
+};
+$('undo').onclick=()=>{
+  if(selected&&votes.has(selected.review_key)&&confirm('确定撤销这条复核记录吗？')){
+    votes.delete(selected.review_key);dirty=true;render();message('已撤销这条记录。');
+  }
+};
+$('export').onclick=()=>{
+  if(editing){message('请先记录当前判断，再导出。',true);return}
+  const body=JSON.stringify({schema,source,items:Array.from(votes.values())},null,2);
+  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+  link.download='p08d5-reviews-'+votes.size+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+  dirty=false;message('已请求导出 '+votes.size+' 条。请确认下载已完成。');
+};
+$('import').onclick=()=>{if(warn())$('upload').click()};
+$('upload').onchange=async()=>{
+  const batch=new Map();
+  try{
+    for(const file of $('upload').files){
+      if(file.size>2500000) throw Error();
+      const doc=JSON.parse(await file.text());
+      if(doc.schema!==schema||doc.source!==source||!Array.isArray(doc.items)) throw Error();
+      for(const v of doc.items){
+        if(!valid(v)||votes.has(v.review_key)||batch.has(v.review_key)) throw Error();
+        const {review_key,reviewer,verdict,reason}=v;
+        batch.set(review_key,{review_key,reviewer,verdict,reason});
+      }
+    }
+    for(const [k,v] of batch) votes.set(k,v);
+    dirty=true;render();message('导入 '+batch.size+' 条。共 '+votes.size+' 条，可继续导出。');
+  }catch{message('导入失败。请检查文件版本、复核人和依据，并排除重复记录。',true)}
+  $('upload').value='';
+};
+window.addEventListener('beforeunload',e=>{if(dirty||editing){e.preventDefault();e.returnValue=''}});
+render();
+</script>
+</body>
+</html>

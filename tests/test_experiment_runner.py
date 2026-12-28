@@ -35,7 +35,10 @@ class ExperimentRunnerTests(unittest.TestCase):
         directory=Path(artifact_root)/run.run_id
         directory.mkdir(parents=True)
         (directory/'log.txt').write_text('visible assertion')
-        (directory/'junit.xml').write_text('<testsuite><testcase classname="test_g" name="test_g"><failure message="assert f(1)">AssertionError</failure></testcase></testsuite>')
+        passed = ''.join(f'<testcase classname="suite" name="test_ok_{i}"/>' for i in range(run.passed))
+        failed = '' if passing else ('<testcase classname="test_g" name="test_g">'
+                                     '<failure message="assert f(1)">AssertionError</failure></testcase>')
+        (directory/'junit.xml').write_text('<testsuite>' + passed + failed + '</testsuite>')
         entries=[(p,hashlib.sha256(t.encode()).hexdigest()) for p,t in sources+tests]+list(support)
         (directory/'manifest.json').write_text(json.dumps({'files':entries}))
         (directory/'coverage.json').write_text(json.dumps({'files':{'app.py':{'executed_lines':[1,2], 'missing_lines':[], 'executed_branches':[], 'missing_branches':[]}}}))
@@ -69,6 +72,29 @@ class ExperimentRunnerTests(unittest.TestCase):
     def execute(self, group, folder, **kwargs):
         with patch('experiments.runner.run_tests',side_effect=self.runner), patch('repair.session.run_tests',side_effect=self.runner):
             return run_experiment(self.case(),self.validation(),group=group,image_id='unused',artifact_root=Path(folder),**kwargs)
+
+    def test_web_progress_contains_only_entered_stage_names(self):
+        from experiments.runner import WEB_SCOPE
+        from repository.project_info import read_project_info
+        events = []
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'README.md').write_text('A small endpoint with an inclusive boundary.')
+            kw = dict(client=self.client(), scope=WEB_SCOPE, project_info=read_project_info(Path(folder)),
+                      progress=events.append)
+            for group in ('B0', 'B2', 'A0'):
+                with self.assertRaises(ValueError):
+                    self.execute(group, folder, **kw)
+            self.assertEqual(events, [])
+            result = self.execute('B1', folder, **kw)
+            self.assertEqual(result['status'], 'verified')
+            self.assertEqual(events, ['baseline', 'reference-baseline', 'generate', 'reference-1',
+                                      'round-1', 'generated-only', 'reproduce', 'repair', 'visible', 'post-patch'])
+            self.assertNotIn('test_private', json.dumps(self.prompts))
+            events.clear()
+            result = self.execute('B1', folder, cancelled=lambda: bool(events), **kw)
+            self.assertEqual(result['status'], 'cancelled')
+            self.assertEqual(events, ['baseline'])
+            self.assertEqual(len(self.prompts), 2)
 
     def test_two_rounds_accumulate_and_only_b2_receives_coverage(self):
         for group in ('B2','A0'):

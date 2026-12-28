@@ -1,13 +1,12 @@
 """Opt-in model generation on an approved Python-only inventory, never host tests."""
 import argparse
 from dataclasses import asdict, replace
-import hashlib
 import json
 from pathlib import Path
 import tempfile
 import uuid
 
-from agents.generator import Generator, PROMPT_VERSION, make_messages
+from agents.generator import Generator, PROMPT_VERSION, generation_prompt
 from execution.docker_runner import run_tests, stage_snapshot
 from execution.proposals import apply_proposal
 from models.adapter import Budget, Config, ModelClient, ModelError
@@ -26,30 +25,32 @@ def write_demo(root):
     (root / 'test_app.py').write_text('from app import is_adult\ndef test_existing():\n    assert is_adult(20) is True\n', encoding='utf-8')
 
 
-def prepare(root, requirements, targets):
+def prepare(root, requirements, targets, reference_tests=()):
     snapshot = parse_repository(root, project_id='p04-generation')
     if snapshot.issues:
         raise ValueError('Parser reported excluded or invalid inputs; review before generation')
-    bundle = build_context(snapshot, task_id=uuid.uuid4().hex, requirements=tuple(requirements), targets=tuple(targets))
+    bundle = build_context(snapshot, task_id=uuid.uuid4().hex, requirements=tuple(requirements),
+                           targets=tuple(targets), reference_tests=tuple(reference_tests))
+    if set(reference_tests) != {p for p, _ in bundle.related_tests}:
+        raise ValueError('Reference tests must be present in the selected bounded context')
     return snapshot, bundle
 
 
 def generate_and_run(root, *, requirements, targets, client, image_id, artifact_root, reference_tests=()):
-    snapshot, bundle = prepare(root, requirements, targets)
-    related = tuple(item for item in bundle.related_tests if item[0] in reference_tests)
-    if set(reference_tests) != {p for p, _ in related}:
-        raise ValueError('Reference tests must be present in the selected bounded context')
-    messages = make_messages(bundle.request, related)
-    if sum(len(m['content']) for m in messages) > 16000:
-        raise ValueError('Full prompt exceeds approved character budget')
+    snapshot, bundle = prepare(root, requirements, targets, reference_tests)
+    return _generate_prepared(root, snapshot, bundle, client=client, image_id=image_id, artifact_root=artifact_root)
+
+
+def _generate_prepared(root, snapshot, bundle, *, client, image_id, artifact_root):
+    _, preview = generation_prompt(bundle.request, bundle.related_tests, context_bundle=bundle)
     directory = Path(artifact_root).resolve() / bundle.request.task_id
     directory.mkdir(parents=True, exist_ok=False)
     record = {'task_id': bundle.request.task_id, 'prompt_version': PROMPT_VERSION,
               'base_revision': snapshot.repository.revision, 'proposal': None,
               'completion': None, 'baseline': None, 'execution': None, 'format_diagnostic': None,
               'model_candidate': None,
-              'prompt_sha256': hashlib.sha256(json.dumps(messages, ensure_ascii=False).encode()).hexdigest(),
-              'targets': list(targets), 'reference_tests': list(reference_tests)}
+              'prompt_sha256': preview['prompt_sha256'], 'context_audit': None,
+              'targets': list(bundle.targets), 'reference_tests': [p for p, _ in bundle.related_tests]}
     try:
         # All application happens in an owned disposable copy. No writes to root.
         with tempfile.TemporaryDirectory(prefix='autotest-generation-') as folder:
@@ -59,11 +60,12 @@ def generate_and_run(root, *, requirements, targets, client, image_id, artifact_
                 raise ValueError('Source changed after context snapshot; start a new task')
             record['baseline'] = asdict(run_tests(working, snapshot.repository, image_id=image_id,
                                                   artifact_root=directory / 'execution'))
-            if (record['baseline']['run']['exit_code'] != 0 or not record['baseline']['cleanup_ok']
-                    or record['baseline']['run']['passed'] < 1):
+            if (record['baseline']['run']['exit_code'] != 0 or record['baseline']['run']['skipped']
+                    or not record['baseline']['cleanup_ok'] or record['baseline']['run']['passed'] < 1):
                 raise ValueError('Original tests do not pass; generation was not called')
-            generator = Generator(client)
-            output = generator.generate(bundle.request, related_tests=related)
+            generator = Generator(client, context_bundle=bundle)
+            output = generator.generate(bundle.request, related_tests=bundle.related_tests)
+            record['context_audit'] = generator.context_audit
             record['format_diagnostic'] = generator.last_diagnostic
             record['model_candidate'] = generator.last_safe_candidate
             record['proposal'] = asdict(output)
@@ -114,8 +116,9 @@ def main():
                 write_demo(root)
             requirements = DEMO_REQUIREMENTS if args.demo else (args.requirements_file.read_text(encoding='utf-8'),)
             targets = ('app.py',) if args.demo else tuple(args.target)
-            snapshot, bundle = prepare(root, requirements, targets)
-            print(json.dumps({'inventory': asdict(snapshot.repository), 'requirements': requirements,
+            snapshot, bundle = prepare(root, requirements, targets, args.reference_test)
+            _, preview = generation_prompt(bundle.request, bundle.related_tests, context_bundle=bundle)
+            print(json.dumps({'inventory': asdict(snapshot.repository), 'context_preview': preview,
                               'targets': targets, 'prompt_version': PROMPT_VERSION}, ensure_ascii=True, indent=2))
             if not args.call:
                 print('Preview only: no model request, no container execution.')
@@ -126,9 +129,8 @@ def main():
             client = ModelClient(config, Budget(ledger, max_attempts=None))
             if config.model not in client.list_models():
                 raise ValueError('Configured model is not in this API key authorized model list')
-            result = generate_and_run(root, requirements=requirements, targets=targets, client=client,
-                                      image_id=args.image_id, artifact_root=ledger.parent / 'p04-generation',
-                                      reference_tests=tuple(args.reference_test))
+            result = _generate_prepared(root, snapshot, bundle, client=client, image_id=args.image_id,
+                                        artifact_root=ledger.parent / 'p04-generation')
             print(json.dumps({'task_id': result['task_id'], 'completion': result['completion'],
                               'generation_failed': bool(result['proposal'] and result['proposal']['failure']),
                               'execution': result['execution']}, ensure_ascii=True, indent=2))

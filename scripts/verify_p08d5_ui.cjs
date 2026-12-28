@@ -1,0 +1,102 @@
+// Offline UI checks. All dummy judgments stay in memory or browser temporary storage.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const src = pathToFileURL(path.resolve(process.argv[2] || 'evidence/p08d5-review.html')).href;
+async function main(){
+  const browser = await chromium.launch({headless:true, channel:process.env.CHROME_PATH ? undefined:'chrome',
+                                         executablePath:process.env.CHROME_PATH});
+  try {
+    const context = await browser.newContext({offline:true,viewport:{width:1440,height:900}});
+    const errors=[];
+    context.on('request',r=>{if(!r.url().startsWith('file:')&&!r.url().startsWith('blob:'))errors.push(r.url())});
+    const page=await context.newPage();
+    page.setDefaultTimeout(5000);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+    const read=sel=>page.locator(sel).innerText();
+    await page.goto(src);
+    assert.deepEqual(errors,[]);
+    assert.equal(await page.locator('#list button').count(),84);
+    assert.match(await read('#rate'),/待审/);
+    assert.equal(await read('#number'),'#075-1');
+    assert.match(await read('#alertTotal'),/0 \/ 84/);
+    assert.match(await read('#blockedTotal'),/49 条 · 存疑 1 条/);
+    assert.match(await read('#exceptionTotal'),/11 \/ 11/);
+    assert.match(await read('#explain'),/元组/);
+    assert.match(await read('#examples .excerpt:first-child pre'),/test_sum_attribute_zero_tuples/);
+    assert.ok(await page.evaluate(()=>JSON.parse(document.querySelector('#payload').textContent).queue.every(x=>{
+      const [cls,name,kind]=x.assessment.witness;
+      const [module,first,message]=x.examples[kind];
+      return cls===module&&name===first&&x.assessment.message===message;
+    })));
+    await page.click('[data-group=blocked]');
+    await page.selectOption('#filter','uncertain');
+    assert.equal(await read('#number'),'#127-1');
+    assert.match(await read('#decisionTitle'),/存疑/);
+    await page.click('[data-group=alert]');
+    assert.equal(await page.locator('#list button').count(),84);
+    await page.locator('#testSource summary').click();
+    assert.match(await read('#files'),/def test_/);
+    await page.locator('#testSource summary').click();
+    for (const width of [1440,1024,390,320]){
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width));
+      if(process.env.P08D5_SHOTS)await page.screenshot({path:path.join(process.env.P08D5_SHOTS,'review-'+width+'.png'),fullPage:true});
+    }
+    await page.setViewportSize({width:1366,height:820});
+    await page.selectOption('#filter','risk');
+    assert.equal(await page.locator('#list button').count(),9);
+    await page.selectOption('#project','jinja');
+    assert.equal(await page.locator('#list button').count(),3);
+    await page.fill('#search','315-2');
+    assert.equal(await page.locator('#list button').count(),1);
+    await page.fill('#search','missing-item');
+    assert.ok(await page.locator('#save').isDisabled());
+    await page.fill('#search','');
+    await page.selectOption('#project','');
+    await page.selectOption('#filter','');
+    await page.click('#save');
+    assert.match(await read('#message'),/请填写/);
+    await page.fill('#who','unit-test');
+    await page.selectOption('#decision','false_alarm');
+    await page.fill('#why','synthetic UI fixture');
+    await page.click('#save');
+    assert.match(await read('#rate'),/1\/1/);
+    const dl=page.waitForEvent('download');
+    await page.click('#export');
+    const stream=await (await dl).createReadStream();
+    const buffers=[];
+    for await(const item of stream)buffers.push(item);
+    const doc=JSON.parse(Buffer.concat(buffers));
+    assert.equal(doc.items.length,1);
+    const file=(v)=>({name:'demo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});
+    await page.reload();
+    await page.setInputFiles('#upload',file(doc));
+    await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('导入 1 条'));
+    assert.match(await read('#rate'),/1\/1/);
+    await page.click('#next');
+    assert.equal(await page.inputValue('#who'),'');
+    await page.click('#prev');
+    const next=await page.evaluate(()=>JSON.parse(document.querySelector('#payload').textContent).queue[1].review_key);
+    const additional={...doc,items:[{...doc.items[0],review_key:next,reviewer:'second',verdict:'supported'}]};
+    await page.setInputFiles('#upload',[file(additional),file(doc)]);
+    await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('导入失败'));
+    assert.equal(await read('#count'),'1 / 84');
+    await page.setInputFiles('#upload',file(additional));
+    await page.waitForFunction(()=>document.querySelector('#count').textContent==='2 / 84');
+    assert.match(await read('#rate'),/1\/2/);
+    assert.match(await read('#alertTotal'),/0 \/ 84/);
+    await page.selectOption('#queue','blocked');
+    assert.equal(await page.locator('#list button').count(),50);
+    assert.match(await read('#rate'),/待审/);
+    await page.selectOption('#queue','exception');
+    assert.equal(await page.locator('#list button').count(),11);
+    await page.selectOption('#queue','');
+    assert.equal(await page.locator('#list button').count(),145);
+    assert.deepEqual(errors,[]);
+    console.log('P08D-5 offline UI OK: 4 widths, 145 entries, no network, filters, judgment, export, merge and duplicate rejection');
+  } finally {await browser.close();}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

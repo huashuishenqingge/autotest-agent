@@ -1,0 +1,335 @@
+{
+  "schema": "p08d2-repository-context-v1",
+  "date": "2026-12-27",
+  "scope": "One synthetic threshold defect with live generation and repair. Excluded from P08C and P08B results.",
+  "case_id": "d2_reading_goal",
+  "task_id": "b452d0ae4c4d42f28ed25600b75406f5",
+  "replay_task_id": "68835cd6ed304ceeb276d6e1a4e01a99",
+  "status": "verified",
+  "image_id": "sha256:fa0bf12db21a77915cb1c9c9b250978ce25ef6c27520086d14ef68a748dc89a4",
+  "provider": "USTC",
+  "model_calls": 2,
+  "total_tokens": 2834,
+  "generation": {
+    "prompt_version": "p04-generation-v2",
+    "context_audit": {
+      "version": "p08d2-context-v1",
+      "selected": [
+        {
+          "path": "reading.py",
+          "kind": "target",
+          "bytes": 142,
+          "lines": [
+            1,
+            6
+          ]
+        },
+        {
+          "path": "limits.py",
+          "kind": "dependency",
+          "bytes": 16,
+          "lines": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "test_reading.py",
+          "kind": "test",
+          "bytes": 80,
+          "lines": [
+            1,
+            3
+          ]
+        }
+      ],
+      "omitted": [],
+      "project_info": {
+        "version": "p08d2-context-v1",
+        "selected": [
+          {
+            "path": "README.md",
+            "kind": "readme",
+            "fields": [],
+            "bytes": 80,
+            "sha256": "d8cf2d9293ed5062d0f31a2e5a5fc26b3717d4750a5cb1db4f94ce7572459548"
+          },
+          {
+            "path": "pyproject.toml",
+            "kind": "config",
+            "fields": [
+              "name",
+              "requires-python"
+            ],
+            "bytes": 49,
+            "sha256": "9eb362793737848a43b9531be7943075b3f7944686485a53b1820c38407c6734"
+          }
+        ],
+        "omitted": [],
+        "status": "included"
+      },
+      "requirements_count": 1,
+      "repository_bytes": 367,
+      "byte_limit": 50000,
+      "characters": 2516,
+      "character_limit": 16000,
+      "prompt_sha256": "7ff313bc84d561e7a1e98c4ee15013f6f9205d3392752e1eb85ad5269d6c65e8"
+    },
+    "model": "deepseek-flash",
+    "usage": {
+      "prompt_tokens": 637,
+      "completion_tokens": 463,
+      "total_tokens": 1100
+    }
+  },
+  "repair": {
+    "prompt_version": "p05-repair-v2",
+    "context_audit": {
+      "version": "p08d2-context-v1",
+      "selected": [
+        {
+          "path": "limits.py",
+          "kind": "source",
+          "bytes": 16,
+          "lines": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "reading.py",
+          "kind": "source",
+          "bytes": 142,
+          "lines": [
+            1,
+            6
+          ]
+        },
+        {
+          "path": "test_reading.py",
+          "kind": "test",
+          "bytes": 80,
+          "lines": [
+            1,
+            3
+          ]
+        },
+        {
+          "path": "tests/generated/test_reading_goal.py",
+          "kind": "test",
+          "bytes": 733,
+          "lines": [
+            1,
+            34
+          ]
+        }
+      ],
+      "omitted": [],
+      "project_info": {
+        "version": "p08d2-context-v1",
+        "selected": [
+          {
+            "path": "README.md",
+            "kind": "readme",
+            "fields": [],
+            "bytes": 80,
+            "sha256": "d8cf2d9293ed5062d0f31a2e5a5fc26b3717d4750a5cb1db4f94ce7572459548"
+          },
+          {
+            "path": "pyproject.toml",
+            "kind": "config",
+            "fields": [
+              "name",
+              "requires-python"
+            ],
+            "bytes": 49,
+            "sha256": "9eb362793737848a43b9531be7943075b3f7944686485a53b1820c38407c6734"
+          }
+        ],
+        "omitted": [],
+        "status": "included"
+      },
+      "requirements_count": 1,
+      "repository_bytes": 1100,
+      "byte_limit": null,
+      "characters": 4877,
+      "character_limit": 16000,
+      "prompt_sha256": "8c77c8d408d8e7147c39945200475d07258de8d00cfa53c95fe6b9137f10a899"
+    },
+    "patch_diff": "--- a/reading.py\n+++ b/reading.py\n@@ -3,4 +3,4 @@\n def reached(pages):\n     if pages < 0:\n         raise ValueError(\"negative pages\")\n-    return pages > DAILY_GOAL\n+    return pages >= DAILY_GOAL\n",
+    "model": "deepseek-flash",
+    "usage": {
+      "prompt_tokens": 1514,
+      "completion_tokens": 220,
+      "total_tokens": 1734
+    },
+    "usage_available": true
+  },
+  "checked_at_client": {
+    "prompt_digests_match": true,
+    "project_summaries_present": true,
+    "dependency_and_visible_test_present": true,
+    "excluded_config_env_and_holdout_markers_absent": true
+  },
+  "stages": {
+    "baseline": {
+      "live_run_id": "0546558e2e9d49b791da5dd3da8600a7",
+      "replay_run_id": "d23f5d2ed32e471a92b9989773d7cffa",
+      "snapshot_digest": "4e138ec1d7a715346c7f119718c6d51c5d97d2b34cd3b5d6fb572f5ad48722e8",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reference": {
+      "live_run_id": "f5007f5b75dc495d93ed1954de4669ca",
+      "replay_run_id": "88e6c5514d5942f0b7439d1805314d6a",
+      "snapshot_digest": "16969e394905954fef894aff6729bbf50e599b26c3f87ffce78d5cb1388f37d0",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "generated_only": {
+      "live_run_id": "3393c810291d4c2f8cceb4b90c193077",
+      "replay_run_id": "d8159f1a4a434bb6adba9988de69d4e5",
+      "snapshot_digest": "8680e487d78f5ee855039e5163737dce1b38fdc0b9d6409737e410fd74c0ee2c",
+      "exit_code": 1,
+      "passed": 6,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full_before": {
+      "live_run_id": "0aa6ed3c20e54a02b77c4af3488306d5",
+      "replay_run_id": "68ef8087969248cbab2e3bfb5836f4a0",
+      "snapshot_digest": "5e721526fa06edae5ce3c8c8f90d2da54715c33d6968d202740de2ffcc6bdf2f",
+      "exit_code": 1,
+      "passed": 7,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "initial_failure": {
+      "live_run_id": "e6f61d4c6c904c898b275ceb76925205",
+      "replay_run_id": "4556345d47b34685b232ee076a4d2ace",
+      "snapshot_digest": "5e721526fa06edae5ce3c8c8f90d2da54715c33d6968d202740de2ffcc6bdf2f",
+      "exit_code": 1,
+      "passed": 7,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reproduction": {
+      "live_run_id": "58e3a368fb594032b86f7544d8007eff",
+      "replay_run_id": "0a4e69e71fd147fba6e43957d6ce67da",
+      "snapshot_digest": "5e721526fa06edae5ce3c8c8f90d2da54715c33d6968d202740de2ffcc6bdf2f",
+      "exit_code": 1,
+      "passed": 7,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "independent_validation": {
+      "live_run_id": "e63ce72598f6435c814321883326cbf9",
+      "replay_run_id": "0864e9c16c084244b22a930ed667509a",
+      "snapshot_digest": "533bfa0a8375151e4e1fe514f7e651667a430f3ace4f6729f0abc4407fde59ff",
+      "exit_code": 0,
+      "passed": 52,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "repair_baseline": {
+      "live_run_id": "389044f9cf0c4a52b508c0f631a472d2",
+      "replay_run_id": "1e4dfb4f7a384d41ac263636d02cbc9c",
+      "snapshot_digest": "4e138ec1d7a715346c7f119718c6d51c5d97d2b34cd3b5d6fb572f5ad48722e8",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "visible": {
+      "live_run_id": "f117464458e1454f984c7c405c1329b3",
+      "replay_run_id": "2614c435e89447bdb8a0866e3ea51866",
+      "snapshot_digest": "16969e394905954fef894aff6729bbf50e599b26c3f87ffce78d5cb1388f37d0",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "replay_comparison": "All nine exit codes, counts and snapshot digests match. Cleanup succeeded in both runs. No new model calls for replay.",
+  "preview_scope": "Offline generation messages, no coverage hint, preview identifiers, no model calls. Character range is [minimum, maximum]. Omitted entries are [path, reason].",
+  "offline_previews": {
+    "click": {
+      "characters": [
+        5900,
+        7056
+      ],
+      "count": 6,
+      "omitted": [],
+      "selected": [
+        "README.md",
+        "pyproject.toml"
+      ]
+    },
+    "dateutil": {
+      "characters": [
+        5904,
+        10107
+      ],
+      "count": 6,
+      "omitted": [
+        [
+          "pyproject.toml",
+          "no_safe_content"
+        ]
+      ],
+      "selected": [
+        "README.rst",
+        "setup.cfg"
+      ]
+    },
+    "itsdangerous": {
+      "characters": [
+        5955,
+        7434
+      ],
+      "count": 6,
+      "omitted": [],
+      "selected": [
+        "README.md",
+        "pyproject.toml"
+      ]
+    },
+    "jinja": {
+      "characters": [
+        6704,
+        8075
+      ],
+      "count": 6,
+      "omitted": [],
+      "selected": [
+        "README.md",
+        "pyproject.toml"
+      ]
+    },
+    "markupsafe": {
+      "characters": [
+        5466,
+        6115
+      ],
+      "count": 6,
+      "omitted": [],
+      "selected": [
+        "README.md",
+        "pyproject.toml"
+      ]
+    }
+  }
+}

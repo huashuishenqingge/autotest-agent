@@ -145,6 +145,31 @@ class ResultTests(unittest.TestCase):
         self.assertFalse(run.successful)
         self.assertEqual(run.skipped, 1)
 
+    def test_mixed_pass_and_skip_is_incomplete_even_with_zero_exit(self):
+        xml = '<testsuite skipped="1"><testcase/><testcase><skipped/></testcase></testsuite>'
+        run = self.result(0, xml)
+        self.assertFalse(run.successful)
+        self.assertNotEqual(run.exit_code, 0)
+        self.assertEqual((run.passed, run.skipped, run.failed, run.errors), (1, 1, 0, 0))
+        self.assertEqual(run.failure.kind, FailureKind.ENVIRONMENT)
+        self.assertIn('skip', run.failure.message.lower())
+
+    def test_unapproved_skip_blocks_repair_without_masking_collection_error(self):
+        for child, kind in [('<failure type="AssertionError"/>', FailureKind.ENVIRONMENT),
+                            ('<error/>', FailureKind.TEST_COLLECTION)]:
+            with self.subTest(child=child):
+                xml = f'<testsuite><testcase>{child}</testcase><testcase><skipped/></testcase></testsuite>'
+                self.assertEqual(self.result(1, xml).failure.kind, kind)
+
+    def test_junit_cannot_hide_skipped_nodes_in_totals_or_conflicting_outcomes(self):
+        for body in ('<testsuite skipped="1"><testcase/></testsuite>',
+                     '<testsuites><testsuite><testsuite skipped="1"><testcase/></testsuite></testsuite></testsuites>',
+                     '<testsuite><testcase/><testcase><skipped/><failure/></testcase></testsuite>'):
+            with self.subTest(body=body):
+                run = self.result(0, body)
+                self.assertFalse(run.successful)
+                self.assertEqual(run.failure.kind, FailureKind.INVALID_OUTPUT)
+
     def test_pytest_raises_missing_exception_is_a_test_expectation_failure(self):
         xml = ('<testsuite><testcase><failure message="Failed: DID NOT RAISE &lt;class &apos;ValueError&apos;&gt;">'
                'with pytest.raises(ValueError):\nFailed: DID NOT RAISE &lt;class &apos;ValueError&apos;&gt;'
