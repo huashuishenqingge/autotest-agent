@@ -1,7 +1,7 @@
 """Local P07 task service. Run: python -m web.server --port 8765."""
 import argparse
+import errno
 from contextlib import contextmanager, ExitStack
-from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -12,6 +12,7 @@ import socket
 from socketserver import TCPServer
 import sqlite3
 import subprocess
+from tempfile import TemporaryDirectory
 import threading
 import time
 from urllib.parse import urlsplit, parse_qs
@@ -200,9 +201,7 @@ def real_runner(image_id, artifact_root, *, model=None, feedback=False):
     def run(task, cancelled):
         if cancelled():
             return {'status': 'cancelled', 'evidence': 'real', 'coverage': {}}
-        config = Config.from_env(PROJECT_ROOT / '.env')
-        if model:
-            config = replace(config, model=model)
+        config = Config.from_env(PROJECT_ROOT / '.env', model=model)
         client = ModelClient(config,
                              Budget(PROJECT_ROOT / 'artifacts/model-budget.json', max_attempts=None),
                              thinking_mode='disabled')
@@ -656,7 +655,9 @@ def data_lease(directory):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--port', type=int, default=8765)
-    p.add_argument('--data', type=Path, default=PROJECT_ROOT / 'artifacts/web')
+    p.add_argument('--data', type=Path)
+    p.add_argument('--open-browser', action='store_true',
+                   help='open a read-only replay in the browser, using a temporary database by default')
     p.add_argument('--enable-real', action='store_true')
     p.add_argument('--enable-projects', action='store_true',
                    help='also allow single runs from five locally verified project snapshots')
@@ -665,6 +666,8 @@ def main():
     p.add_argument('--feedback', action='store_true', help='run a coverage child after a verified parent')
     p.add_argument('--evidence', action='store_true', help='view nine saved cases and the P06 feedback child without executing')
     args = p.parse_args()
+    if args.open_browser and not args.evidence:
+        p.error('--open-browser 仅用于 --evidence 历史回放')
     if args.enable_real and args.evidence:
         p.error('--enable-real and --evidence are mutually exclusive')
     if args.enable_projects and not args.enable_real:
@@ -675,13 +678,33 @@ def main():
         p.error('真实模式需要 --image-id sha256:<64位镜像摘要>')
     if not 0 <= args.port <= 65535:
         p.error('端口须在 0 到 65535 之间')
+    if args.enable_real:
+        from models.adapter import Config, ConfigError
+        # Validate locally before creating a listener, recovering jobs, or contacting a model.
+        try:
+            Config.from_env(PROJECT_ROOT / '.env', model=args.model)
+        except ConfigError as exc:
+            p.error(str(exc))
+        except (OSError, ValueError):
+            p.error('无法读取本机模型配置。请对照 .env.example 检查 .env 的格式、编码和权限。')
+        try:
+            projects.verify_image(args.image_id)
+        except projects.ImageUnavailable as exc:
+            p.error(str(exc))
     # Both resources must be available before opening Store: opening an
     # existing database recovers unfinished tasks as interrupted.
     with ExitStack() as resources:
         try:
             server = resources.enter_context(LocalHTTPServer(('127.0.0.1', args.port), None))
-        except OSError:
-            p.error(f'无法监听 127.0.0.1:{args.port}，请检查端口占用或更换 --port')
+        except OSError as exc:
+            # Never open a different service that happens to own the preferred port.
+            if not args.open_browser or exc.errno not in (errno.EADDRINUSE, 10048):
+                p.error(f'无法监听 127.0.0.1:{args.port}，请检查端口占用或更换 --port')
+            server = resources.enter_context(LocalHTTPServer(('127.0.0.1', 0), None))
+            print(f'端口 {args.port} 已占用，回放改用 {server.server_port}。', flush=True)
+        if args.data is None:
+            args.data = (Path(resources.enter_context(TemporaryDirectory(prefix='autotest-replay-')))
+                         if args.open_browser else PROJECT_ROOT / 'artifacts/web')
         try:
             resources.enter_context(data_lease(args.data))
         except ValueError as exc:
@@ -695,7 +718,6 @@ def main():
         project_runner = None
         if args.enable_projects:
             try:
-                projects.verify_image(args.image_id)
                 project_runner = projects.project_runner(args.data / 'project-runs', model=args.model)
             except projects.ImageUnavailable as exc:
                 p.error(str(exc))
@@ -719,6 +741,14 @@ def main():
         print(f'http://127.0.0.1:{server.server_port}  mode={app.mode}', flush=True)
         if project_runner:
             print(f'http://127.0.0.1:{server.server_port}/projects  enabled', flush=True)
+        if args.open_browser:
+            import webbrowser
+            try:
+                opened = webbrowser.open_new_tab(f'http://127.0.0.1:{server.server_port}/')
+            except (OSError, webbrowser.Error):
+                opened = False
+            if not opened:
+                print('未能自动打开浏览器，请手动打开上方本机地址。', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

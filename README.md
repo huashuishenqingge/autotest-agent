@@ -12,6 +12,16 @@
 
 ## 打开网站
 
+**Mac 一键回放**　在 Finder 中双击仓库根目录的 [启动 AutoTest Agent.command](启动%20AutoTest%20Agent.command)。保留终端窗口，浏览器会打开任务中心。可从顶部切换到项目测试、五项目实验。回放不需要 Docker 或密钥，不会提交新任务。按 Control+C 结束，临时数据库随服务关闭而删除。
+
+默认端口为 8770。端口被占用时，启动器会选择空闲端口并打开新地址。浏览器未自动打开时可复制终端显示的网址。若找不到 Python 3.11 及以上版本，会打开随附的[离线演示](交付文档/大作业完整汇报/离线演示.html)。手动启动等效回放可在项目根目录运行以下命令。
+
+```sh
+python3.12 -m web.server --evidence --open-browser --port 8770
+```
+
+### 固定目录回放
+
 在仓库根目录运行。推荐 Python 3.12，历史回放和模拟模式只需标准库。
 
 ```powershell
@@ -46,7 +56,9 @@ python -m web.server --port 8770 --evidence --data artifacts/p08d6/evidence-view
 python -m web.server --port 8765 --data artifacts/p08c5/demo
 ```
 
-**真实修复**。需要在本机配好模型服务和密钥，启动 Docker，确保已有项目执行镜像。下例使用中科大词元计划已授权的模型。打开 [真实任务中心](http://127.0.0.1:8766/)，核对“真实执行”标记，选择一个案例并点击“提交真实任务”。执行结束后查看模型回复、测试、源码差异和验证结果。仅打开页面不会调用模型。
+**真实修复前的检查**　先启动 Docker 并准备执行镜像。参考 `.env.example` 在本机配置 `USTC_LLM_API_KEY`，模型名优先取 `--model`，其次取环境变量和 `.env` 的 `USTC_LLM_MODEL`。服务会先检查本地配置和镜像，缺失或无效时提示原因并退出，保留原任务状态。预检不联系模型服务，实际授权在提交任务后核对。密钥只保存在本机。
+
+下例使用中科大词元计划已授权的模型。打开 [真实任务中心](http://127.0.0.1:8766/)，核对“真实执行”标记，选择一个案例并点击“提交真实任务”。执行结束后查看模型回复、测试、源码差异和验证结果。仅打开页面不会调用模型。
 
 ```powershell
 $image = docker image inspect autotest-executor:phase6 --format '{{.Id}}'
@@ -206,6 +218,8 @@ docker build -t autotest-executor:phase6 execution
 $image = docker image inspect autotest-executor:phase6 --format '{{.Id}}'
 python -m workflow.orchestrator --replay evidence/p06-real-workflow.json --feedback --image-id $image --artifacts artifacts/local-replay
 ```
+
+**同步本地副本**　先用 `git status -sb` 检查修改和上游。把在做的工作保存到自己的分支。执行 `git fetch origin` 后用 `git branch -vv` 核对跟踪关系。跟踪 `origin/main` 的分支可运行 `git pull --ff-only`。如果本地和上游都已有独立提交，先核对差异，按协作流程合并。提交到个人分支时显式指定目标，避免把其他分支当成共享主线。
 
 任务分工、交叉验收和后续确认以 [进度总表](项目计划与进度.md) 为准。请同时参考 [协作约定](AGENTS.md)、[规格索引](specs/README.md) 和 [历史阶段记录](历史阶段说明.md)。
 

@@ -36,6 +36,10 @@ def strict_json(text):
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid)
 
 
+class ConfigError(ValueError):
+    """A static, credential-free message suitable for the local CLI."""
+
+
 @dataclass(frozen=True)
 class Config:
     base_url: str
@@ -43,20 +47,28 @@ class Config:
     api_key: str = field(repr=False)
 
     def __post_init__(self):
-        address = urlsplit(self.base_url)
-        if (address.scheme != 'https' or not address.hostname or address.username or address.password
-                or address.query or address.fragment or self.base_url.endswith('/')):
-            raise ValueError('base URL must be a credential-free HTTPS address without trailing slash')
-        if (not self.model.strip() or len(self.model) > 200 or not self.api_key.strip()
-                or any(ord(c) < 32 for c in self.model + self.api_key)):
-            raise ValueError('model and API key required; control characters forbidden')
+        try:
+            address = urlsplit(self.base_url)
+            valid = (address.scheme == 'https' and address.hostname and address.username is None
+                     and address.password is None and not address.query and not address.fragment
+                     and not self.base_url.endswith('/') and address.port != 0
+                     and not any(c.isspace() or ord(c) < 32 for c in self.base_url))
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ConfigError('请检查 USTC_LLM_BASE_URL，需使用有效的 HTTPS 地址，不能包含凭据、查询参数或末尾斜线。')
+        if not self.api_key.strip() or any(ord(c) < 32 for c in self.api_key):
+            raise ConfigError('请在本机 .env 或环境变量中配置有效的 USTC_LLM_API_KEY。')
+        if (not self.model.strip() or self.model == 'replace-with-authorized-deepseek-model-id'
+                or len(self.model) > 200 or any(ord(c) < 32 for c in self.model)):
+            raise ConfigError('请用 --model 或 USTC_LLM_MODEL 指定已授权的模型名称。')
 
     @classmethod
-    def from_env(cls, env_file: Path | None = None):
+    def from_env(cls, env_file: Path | None = None, *, model: str | None = None):
         names = {'USTC_LLM_BASE_URL', 'USTC_LLM_MODEL', 'USTC_LLM_API_KEY'}
         values = {}
         if env_file is not None and env_file.exists():
-            if (env_file.is_symlink() or env_file.stat().st_size > 8192
+            if (env_file.is_symlink() or not env_file.is_file() or env_file.stat().st_size > 8192
                     or getattr(env_file.lstat(), 'st_file_attributes', 0) & 0x400):
                 raise ValueError('Local config must be a small regular file')
             for line in env_file.read_text(encoding='utf-8-sig').splitlines():
@@ -71,7 +83,8 @@ class Config:
                 values[name] = value
         values.update({k: os.environ[k] for k in names if k in os.environ})
         return cls(values.get('USTC_LLM_BASE_URL', 'https://api.llm.ustc.edu.cn/v1'),
-                   values.get('USTC_LLM_MODEL', ''), values.get('USTC_LLM_API_KEY', ''))
+                   model if model is not None else values.get('USTC_LLM_MODEL', ''),
+                   values.get('USTC_LLM_API_KEY', ''))
 
 
 class Budget:

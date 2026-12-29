@@ -1,5 +1,4 @@
 """Single, opt-in runs against fixed, reviewed project snapshots. No URL fetching."""
-from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -163,9 +162,7 @@ def project_runner(artifact_root: Path, *, model=None):
         if key not in inputs or key not in lookup:
             raise ValueError('unknown project task')
         row, info = inputs[key]
-        config = Config.from_env(PROJECT_ROOT / '.env')
-        if model:
-            config = replace(config, model=model)
+        config = Config.from_env(PROJECT_ROOT / '.env', model=model)
         client = ModelClient(config, Budget(PROJECT_ROOT / 'artifacts/model-budget.json', max_attempts=None),
                              thinking_mode='disabled')
         if config.model not in client.list_models():
